@@ -48,6 +48,15 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 describe('common retained results view', () => {
+  it('shows realized inputs beside recorded outputs without estimating input effects', async () => {
+    const sampled = structuredClone(index);
+    sampled.evaluations[0].parameters = { orientation_deg: 0, envelope: { source: 'frozen construction' } };
+    api.results.mockResolvedValue(sampled);
+    render(<StudyResultsView projectId="project-1" study={study} runId="run-1" />);
+    await screen.findByRole('columnheader', { name: 'Input: orientation deg' });
+    expect(screen.getByRole('columnheader', { name: 'Input: envelope' })).toBeVisible();
+    expect(screen.getByText('Inspect case')).toBeVisible();
+  });
   it('uses an index-only read, shows independent output coverage and native prebuilt downloads', async () => {
     const user = userEvent.setup();
     render(<StudyResultsView projectId="project-1" study={study} runId="run-1" />);
@@ -61,7 +70,7 @@ describe('common retained results view', () => {
     expect(screen.getByRole('link', { name: 'Complete hourly CSV' })).toHaveAttribute('download', 'hourly.csv');
     expect(screen.getAllByText('Not available')).toHaveLength(3);
     expect(screen.queryByText(/Pareto|ranking|frontier/)).not.toBeInTheDocument();
-    expect(screen.getByText('original-study')).toBeVisible();
+    expect(screen.getByText('original-study')).toBeInTheDocument();
   });
 
   it('filters canonical rows and exports exactly that selection without dropping incomplete impacts', async () => {

@@ -13,15 +13,20 @@ Explore building models, set up simulations and inspect results in EPSM’s web 
 [Visual design manual](docs/design/README.md)
 <!-- /EPSM introduction -->
 
-This branch contains the fresh Studio rebuild: an interactive frontend prototype
-from demo login through project authoring, baseline evaluation, scenario studies,
-results and export. It applies the Pocket CAD light theme, supports geographic
-drawing and the EPSM Viewer, and saves account-scoped work in this browser.
-Authentication, evidence, weather and calculations are clearly labelled
-illustrations. There is no backend, real SSO or scientific execution yet.
+Studio's frontend now guides students through **Assess / Compare / Explore**,
+then keeps **Setup / Run / Results** inside each study. Six capability-backed
+recipes use pinned owner schemas and templates. Flexible drafts stay unexecuted;
+a retained six-evaluation RC/EnergyPlus example demonstrates result inspection and
+portable data exports. Studio performs no statistical analysis or new simulation.
 
-See the [prototype guide](docs/rebuild/frontend-prototype.md) for implemented
-behaviour, verification and the boundary to subsequent production milestones.
+Projects and drafts are saved in this browser. Existing illustrative records remain
+available separately. There is no backend, real SSO or live scientific execution
+from the application yet.
+
+See the [student study journey](docs/rebuild/student-study-journey.md) and
+[capability matrix](docs/rebuild/study-capabilities.md). The earlier
+[prototype guide](docs/rebuild/frontend-prototype.md) documents the retained spatial
+and catalogue surfaces; its old baseline/scenario flow is superseded by this journey.
 
 ## Run the frontend
 
@@ -79,6 +84,8 @@ From the repository root, run:
 
 ```sh
 python3 design/pocket-cad/scripts/check_assets.py
+python3 frontend/scripts/build-study-fixtures.py --check
+python3 -m unittest discover -s frontend/scripts -p test_study_fixtures.py
 python3 design/pocket-cad/scripts/sync_readme_assets.py --repos epsm_studio --check
 ```
 

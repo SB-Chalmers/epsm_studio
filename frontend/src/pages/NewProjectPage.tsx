@@ -61,7 +61,7 @@ export function NewProjectPage() {
     } catch (failure) { setError(failure instanceof Error ? failure.message : String(failure)); } finally { setBusy(false); }
   };
   return <div className="spatial-page">
-    <div className="spatial-heading"><div><p className="spatial-eyebrow">A new starting point</p><h1>Create a project</h1><p>Define the place and buildings first. Review their evidence before running a baseline.</p></div><Link className="pc-button" to="/home">Back to home</Link></div>
+    <div className="spatial-heading"><div><p className="spatial-eyebrow">A new starting point</p><h1>Create a project</h1><p>Define the place and buildings first. Review their evidence before authoring a study.</p></div><Link className="pc-button" to="/home">Back to home</Link></div>
     {recovered && <p className="pc-notice" role="status">Recovered your unfinished project draft. Form edits stay private to this demo account in this browser.</p>}
     <section className="spatial-section"><h2>01 · Choose your buildings</h2><div className="spatial-choice-grid" role="group" aria-label="Project creation path">
       <button className="spatial-choice" type="button" aria-pressed={route === 'map'} onClick={() => setRoute('map')}><span className="spatial-choice-mark">01</span><strong>Select from map</strong><span>Select simulation targets and their surrounding context. Review source evidence and apply archetypes.</span></button>

@@ -28,6 +28,14 @@ const text = (value: Json | undefined): string => typeof value === 'string' ? va
 const label = (study: JourneyStudy): string => text(study.spec.metadata.name) || 'Untitled study';
 const number = (value: string): Json => value === '' ? null : Number.isFinite(Number(value)) ? Number(value) : null;
 const pretty = (value: Json | undefined): string => JSON.stringify(value ?? null, null, 2);
+function parameterKind(descriptor: BindingDescriptor): 'continuous' | 'integer' | 'categorical' {
+  const schema = descriptor.schema ?? {};
+  const nodes = [schema, ...list(schema.anyOf).map(object), ...list(schema.oneOf).map(object)];
+  const types = nodes.flatMap(node => typeof node.type === 'string' ? [node.type] : list(node.type).filter((type): type is string => typeof type === 'string'));
+  if (types.includes('number')) return 'continuous';
+  if (types.includes('integer')) return 'integer';
+  return 'categorical';
+}
 
 function DeleteStudyDialog({ study, busy, onClose, onDelete }: { study: JourneyStudy; busy: boolean; onClose: () => void; onDelete: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -109,6 +117,9 @@ function ParameterEditor({ parameter, descriptor, method, comparative, onChange,
   const binding = text(parameter.binding);
   const distribution = object(parameter.distribution);
   const distributionKind = text(distribution.kind);
+  const inheritedBaseline = parameter.baseline === 'inherit' || parameter.baseline === undefined;
+  const primitiveChoices = list(parameter.choices).filter(value => value === null || typeof value !== 'object');
+  const baselineChoice = primitiveChoices.findIndex(value => canonicalJson(value) === canonicalJson(parameter.baseline ?? null));
   const numericDistributionFields: Record<string, [string, string][]> = { normal: [['mean', 'Mean'], ['std', 'Standard deviation']], weibull: [['shape', 'Shape'], ['scale', 'Scale']], triangular: [['mode', 'Mode']], lognormal: [['mean_log', 'Mean of logarithm'], ['std_log', 'Standard deviation of logarithm']] };
   const patch = (change: JsonRecord) => onChange({ ...parameter, ...change });
   const chooseDistribution = (kind: string) => {
@@ -124,7 +135,7 @@ function ParameterEditor({ parameter, descriptor, method, comparative, onChange,
     {method === 'monte_carlo' && !distributionKind && <p className="journey-warning">Choose an explicit distribution before platform validation.</p>}
     {numericDistributionFields[distributionKind] && <div className="journey-form-grid">{numericDistributionFields[distributionKind].map(([key, title]) => <label key={key} className="pc-field"><span>{title}</span><input className="pc-input" type="number" step="any" value={typeof distribution[key] === 'number' ? distribution[key] : ''} onChange={event => patch({ distribution: { ...distribution, [key]: number(event.target.value) } })} /></label>)}</div>}
     {['discrete', 'categorical'].includes(distributionKind) && <NumberListField label={`Choice probabilities for ${binding}`} value={distribution.probabilities ?? []} onChange={probabilities => patch({ distribution: { ...distribution, probabilities: list(probabilities).length ? probabilities : null } })} help="Optional weights in choice order. Empty means equal probability; the platform checks their values and total." />}
-    {comparative && <JsonEditor label={`Baseline value for ${binding}`} value={parameter.baseline ?? 'inherit'} onApply={baseline => patch({ baseline })} help={'Use "inherit" to preserve each building’s reference value, or enter an explicit value. The complete reference model is frozen by Workflows during preparation.'} />}
+    {comparative && <div className="journey-baseline-editor"><label className="pc-field"><span>Reference value for {binding}</span><select className="pc-input" value={inheritedBaseline ? 'inherit' : 'selected'} onChange={event => patch({ baseline: event.target.value === 'inherit' ? 'inherit' : null })}><option value="inherit">Inherit each building’s value</option><option value="selected">Select baseline value</option></select></label>{!inheritedBaseline && (parameter.kind === 'continuous' || parameter.kind === 'integer' ? <label className="pc-field"><span>Selected baseline for {binding}</span><input className="pc-input" type="number" step={parameter.kind === 'integer' ? '1' : 'any'} value={typeof parameter.baseline === 'number' ? parameter.baseline : ''} onChange={event => patch({ baseline: number(event.target.value) })} /></label> : primitiveChoices.length > 0 ? <label className="pc-field"><span>Selected baseline for {binding}</span><select className="pc-input" value={baselineChoice < 0 ? '' : String(baselineChoice)} onChange={event => patch({ baseline: event.target.value === '' ? null : primitiveChoices[Number(event.target.value)] })}><option value="">Choose a declared value…</option>{primitiveChoices.map((choice, index) => <option key={index} value={index}>{typeof choice === 'string' ? choice : JSON.stringify(choice)}</option>)}</select></label> : <p className="pc-help">Declare choices above, or supply a structured baseline in the advanced editor.</p>)}<p className="pc-help">Workflows freezes the complete reference state when it prepares the experiment. This form only records your selection.</p><details><summary>Advanced baseline value</summary><JsonEditor label={`Baseline value for ${binding}`} value={parameter.baseline ?? null} onApply={baseline => patch({ baseline })} help="Use the owner’s complete value for a structured construction or another object-valued input." /></details></div>}
     <details><summary>Selectors and applicability</summary><JsonEditor label={`Selector for ${binding}`} value={parameter.selector ?? {}} kind="object" onApply={selector => patch({ selector })} help="Owner selectors identify subjects, groups and supported facade/storey overrides." /><JsonEditor label={`Applicability for ${binding}`} value={parameter.applies_when ?? {}} kind="object" onApply={applies_when => patch({ applies_when })} /></details>
   </section>;
 }
@@ -236,7 +247,8 @@ export function StudyJourneyPage({ project, onRefresh }: ProjectPageProps) {
   function addParameter() {
     if (!binding || !capabilities) return;
     const descriptor = capabilities.bindings[binding];
-    editWorkflow({ parameters: [...parameters, { binding, kind: descriptor.schema?.type === 'integer' ? 'integer' : descriptor.schema?.type === 'string' ? 'categorical' : 'continuous', unit: descriptor.unit ?? '', min: null, max: null, choices: null, distribution: method === 'monte_carlo' ? null : { kind: 'uniform' }, bounds_policy: 'truncate', baseline: 'inherit', scope: 'shared', selector: {}, applies_when: {} }] }); setBinding('');
+    const kind = parameterKind(descriptor);
+    editWorkflow({ parameters: [...parameters, { binding, kind, unit: descriptor.unit ?? '', min: null, max: null, choices: kind === 'categorical' ? [] : null, distribution: method === 'monte_carlo' ? null : { kind: 'uniform' }, bounds_policy: 'truncate', baseline: 'inherit', scope: 'shared', selector: {}, applies_when: {} }] }); setBinding('');
   }
   function downloadDraft() {
     if (!spec) return;

@@ -229,4 +229,44 @@ describe('student study journey', () => {
     expect(saved.workflow.outputs).toContainEqual(expect.objectContaining({ name: 'lca', resolution: 'assessment', required: true }));
     expect(api.preview).not.toHaveBeenCalled(); expect(api.openExample).not.toHaveBeenCalled();
   });
+
+  it('selects an explicit zero baseline and restores inherited references without JSON authoring', async () => {
+    const comparative = structuredClone(original);
+    comparative.spec.workflow = { ...comparative.spec.workflow, template: 'comparative', baseline: true, parameters: [{ binding: 'facade.wwr', kind: 'continuous', unit: '1', min: 0, max: 1, distribution: { kind: 'uniform' }, baseline: 'inherit', scope: 'shared' }] };
+    api.get.mockResolvedValue(comparative);
+    const user = userEvent.setup(); open(); await screen.findByLabelText('Research question');
+    await user.click(screen.getByRole('button', { name: '02 Experiment' }));
+    const reference = screen.getByLabelText('Reference value for facade.wwr');
+    expect(reference).toHaveValue('inherit');
+    await user.selectOptions(reference, 'selected');
+    await user.type(screen.getByLabelText('Selected baseline for facade.wwr'), '0');
+    await user.click(screen.getAllByRole('button', { name: 'Save draft' })[0]);
+    await waitFor(() => expect(api.save).toHaveBeenCalledTimes(1));
+    expect((api.save.mock.calls[0][2] as StudyDocument).workflow.parameters).toEqual([expect.objectContaining({ baseline: 0 })]);
+    expect(screen.getByLabelText('Selected baseline for facade.wwr')).toHaveValue(0);
+    await user.selectOptions(screen.getByLabelText('Reference value for facade.wwr'), 'inherit');
+    await user.click(screen.getAllByRole('button', { name: 'Save draft' })[0]);
+    await waitFor(() => expect(api.save).toHaveBeenCalledTimes(2));
+    expect((api.save.mock.calls[1][2] as StudyDocument).workflow.parameters).toEqual([expect.objectContaining({ baseline: 'inherit' })]);
+  });
+
+  it('presents nonnumeric owner bindings as categorical with explicit empty choices', async () => {
+    api.capabilities.mockResolvedValue({ ...capabilities, bindings: { ...capabilities.bindings, 'flags.enabled': { status: 'supported', schema: { type: 'boolean' } }, 'systems.mode': { status: 'supported', schema: { type: 'string', enum: ['F', 'FTX'] } }, 'envelope.definition': { status: 'supported', schema: { anyOf: [{ type: 'object' }, { type: 'null' }] } }, 'geometry.count': { status: 'supported', schema: { anyOf: [{ type: 'integer' }, { type: 'null' }] } }, 'geometry.length': { status: 'supported', schema: { anyOf: [{ type: 'number' }, { type: 'null' }] } } } });
+    const user = userEvent.setup(); open(); await screen.findByLabelText('Research question');
+    await user.click(screen.getByRole('button', { name: '02 Experiment' }));
+    for (const [binding, kind] of [['flags.enabled', 'categorical'], ['systems.mode', 'categorical'], ['envelope.definition', 'categorical'], ['geometry.count', 'integer'], ['geometry.length', 'continuous']]) {
+      await user.selectOptions(screen.getByLabelText('Vary a physical input'), binding);
+      await user.click(screen.getByRole('button', { name: 'Add parameter' }));
+      expect(within(screen.getByRole('region', { name: `Parameter ${binding}` })).getByLabelText('Input domain')).toHaveValue(kind);
+    }
+    await user.click(screen.getAllByRole('button', { name: 'Save draft' })[0]);
+    await waitFor(() => expect(api.save).toHaveBeenCalled());
+    expect((api.save.mock.calls[0][2] as StudyDocument).workflow.parameters).toEqual([
+      expect.objectContaining({ binding: 'flags.enabled', kind: 'categorical', choices: [] }),
+      expect.objectContaining({ binding: 'systems.mode', kind: 'categorical', choices: [] }),
+      expect.objectContaining({ binding: 'envelope.definition', kind: 'categorical', choices: [] }),
+      expect.objectContaining({ binding: 'geometry.count', kind: 'integer', choices: null }),
+      expect.objectContaining({ binding: 'geometry.length', kind: 'continuous', choices: null }),
+    ]);
+  });
 });

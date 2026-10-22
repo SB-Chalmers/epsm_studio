@@ -1,12 +1,15 @@
 /* SPDX-License-Identifier: MIT */
-.journey-results { min-width: 0; }
+.journey-results { min-width: 0; display: grid; gap: 32px; }
+.journey-results .pc-stack { display: grid; gap: 20px; min-width: 0; }
+.journey-results > section,.journey-results-inspector { padding: 24px; border: 1px solid var(--epsm-color-divider); background: var(--epsm-color-surface); }
+.journey-results-heading h2 { font-size: 24px; }
 .journey-results-heading { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 1rem; }
 .journey-results-heading h2,.journey-results-heading h3 { margin-top: 0; }
 .journey-results code { overflow-wrap: anywhere; font-size: .75rem; }
 .journey-results-coverage { display: flex; flex-wrap: wrap; gap: .7rem 1.5rem; }
 .journey-results-coverage strong { font-variant-numeric: tabular-nums; }
 .journey-results-output-list,.journey-results-signals { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
-.journey-results-output-list li,.journey-results-signals li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; border-bottom: 1px solid var(--pc-line,#dfe2dc); padding: .5rem 0; }
+.journey-results-output-list li,.journey-results-signals li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; border-bottom: 1px solid var(--epsm-color-divider); padding: .5rem 0; overflow-wrap: anywhere; }
 .journey-results-output-list strong { font-size: .8rem; font-weight: 500; }
 .journey-results-downloads { display: flex; flex-wrap: wrap; gap: .5rem; }
 .journey-results-download-size { font-size: .75rem; opacity: .8; }
@@ -15,7 +18,7 @@
 .journey-results-table td { vertical-align: top; }
 .journey-results-unit { display: block; font-size: .7rem; font-weight: 400; white-space: normal; }
 .journey-results-case-button { color: inherit; font: inherit; font-weight: 500; text-decoration: underline; text-underline-offset: .2rem; background: transparent; border: 0; padding: 0; cursor: pointer; text-align: left; }
-.journey-results-case-button:focus-visible { outline: 2px solid var(--pc-accent,#e9543f); outline-offset: 4px; }
+.journey-results-case-button:focus-visible { outline: 2px solid var(--epsm-color-focus); outline-offset: 4px; }
 .journey-results-definitions { display: grid; gap: .75rem; margin: .5rem 0; }
 .journey-results-definitions dt { font-weight: 600; font-size: .8rem; }
 .journey-results-definitions dd { margin: .2rem 0 0; font-size: .8rem; overflow-wrap: anywhere; }

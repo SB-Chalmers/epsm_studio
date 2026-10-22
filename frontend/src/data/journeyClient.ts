@@ -71,7 +71,10 @@ export function createJourneyClient(host: Host): JourneyClient {
     },
     save: async (projectId, studyId, document, editor, expectedRevision) => {
       canonicalJson(document);
-      if (document.format !== 'epsm-study-spec/1' || !document.metadata || !document.protocol || !document.workflow || !document.reporting) throw new Error('Use the composed Study specification.');
+      if (document.format !== 'epsm-study-spec/1' || ['metadata','protocol','workflow','reporting'].some(key => {
+        const value = (document as unknown as Record<string, unknown>)[key];
+        return !value || typeof value !== 'object' || Array.isArray(value);
+      })) throw new Error('Use the composed Study specification with object sections.');
       if (typeof document.metadata.name !== 'string' || !document.metadata.name.trim()) throw new Error('Give your study a name.');
       const spec = copy(document); delete spec.id; // The owner derives a new identity from edited content.
       const fingerprint = await workflowFingerprint(spec.workflow);
@@ -107,7 +110,13 @@ export function createJourneyClient(host: Host): JourneyClient {
         const current = project(projectId); const study = find(current, studyId);
         if (study.revision !== expectedRevision) throw new Error('This study changed while the example was loading. Reload it before opening the example.');
         if (!['performance', 'alternatives', 'engines'].includes(study.recipeId)) throw new Error('This recipe does not yet have a verified worked example.');
-        study.spec = copy(spec); study.revision += 1; study.updatedAt = stamp();
+        // Cosmetic student naming remains separate from the original archived identity.
+        const studentName = study.spec.metadata.name;
+        const studentQuestion = study.spec.protocol.question;
+        study.spec = copy(spec); delete study.spec.id;
+        study.spec.metadata.name = studentName;
+        study.spec.protocol.question = studentQuestion ?? '';
+        study.revision += 1; study.updatedAt = stamp();
         study.editor = { section: 'review', guidedComplete: true };
         let run = study.runs.find(item => item.exampleId === exampleId && item.scientificSpecFingerprint === fingerprint);
         if (!run) {

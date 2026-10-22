@@ -44,6 +44,8 @@ describe('canonical study drafts and retained run references', () => {
     const [project] = await client.listProjects();
     let study = await client.journey.create(project.id, 'alternatives');
     study = await client.journey.openExample(project.id, study.id, example.id);
+    expect(study.spec.metadata.name).toBe('alternatives');
+    expect(study.spec.protocol.question).toBe('alternatives');
     const originalRun = study.runs[0];
     for (const field of ['subjects', 'model_inputs', 'parameters', 'sampling', 'weather', 'engines', 'engine_settings', 'outputs', 'baseline', 'execution', 'scenarios']) {
       const changed = structuredClone(study.spec);
