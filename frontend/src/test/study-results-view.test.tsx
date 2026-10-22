@@ -118,6 +118,9 @@ describe('common retained results view', () => {
     await user.selectOptions(screen.getByLabelText('Scenario'), 'baseline');
     expect(screen.getByText('No evaluations match these filters. Select another value to inspect retained cases.')).toBeVisible();
     expect(screen.getByRole('button', { name: 'Export selected table CSV' })).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: 'Clear filters' }));
+    expect(screen.getByText('Viewing 6 of 6 planned evaluations. Values are retained outputs; unavailable values stay unknown.')).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Reset filters' })).not.toBeInTheDocument();
   });
 
   it('ignores an earlier run response after changing the retained run selection', async () => {
@@ -148,5 +151,75 @@ describe('common retained results view', () => {
     await user.click(await screen.findByText('Recorded signals and downloads'));
     expect(screen.getByRole('link', { name: 'Download signal CSV' })).toHaveAttribute('href', '/study-platform/examples/renovation-paired/downloads/heating.csv');
     expect(screen.getByRole('link', { name: 'Download archive · native array' })).toHaveAttribute('href', '/study-platform/examples/renovation-paired/downloads/archive.zip');
+  });
+
+  it('shows only varying filters and omits a sample axis that repeats the scenario', async () => {
+    const user = userEvent.setup();
+    api.results.mockResolvedValue(generatedIndex as ResultIndex);
+    render(<StudyResultsView projectId="project-1" study={study} runId="run-1" />);
+    await screen.findByRole('table', { name: /One row per building/ });
+    expect(screen.getByLabelText('Scenario')).toBeVisible();
+    expect(screen.getByLabelText('Engine')).toBeVisible();
+    for (const label of ['Building', 'Weather', 'Execution status', 'Sample']) expect(screen.queryByLabelText(label)).not.toBeInTheDocument();
+    expect(screen.queryByRole('columnheader', { name: 'Sample' })).not.toBeInTheDocument();
+    for (const name of ['Building / case', 'Weather', 'Engine', 'Execution', 'Energy acceptance', 'Impacts']) expect(screen.getByRole('columnheader', { name })).toBeVisible();
+    await user.selectOptions(screen.getByLabelText('Scenario'), 'windows');
+    expect(screen.getByText('Viewing 2 of 6 planned evaluations. Values are retained outputs; unavailable values stay unknown.')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Reset filters' }));
+    expect(screen.getByLabelText('Scenario')).toHaveValue('');
+    expect(screen.getByText('Viewing 6 of 6 planned evaluations. Values are retained outputs; unavailable values stay unknown.')).toBeVisible();
+    expect(api.caseDetails).not.toHaveBeenCalled();
+  });
+
+  it('retains sample filtering where samples and scenarios identify different axes', async () => {
+    render(<StudyResultsView projectId="project-1" study={study} runId="run-1" />);
+    expect(await screen.findByRole('columnheader', { name: 'Sample' })).toBeVisible();
+    expect(screen.getByLabelText('Sample')).toBeVisible();
+  });
+
+  it('defaults to heating and total declared impacts while exports retain all output columns', async () => {
+    const user = userEvent.setup();
+    api.results.mockResolvedValue(generatedIndex as ResultIndex);
+    render(<StudyResultsView projectId="project-1" study={study} runId="run-1" />);
+    await screen.findByRole('columnheader', { name: 'Annual space heating demand kWh' });
+    expect(screen.getByRole('columnheader', { name: 'Total declared impacts kg CO2e' })).toBeVisible();
+    expect(screen.queryByRole('columnheader', { name: 'Material impacts kg CO2e' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Export selected table CSV' }));
+    expect(selectionExport).toHaveBeenCalledWith(expect.objectContaining({ columns: generatedIndex.columns }), generatedIndex.evaluations, expect.any(Object));
+    await user.click(screen.getByText('Choose table outputs · 2 of 6', { exact: true }));
+    expect(screen.getByText('The selected-table CSV includes all recorded output columns, including those hidden here.')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Show all outputs' }));
+    expect(screen.getByRole('columnheader', { name: 'Material impacts kg CO2e' })).toBeVisible();
+    expect(screen.getByRole('columnheader', { name: 'Ventilation fan electricity kWh' })).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Default outputs' }));
+    expect(screen.queryByRole('columnheader', { name: 'Material impacts kg CO2e' })).not.toBeInTheDocument();
+    expect(api.caseDetails).not.toHaveBeenCalled();
+  });
+
+  it('retries a failed index read without requesting case evidence', async () => {
+    const user = userEvent.setup();
+    api.results.mockRejectedValueOnce(new Error('Result metadata could not be read.')).mockResolvedValueOnce(structuredClone(index));
+    render(<StudyResultsView projectId="project-1" study={study} runId="run-1" />);
+    expect(await screen.findByRole('alert')).toHaveTextContent('Result metadata could not be read.');
+    await user.click(screen.getByRole('button', { name: 'Retry loading results' }));
+    await screen.findByRole('table', { name: /One row per building/ });
+    expect(api.results).toHaveBeenCalledTimes(2);
+    expect(api.results).toHaveBeenLastCalledWith('project-1', 'app-study', 'run-1');
+    expect(api.caseDetails).not.toHaveBeenCalled();
+  });
+
+  it('retries failed case evidence without reloading the result index', async () => {
+    const user = userEvent.setup();
+    api.caseDetails.mockRejectedValueOnce(new Error('The selected evidence is temporarily unavailable.'))
+      .mockResolvedValueOnce({ metadata: { id: 'original-owner-evaluation' }, signals: [] });
+    render(<StudyResultsView projectId="project-1" study={study} runId="run-1" />);
+    await user.click(await screen.findByRole('button', { name: 'Inspect Building one, windows, RC' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('The selected evidence is temporarily unavailable.');
+    await user.click(screen.getByRole('button', { name: 'Retry loading evidence' }));
+    await screen.findByText('Model, weather and assessment evidence', { exact: true });
+    expect(api.caseDetails).toHaveBeenCalledTimes(2);
+    expect(api.caseDetails).toHaveBeenLastCalledWith('project-1', 'app-study', 'run-1', 'windows-rc');
+    expect(api.results).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 });

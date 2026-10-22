@@ -29,6 +29,11 @@ function assetUrl(value: Json | undefined): string | undefined {
   return typeof value === 'string' && value.startsWith('/study-platform/') && !value.startsWith('//') ? value : undefined;
 }
 
+function defaultOutputs(index: ResultIndex): string[] {
+  const preferred = ['space_heating_demand_kwh', 'total_gwp_kgco2e'];
+  return [...new Set([...preferred.filter(id => index.columns.some(column => column.id === id)), ...index.columns.map(column => column.id)])].slice(0, 2);
+}
+
 export interface StudyResultsViewProps { projectId: string; study: JourneyStudy; runId: string; }
 
 export function StudyResultsView({ projectId, study, runId }: StudyResultsViewProps) {
@@ -40,19 +45,23 @@ export function StudyResultsView({ projectId, study, runId }: StudyResultsViewPr
   const [selected, setSelected] = useState<string | null>(null);
   const [detail, setDetail] = useState<{ key: string; caseId: string; value: JsonRecord } | null>(null);
   const [detailError, setDetailError] = useState<string | null>(null);
+  const [indexRetry, setIndexRetry] = useState(0);
+  const [detailRetry, setDetailRetry] = useState(0);
+  const [outputColumns, setOutputColumns] = useState<string[]>([]);
   const index = loaded?.key === key ? loaded.index : null;
   const active = index?.evaluations.find(row => row.caseId === selected);
 
   useEffect(() => {
     let current = true;
-    setError(null); setSelected(null); setDetail(null); setDetailError(null);
+    setLoaded(null); setError(null); setSelected(null); setDetail(null); setDetailError(null);
     void studioClient.journey.results(projectId, study.id, runId).then(value => {
       if (!current) return;
       setLoaded({ key, index: value });
+      setOutputColumns(defaultOutputs(value));
       setFilters({ ...emptyFilters, scenario: study.recipeId === 'performance' && value.evaluations.some(row => row.scenario === 'baseline') ? 'baseline' : '' });
     }).catch(reason => { if (current) setError({ key, message: message(reason) }); });
     return () => { current = false; };
-  }, [key, projectId, runId, study.id, study.recipeId]);
+  }, [key, projectId, runId, study.id, study.recipeId, indexRetry]);
 
   useEffect(() => {
     if (!active) return;
@@ -62,14 +71,19 @@ export function StudyResultsView({ projectId, study, runId }: StudyResultsViewPr
       if (current) setDetail({ key, caseId: active.caseId, value });
     }).catch(reason => { if (current) setDetailError(message(reason)); });
     return () => { current = false; };
-  }, [key, projectId, runId, study.id, active?.caseId]);
+  }, [key, projectId, runId, study.id, active?.caseId, detailRetry]);
 
-  if (error?.key === key) return <div className="pc-notice pc-status--danger" role="alert">{error.message}</div>;
+  if (error?.key === key) return <div className="pc-notice pc-status--danger journey-results-error" role="alert"><p>{error.message}</p><button className="pc-button" onClick={() => setIndexRetry(previous => previous + 1)}>Retry loading results</button></div>;
   if (!index) return <p className="pc-help" role="status">Loading retained results…</p>;
   const rows = index.evaluations.filter(row => filterKeys.every(field => !filters[field] || row[field] === filters[field]));
   const inputNames = [...new Set(index.evaluations.flatMap(row => Object.keys(row.parameters)))];
+  const showSample = !index.evaluations.every(row => row.sample === row.scenario);
+  const varyingFilters = filterKeys.filter(field => (field !== 'sample' || showSample) && new Set(index.evaluations.map(row => row[field])).size > 1);
+  const hasFilters = filterKeys.some(field => !!filters[field]);
+  const visibleColumns = index.columns.filter(column => outputColumns.includes(column.id));
   const detailValue = detail?.key === key && detail.caseId === active?.caseId ? detail.value : null;
   const updateFilter = (field: FilterKey, value: string) => { setFilters(previous => ({ ...previous, [field]: value })); setSelected(null); };
+  const resetFilters = () => { setFilters({ ...emptyFilters }); setSelected(null); };
   const downloads = index.downloads.filter(download => assetUrl(download.url));
   const archiveDownload = downloads.find(download => download.id === 'archive');
   const otherDownloads = downloads.filter(download => download !== archiveDownload);
@@ -90,9 +104,10 @@ export function StudyResultsView({ projectId, study, runId }: StudyResultsViewPr
 
     <section className="pc-panel pc-stack" aria-labelledby={`${prefix}-table-title`}>
       <div className="journey-results-heading"><div><h3 id={`${prefix}-table-title`}>Evaluation table</h3><p className="pc-help" role="status">Viewing {rows.length} of {index.coverage.planned} planned evaluations. Values are retained outputs; unavailable values stay unknown.</p></div><button className="pc-button" disabled={!rows.length} onClick={() => downloadStudySelection(index, rows, { projectId, studioStudyId: study.id, runId })}>Export selected table CSV</button></div>
-      <div className="journey-results-filters">{filterKeys.map(field => <div className="pc-field" key={field}><label htmlFor={`${prefix}-${field}`}>{filterLabels[field]}</label><select className="pc-input" id={`${prefix}-${field}`} value={filters[field]} onChange={event => updateFilter(field, event.target.value)}><option value="">{allFilterLabels[field]}</option>{[...new Set(index.evaluations.map(row => row[field]))].sort().map(value => <option value={value} key={value}>{field === 'engine' ? engineLabel(value) : value}</option>)}</select></div>)}</div>
-      <div className="pc-table-wrap"><table className="pc-table journey-results-table"><caption>One row per building, scenario or sample, weather and engine</caption><thead><tr><th>Building / case</th><th>Scenario</th><th>Sample</th><th>Weather</th><th>Engine</th><th>Execution</th><th>Energy acceptance</th><th>Impacts</th>{inputNames.map(name => <th key={name}>Input: {name.replace(/_/g, ' ')}</th>)}{index.columns.map(column => <th key={column.id} className="pc-number" title={column.boundary}>{column.label}<span className="journey-results-unit">{column.unit}</span></th>)}</tr></thead><tbody>{rows.map(row => <tr key={row.caseId} data-selected={selected === row.caseId}><td><button className="journey-results-case-button" onClick={() => setSelected(row.caseId)} aria-label={`Inspect ${row.building}, ${row.scenario}, ${engineLabel(row.engine)}`}>{row.building}</button></td><td>{row.scenario}</td><td>{row.sample}</td><td>{row.weather}</td><td>{engineLabel(row.engine)}</td><td>{row.executionStatus}</td><td>{row.engineAcceptance}</td><td>{row.lcaStatus}</td>{inputNames.map(name => <td key={name}>{row.parameters[name] == null ? 'Not available' : typeof row.parameters[name] === 'object' ? 'Inspect case' : String(row.parameters[name])}</td>)}{index.columns.map(column => <td className="pc-number" key={column.id} title={row.metrics[column.id] == null ? undefined : String(row.metrics[column.id])}>{display(row.metrics[column.id])}</td>)}</tr>)}</tbody></table></div>
-      {!rows.length && <p className="pc-notice pc-status--info">No evaluations match these filters. Select another value to inspect retained cases.</p>}
+      {varyingFilters.length > 0 && <div className="journey-results-filter-bar"><div className="journey-results-filters">{varyingFilters.map(field => <div className="pc-field" key={field}><label htmlFor={`${prefix}-${field}`}>{filterLabels[field]}</label><select className="pc-input" id={`${prefix}-${field}`} value={filters[field]} onChange={event => updateFilter(field, event.target.value)}><option value="">{allFilterLabels[field]}</option>{[...new Set(index.evaluations.map(row => row[field]))].sort().map(value => <option value={value} key={value}>{field === 'engine' ? engineLabel(value) : value}</option>)}</select></div>)}</div>{hasFilters && <button className="pc-button" onClick={resetFilters}>Reset filters</button>}</div>}
+      {index.columns.length > 0 && <details className="journey-results-column-picker"><summary>Choose table outputs · {visibleColumns.length} of {index.columns.length}</summary><fieldset><legend>Table output columns</legend><div className="journey-results-output-options">{index.columns.map(column => <label key={column.id}><input type="checkbox" checked={outputColumns.includes(column.id)} disabled={outputColumns.length === 1 && outputColumns.includes(column.id)} onChange={event => setOutputColumns(previous => event.target.checked ? [...previous, column.id] : previous.filter(id => id !== column.id))} /><span>{column.label}<small>{column.unit}</small></span></label>)}</div></fieldset><div className="journey-results-column-actions"><button className="pc-button" onClick={() => setOutputColumns(index.columns.map(column => column.id))}>Show all outputs</button><button className="pc-button" onClick={() => setOutputColumns(defaultOutputs(index))}>Default outputs</button></div><p className="pc-help">The selected-table CSV includes all recorded output columns, including those hidden here.</p></details>}
+      <div className="pc-table-wrap"><table className="pc-table journey-results-table"><caption>One row per building, scenario or sample, weather and engine</caption><thead><tr><th>Building / case</th><th>Scenario</th>{showSample && <th>Sample</th>}<th>Weather</th><th>Engine</th><th>Execution</th><th>Energy acceptance</th><th>Impacts</th>{inputNames.map(name => <th key={name}>Input: {name.replace(/_/g, ' ')}</th>)}{visibleColumns.map(column => <th key={column.id} className="pc-number" title={column.boundary}>{column.label}<span className="journey-results-unit">{column.unit}</span></th>)}</tr></thead><tbody>{rows.map(row => <tr key={row.caseId} data-selected={selected === row.caseId}><td><button className="journey-results-case-button" onClick={() => setSelected(row.caseId)} aria-label={`Inspect ${row.building}, ${row.scenario}, ${engineLabel(row.engine)}`}>{row.building}</button></td><td>{row.scenario}</td>{showSample && <td>{row.sample}</td>}<td>{row.weather}</td><td>{engineLabel(row.engine)}</td><td>{row.executionStatus}</td><td>{row.engineAcceptance}</td><td>{row.lcaStatus}</td>{inputNames.map(name => <td key={name}>{row.parameters[name] == null ? 'Not available' : typeof row.parameters[name] === 'object' ? 'Inspect case' : String(row.parameters[name])}</td>)}{visibleColumns.map(column => <td className="pc-number" key={column.id} title={row.metrics[column.id] == null ? undefined : String(row.metrics[column.id])}>{display(row.metrics[column.id])}</td>)}</tr>)}</tbody></table></div>
+      {!rows.length && <div className="pc-notice pc-status--info journey-results-empty"><p>No evaluations match these filters. Select another value to inspect retained cases.</p><button className="pc-button" onClick={resetFilters}>Clear filters</button></div>}
       <details><summary>Metric units and boundaries</summary><dl className="journey-results-definitions">{index.columns.map(column => <div key={column.id}><dt>{column.label} · {column.unit}</dt><dd>{column.boundary}</dd></div>)}</dl></details>
     </section>
 
@@ -101,7 +116,7 @@ export function StudyResultsView({ projectId, study, runId }: StudyResultsViewPr
       <dl className="journey-results-definitions"><div><dt>Case</dt><dd><code>{active.caseId}</code></dd></div><div><dt>Evaluation</dt><dd><code>{active.evaluationId ?? 'Not available'}</code></dd></div><div><dt>Attempt</dt><dd><code>{active.attemptId ?? 'Not available'}</code></dd></div></dl>
       <div className="pc-table-wrap"><table className="pc-table"><caption>Coverage for this evaluation</caption><thead><tr><th>Requested output</th><th>Availability</th></tr></thead><tbody>{Object.entries(active.outputCoverage).map(([name, value]) => <tr key={name}><td>{outputLabel(name)}</td><td>{coverageLabel(value)}</td></tr>)}</tbody></table></div>
       {Object.keys(active.parameters).length > 0 && <details><summary>Recorded parameter values</summary><pre className="journey-results-json">{JSON.stringify(active.parameters, null, 2)}</pre></details>}
-      {detailError ? <p className="pc-notice pc-status--danger" role="alert">{detailError}</p> : !detailValue ? <p className="pc-help" role="status">Loading evaluation evidence…</p> : <>
+      {detailError ? <div className="pc-notice pc-status--danger journey-results-error" role="alert"><p>{detailError}</p><button className="pc-button" onClick={() => setDetailRetry(previous => previous + 1)}>Retry loading evidence</button></div> : !detailValue ? <p className="pc-help" role="status">Loading evaluation evidence…</p> : <>
         {signals.length > 0 && <details><summary>Recorded signals and downloads</summary><ul className="journey-results-signals">{signals.map((signal, position) => { const entry = record(signal); if (!entry) return null; const url = assetUrl(entry.downloadUrl); const csv = entry.transport === 'csv' || url?.endsWith('.csv'); return <li key={position}><span>{String(entry.name ?? 'Signal')} · {String(entry.unit ?? 'unit unrecorded')} · {String(entry.points ?? 'unknown')} points</span>{url && <a className="pc-button" href={url} download>{csv ? 'Download signal CSV' : 'Download archive · native array'}</a>}</li>; })}</ul></details>}
         <details><summary>Model, weather and assessment evidence</summary><pre className="journey-results-json">{JSON.stringify(detailValue.metadata ?? detailValue, null, 2)}</pre></details>
         {detailValue.attempts && <details><summary>Retained attempts</summary><pre className="journey-results-json">{JSON.stringify(detailValue.attempts, null, 2)}</pre></details>}

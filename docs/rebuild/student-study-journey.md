@@ -54,7 +54,11 @@ draft as matching.
 ## Inspect and export
 
 The common result screen has output-specific coverage, an evaluation table,
-axis/status filters and an explicitly opened evidence inspector. It displays
+filters for varying axes and an explicitly opened evidence inspector. Redundant
+sample labels are hidden when they duplicate scenarios. Heating and total impacts
+are initially shown; students can select any recorded scalar outputs. Reset
+filters clears a presentation-only selection. Metadata and evidence errors offer
+explicit retry controls. It displays
 recorded scalar metrics with original units and accounting boundaries. Failures,
 missing outputs and incomplete impacts remain visible and unknown values stay
 unknown. No Pareto, robust ranking, fitting or statistical interpretation is done
@@ -64,7 +68,8 @@ Download study data supplies a prebuilt ZIP containing the unchanged portable
 archive and accessible CSV/JSON evidence. Secondary downloads include the complete
 hourly heating CSV, specification, coverage, attempts, design/input table,
 assessment details and data dictionary. Selected-table CSV exports exactly the
-visible selection, with identities, coverage, units and boundaries. Full downloads
+visible row selection, with all scalar columns, identities, coverage, units and
+boundaries, regardless of which output columns are displayed. Full downloads
 always retain the complete example regardless of filters. Spreadsheet text is
 escaped, and raw numeric precision is retained in exports.
 
