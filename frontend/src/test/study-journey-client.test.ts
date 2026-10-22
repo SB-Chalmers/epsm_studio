@@ -44,8 +44,8 @@ describe('canonical study drafts and retained run references', () => {
     const [project] = await client.listProjects();
     let study = await client.journey.create(project.id, 'alternatives');
     study = await client.journey.openExample(project.id, study.id, example.id);
-    expect(study.spec.metadata.name).toBe('alternatives');
-    expect(study.spec.protocol.question).toBe('alternatives');
+    expect(study.spec.metadata.name).toBe('Original example');
+    expect(study.spec.protocol.question).toBe('Recorded question');
     const originalRun = study.runs[0];
     for (const field of ['subjects', 'model_inputs', 'parameters', 'sampling', 'weather', 'engines', 'engine_settings', 'outputs', 'baseline', 'execution', 'scenarios']) {
       const changed = structuredClone(study.spec);
@@ -72,6 +72,22 @@ describe('canonical study drafts and retained run references', () => {
     await client.signInDemo('demo-sam');
     await expect(client.journey.get(project.id, study.id)).rejects.toMatchObject({ code: 'NOT_FOUND' });
     await expect(client.journey.openExample(project.id, study.id, example.id)).rejects.toMatchObject({ code: 'NOT_FOUND' });
+  });
+  it('opens a separate example without overwriting the source draft or its unapplied recovery', async () => {
+    const [project] = await client.listProjects();
+    let draft = await client.journey.create(project.id, 'alternatives');
+    const custom = structuredClone(draft.spec); custom.metadata.name = 'My own design'; custom.protocol.question = 'My own question'; custom.workflow.model_inputs = { geometry: { value: { custom: true } } };
+    draft = await client.journey.save(project.id, draft.id, custom, draft.editor, draft.revision);
+    const recovery = { spec: custom, editor: draft.editor, baseRevision: draft.revision, buffers: { 'Subjects JSON': { text: '[{', source: '[]', section: 'buildings' } } };
+    await client.drafts.set(`journey-editor:${project.id}:${draft.id}`, recovery);
+    const exampleStudy = await client.journey.openExample(project.id, draft.id, example.id);
+    expect(exampleStudy.id).not.toBe(draft.id);
+    expect(exampleStudy.spec).toEqual(spec);
+    expect(exampleStudy.revision).toBe(1);
+    expect(exampleStudy.runs).toHaveLength(1);
+    expect(await client.journey.get(project.id, draft.id)).toEqual(draft);
+    expect(await client.drafts.get(`journey-editor:${project.id}:${draft.id}`)).toEqual(recovery);
+    expect(await client.journey.list(project.id)).toHaveLength(2);
   });
   it('migrates v1 additively without deleting old studies, snapshots or recovery drafts', async () => {
     const [project] = await client.listProjects();

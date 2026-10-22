@@ -2,6 +2,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { mkdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
+import { installHistoricalRecords } from './legacyHistory';
 
 test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } });
 
@@ -60,10 +61,10 @@ async function customProject(page: Page, name: string) {
 test('demo login, home resources, private account switching and reload persistence', async ({ page }) => {
   await login(page);
   await expect(page.getByRole('heading', { name: 'Recent studies' })).toBeVisible();
-  await page.getByRole('link', { name: 'System status', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'A quiet view of the queue' })).toBeVisible();
-  await expect(page.getByText('CPU utilisation', { exact: true })).toBeVisible();
-  await expect(page.getByText('Demonstration telemetry.', { exact: false })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'System status', exact: true })).toHaveCount(0);
+  await page.goto('/status');
+  await expect(page.getByRole('heading', { name: 'Saved work and execution' })).toBeVisible();
+  await expect(page.getByText('CPU utilisation', { exact: true })).toHaveCount(0);
   await page.setViewportSize({ width: 390, height: 844 });
   const menu = page.getByRole('button', { name: 'Open navigation', exact: true });
   await menu.click();
@@ -157,6 +158,7 @@ test('map boundaries, EPC review and bulk property changes remain usable without
   await login(page);
   await page.route('https://tiles.openfreemap.org/**', route => route.abort());
   await page.goto('/projects/new');
+  await page.getByRole('button', { name: 'Select from map', exact: false }).click();
   await expect(page.getByRole('button', { name: 'Select from map', exact: false })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.spatial-summary').first()).toContainText('12 simulation targets');
   await expect(page.getByText(/Basemap tiles are unavailable|basemap did not load|Interactive map unavailable/)).toBeVisible({ timeout: 15000 });
@@ -202,31 +204,29 @@ test('preferences persist while recorded illustrative settings remain unchanged'
   await expect(page.getByText('Preferences saved in this browser.', { exact: true })).toBeVisible();
   await page.getByRole('checkbox', { name: /Reduce motion/ }).click();
   await expect(page.getByRole('checkbox', { name: /Reduce motion/ })).toBeChecked();
-  await page.getByRole('combobox', { name: /^Energy engine/ }).selectOption('energyplus');
-  await expect(page.getByRole('combobox', { name: /^Energy engine/ })).toHaveValue('energyplus');
-  await page.getByRole('combobox', { name: /^Weather / }).selectOption('amy');
-  await expect(page.getByRole('combobox', { name: /^Weather / })).toHaveValue('amy');
-  await page.getByLabel(/^Carbon assessment period/).fill('35');
-  await expect(page.getByLabel(/^Carbon assessment period/)).toHaveValue('35');
+  await expect(page.getByText('Preferences saved in this browser.', { exact: true })).toBeVisible();
+  await expect(page.getByLabel(/^Energy engine/)).toHaveCount(0);
+  await expect(page.getByLabel(/^Carbon assessment period/)).toHaveCount(0);
   await page.reload();
   await expect(page.getByLabel(/^Display density/)).toHaveValue('compact');
   await expect(page.getByRole('checkbox', { name: /Reduce motion/ })).toBeChecked();
-  await expect(page.getByLabel(/^Energy engine/)).toHaveValue('energyplus');
-  await expect(page.getByLabel(/^Carbon assessment period/)).toHaveValue('35');
+  await expect(page.getByLabel(/^Energy engine/)).toHaveCount(0);
+  await expect(page.getByLabel(/^Carbon assessment period/)).toHaveCount(0);
   await page.goto('/projects/demo-alex-landala/baseline');
   await expect(page.getByRole('heading', { name: 'Illustrative history', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Run baseline', exact: true })).toHaveCount(0);
   await expect(page.getByRole('table', { name: 'Preserved baselines and studies', exact: true })).toBeVisible();
   await page.goto('/settings');
-  await expect(page.getByLabel(/^Energy engine/)).toHaveValue('energyplus');
-  await expect(page.getByLabel(/^Carbon assessment period/)).toHaveValue('35');
+  await expect(page.getByLabel(/^Energy engine/)).toHaveCount(0);
+  await expect(page.getByLabel(/^Carbon assessment period/)).toHaveCount(0);
 });
 
 test('unfinished legacy study evidence stays read only and new drafts do not invent attempts', async ({ page }) => {
   await login(page);
-  await page.goto('/projects/demo-alex-landala/studies?study=demo-alex-landala-draft');
+  await installHistoricalRecords(page);
+  await page.goto('/projects/demo-alex-landala/studies?study=legacy-study');
   await expect(page.getByRole('heading', { name: 'Illustrative history', exact: true })).toBeVisible();
-  await expect(page.getByText('Original record · draft · revision 1.', { exact: false })).toBeVisible();
+  await expect(page.getByText('Original record · queued · revision 1.', { exact: false })).toBeVisible();
   await expect(page.getByRole('button', { name: /Retry unfinished|Cancel study|Save and run/ })).toHaveCount(0);
   await page.goto('/projects/demo-alex-landala/studies/new');
   await page.getByRole('radio', { name: /^Explore/ }).check();
@@ -249,14 +249,14 @@ test('unsaved study edits survive project switches and reloads without affecting
   await expect(page).toHaveURL(/\/studies\/study-[^/]+\/setup$/);
   const firstDraft = page.url();
   await page.getByLabel('Study name', { exact: true }).fill('Uncommitted climate grid');
-  await expect(page.getByText('Edits are recovered locally.', { exact: false })).toBeVisible();
+  await expect(page.getByText('Editor draft recovered locally.', { exact: false })).toBeVisible();
   await page.goto(`/projects/${otherProject}/studies/new`);
   await page.getByRole('radio', { name: /^Explore/ }).check();
   await page.getByRole('button', { name: 'Start Explore input uncertainty', exact: true }).click();
   await expect(page).toHaveURL(/\/studies\/study-[^/]+\/setup$/);
   const otherDraft = page.url();
   await page.getByLabel('Study name', { exact: true }).fill('A separate question');
-  await expect(page.getByText('Edits are recovered locally.', { exact: false })).toBeVisible();
+  await expect(page.getByText('Editor draft recovered locally.', { exact: false })).toBeVisible();
   await page.goto(firstDraft);
   await expect(page.getByLabel('Study name', { exact: true })).toHaveValue('Uncommitted climate grid');
   await page.reload();
@@ -336,6 +336,7 @@ test('catalogue search, construction layers and the mobile inspector support key
 
 test('building draft recovery stays separate from study authoring and preserved baseline evidence', async ({ page }) => {
   await login(page);
+  await installHistoricalRecords(page);
   page.on('dialog', dialog => dialog.accept());
   const other = await customProject(page, 'Independent building draft');
   await page.goto('/projects/demo-alex-landala/buildings');

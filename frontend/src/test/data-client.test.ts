@@ -3,7 +3,8 @@ import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createStudioClient, createStudioDrafts } from '../data/client';
 import type { StudioClient } from '../domain/types';
-import { studyCounts } from '../domain/logic';
+import { installLegacyHistory } from './legacyHistoryFixture';
+import { openDB } from 'idb';
 
 let client: StudioClient;
 let clock: number;
@@ -12,7 +13,7 @@ beforeEach(async () => { clock = Date.UTC(2026, 9, 20, 12); databaseName = `test
 
 describe('private persisted demo workspace', () => {
   it('enforces ownership on direct and nested reads and mutations', async () => {
-    const [project] = await client.listProjects(); const study = project.studies[0];
+    const [project] = await client.listProjects();
     await client.updateSettings({ density: 'compact' });
     await client.signInDemo('demo-sam');
     expect((await client.listProjects()).every(p => p.ownerId === 'demo-sam')).toBe(true);
@@ -20,8 +21,6 @@ describe('private persisted demo workspace', () => {
     await expect(client.getProject(project.id)).rejects.toMatchObject({ code: 'NOT_FOUND' });
     await expect(client.updateProject(project.id, { name: 'stolen' }, project.revision)).rejects.toMatchObject({ code: 'NOT_FOUND' });
     await expect(client.deleteProject(project.id)).rejects.toMatchObject({ code: 'NOT_FOUND' });
-    await expect(client.submitStudy(project.id, study.id)).rejects.toMatchObject({ code: 'NOT_FOUND' });
-    await expect(client.runBaseline(project.id, { engine: 'rc', weatherId: 'tmy-gothenburg', assessmentPeriod: 50, contextOmission: true })).rejects.toMatchObject({ code: 'NOT_FOUND' });
     await client.signInDemo(); expect((await client.getSettings()).density).toBe('compact');
     await client.signOut(); await expect(client.getProject(project.id)).rejects.toMatchObject({ code: 'AUTH_REQUIRED' });
   });
@@ -36,12 +35,12 @@ describe('private persisted demo workspace', () => {
     const [project] = await client.listProjects(); const second = createStudioClient({ databaseName, now: () => clock });
     project.buildings[0].fields.area.value = 999999;
     expect((await client.getProject(project.id)).buildings[0].fields.area.value).not.toBe(999999);
-    await second.updateProject(project.id, { name: 'Changed elsewhere' }, project.revision);
-    await expect(client.updateProject(project.id, { name: 'Stale' }, project.revision)).rejects.toMatchObject({ code: 'REVISION_CONFLICT' });
+    await second.updateProject(project.id, { location: [12, 58] }, project.revision);
+    await expect(client.updateProject(project.id, { location: [13, 59] }, project.revision)).rejects.toMatchObject({ code: 'REVISION_CONFLICT' });
   });
   it('serializes competing revisions across independent adapters', async () => {
     const [project] = await client.listProjects(); const second = createStudioClient({ databaseName, now: () => clock });
-    const responses = await Promise.allSettled([client.updateProject(project.id, { name: 'First edit' }, project.revision), second.updateProject(project.id, { name: 'Second edit' }, project.revision)]);
+    const responses = await Promise.allSettled([client.updateProject(project.id, { location: [12, 58] }, project.revision), second.updateProject(project.id, { location: [13, 59] }, project.revision)]);
     expect(responses.filter(item => item.status === 'fulfilled')).toHaveLength(1);
     expect(responses.find(item => item.status === 'rejected')).toMatchObject({ reason: { code: 'REVISION_CONFLICT' } });
   });
@@ -54,103 +53,66 @@ describe('private persisted demo workspace', () => {
     await drafts.remove('new-project'); expect(await drafts.get('new-project')).toBeNull();
     await client.signOut(); await expect(drafts.get('new-project')).rejects.toMatchObject({ code: 'AUTH_REQUIRED' });
   });
-  it('isolates custom packages and blocks incompatible or shared package edits', async () => {
-    const pkg = await client.savePackage({ name: 'My package', description: 'Windows', measureIds: ['measure-windows'] });
-    await expect(client.savePackage({ name: 'Conflict', description: '', measureIds: ['measure-envelope', 'measure-unknown'] })).rejects.toMatchObject({ code: 'INVALID_INPUT' });
-    await expect(client.savePackage({ name: 'Alter shared', description: '', measureIds: ['measure-windows'] }, 'baseline')).rejects.toMatchObject({ code: 'NOT_FOUND' });
-    await client.signInDemo('demo-sam'); expect((await client.getPackages()).some(item => item.id === pkg.id)).toBe(false);
-    await expect(client.savePackage({ name: 'Stolen', description: '', measureIds: ['measure-windows'] }, pkg.id)).rejects.toMatchObject({ code: 'NOT_FOUND' });
-  });
 });
 
-describe('frozen jobs and recovery', () => {
-  it('requires RC acknowledgement, prevents duplicate pending jobs, freezes inputs, and advances on reads', async () => {
+
+describe('retired prototype execution', () => {
+  it('starts fresh workspaces with no fabricated scientific records or execution methods', async () => {
+    for (const project of await client.listProjects()) {
+      expect(project.baselines).toEqual([]); expect(project.studies).toEqual([]);
+    }
+    for (const method of ['runBaseline', 'cancelBaseline', 'createStudy', 'updateStudy', 'submitStudy', 'cancelStudy', 'retryStudy', 'getPackages', 'savePackage', 'getSystemStatus']) expect(client).not.toHaveProperty(method);
+  });
+  it('creates an empty project with unresolved location and no physical defaults', async () => {
+    const project = await client.createProject({ name: 'My research', route: 'custom', siteType: 'hypothetical' });
+    expect(project).toMatchObject({ location: null, buildings: [], contextBuildings: [], targetBoundary: null, contextBoundary: null, baselines: [], studies: [] });
+  });
+  it('populates a draft project with explicit route and site inputs and advances its input revision once', async () => {
+    const project = await client.createProject({ name: 'Buildings later', route: 'custom', siteType: 'hypothetical' });
+    const { buildings } = await client.getSampleBuildings();
+    const updated = await client.updateProject(project.id, { route: 'map', siteType: 'actual', buildings, location: [11.9, 57.7] }, project.revision);
+    expect(updated).toMatchObject({ route: 'map', siteType: 'actual', revision: project.revision + 1 });
+    expect(updated.buildings.length).toBeGreaterThan(0);
+    const unchanged = await client.updateProject(project.id, { route: 'map', siteType: 'actual' }, updated.revision);
+    expect(unchanged.revision).toBe(updated.revision);
+  });
+  it('rejects unsupported route and site literals without changing stored inputs', async () => {
+    await expect(client.createProject({ name: 'Invalid', route: 'remote' as never, siteType: 'actual' })).rejects.toMatchObject({ code: 'INVALID_INPUT' });
+    await expect(client.createProject({ name: 'Invalid', route: 'map', siteType: 'imagined' as never })).rejects.toMatchObject({ code: 'INVALID_INPUT' });
     const [project] = await client.listProjects();
-    const input = { engine: 'rc' as const, weatherId: 'tmy-gothenburg', assessmentPeriod: 50, contextOmission: false };
-    await expect(client.runBaseline(project.id, input)).rejects.toMatchObject({ code: 'INVALID_INPUT' });
-    const run = await client.runBaseline(project.id, { ...input, contextOmission: true });
-    await expect(client.runBaseline(project.id, { ...input, contextOmission: true })).rejects.toMatchObject({ code: 'BUSY' });
-    const originalArea = run.snapshot[0].fields.area.value;
-    const changed = structuredClone(project.buildings); changed[0].fields.area.value = 2000;
-    await client.updateProject(project.id, { buildings: changed }, project.revision);
-    clock += 2000; expect((await client.getProject(project.id)).baselines.slice(-1)[0]?.status).toBe('running');
-    clock += 7000; const complete = (await client.getProject(project.id)).baselines.slice(-1)[0]!;
-    expect(complete.status).toBe('completed'); expect(complete.snapshot[0].fields.area.value).toBe(originalArea); expect(complete.results[0].area).toBe(Number(originalArea));
+    await expect(client.updateProject(project.id, { route: 'remote' as never }, project.revision)).rejects.toMatchObject({ code: 'INVALID_INPUT' });
+    await expect(client.updateProject(project.id, { siteType: 'imagined' as never }, project.revision)).rejects.toMatchObject({ code: 'INVALID_INPUT' });
+    expect(await client.getProject(project.id)).toEqual(project);
   });
-  it('reuses only compatible baseline cases, freezes package inputs, and preserves explicit attempts', async () => {
-    const [project] = await client.listProjects();
-    const pkg = await client.savePackage({ name: 'Windows', description: '', measureIds: ['measure-windows'] });
-    const draft = await client.createStudy(project.id, { name: 'Recovery', template: 'custom', packageIds: ['baseline', pkg.id], weatherIds: ['tmy-gothenburg'], demoFailure: true });
-    expect(studyCounts(project, draft)).toEqual({ scenarios: 2, cases: 6, reused: 3, executions: 3 });
-    await client.submitStudy(project.id, draft.id);
-    await client.savePackage({ name: 'Changed after submit', description: '', measureIds: ['measure-envelope'] }, pkg.id);
-    clock += 9000; let frozen = (await client.getProject(project.id)).studies.find(item => item.id === draft.id)!;
-    expect(frozen.status).toBe('failed'); expect(frozen.results.filter(result => result.status === 'failed')).toHaveLength(1);
-    expect(studyCounts(project, frozen)).toEqual({ scenarios: 2, cases: 6, reused: 3, executions: 3 });
-    const completed = frozen.results.filter(result => result.status === 'completed');
-    expect(completed.find(result => result.packageId === pkg.id)?.embodiedCarbon).toBe(Number(project.buildings[0].fields.area.value) * 24);
-    const retry = await client.retryStudy(project.id, draft.id);
-    expect(studyCounts(project, retry)).toEqual({ scenarios: 2, cases: 6, reused: 3, executions: 3 });
-    clock += 9000;
-    frozen = (await client.getProject(project.id)).studies.find(item => item.id === draft.id)!;
-    expect(frozen.status).toBe('completed'); expect(frozen.attempts.map(item => item.number)).toEqual([1, 2]);
-    expect(studyCounts(project, frozen)).toEqual({ scenarios: 2, cases: 6, reused: 3, executions: 3 });
-    expect(frozen.results.filter(result => completed.some(old => old.id === result.id))).toEqual(completed);
-    await expect(client.updateStudy(project.id, draft.id, { name: 'Overwrite history' })).rejects.toMatchObject({ code: 'INVALID_INPUT' });
+  it('preserves historical pending states, attempts and partial results exactly through reads and elapsed time', async () => {
+    const [source] = await client.listProjects(); const original = await installLegacyHistory(databaseName, source.id);
+    clock += 365 * 86400000;
+    await client.getSession(); await client.listProjects(); await client.getSettings();
+    const retained = await client.getProject(source.id);
+    expect(retained.baselines).toEqual(original.baselines); expect(retained.studies).toEqual(original.studies);
+    expect(retained.studies[0].status).toBe('queued'); expect(retained.studies[0].results[0].embodiedCarbon).toBeNull();
   });
-  it('freezes committed context and resolved package provenance independently of later draft edits', async () => {
-    const [project] = await client.listProjects();
-    expect(project.baselines[0].contextSnapshot?.location).toEqual(project.location);
-    expect(project.studies[0].packageSnapshot?.find(item => item.id === 'windows')?.measures[0].id).toBe('measure-windows');
-    const pkg = await client.savePackage({ name: 'Frozen windows', description: 'Original', measureIds: ['measure-windows'] });
-    const run = await client.runBaseline(project.id, { engine: 'rc', weatherId: 'tmy-gothenburg', assessmentPeriod: 50, contextOmission: true });
-    const draft = await client.createStudy(project.id, { name: 'Frozen site', template: 'custom', packageIds: [pkg.id], weatherIds: ['tmy-gothenburg'] });
-    const queued = await client.submitStudy(project.id, draft.id);
-    const originalContext = structuredClone(queued.contextSnapshot);
-    const neighbours = structuredClone(project.contextBuildings); neighbours[0].components[0].height = 99;
-    await client.updateProject(project.id, { location: [12.1, 58.1], contextPreset: 'rural', contextBuildings: neighbours, contextBoundary: [[0, 0], [1, 0], [1, 1], [0, 1]] }, project.revision);
-    await client.savePackage({ name: 'Edited envelope', description: 'Changed', measureIds: ['measure-envelope'] }, pkg.id);
-    clock += 9000; const edited = await client.getProject(project.id);
-    const finishedRun = edited.baselines.find(item => item.id === run.id)!; const finishedStudy = edited.studies.find(item => item.id === draft.id)!;
-    expect(finishedRun.contextSnapshot).toEqual(originalContext); expect(finishedStudy.contextSnapshot).toEqual(originalContext);
-    expect(finishedStudy.packageSnapshot?.[0]).toMatchObject({ name: 'Frozen windows', measureIds: ['measure-windows'], measures: [{ id: 'measure-windows', multiplier: .84 }] });
-    expect(finishedStudy.results[0].embodiedCarbon).toBe(Number(project.buildings[0].fields.area.value) * 24);
-    expect(finishedStudy.contextSnapshot?.contextBuildings[0].components[0].height).not.toBe(99);
+  it('retains original history and unknown workspace fields during additive migration', async () => {
+    const [source] = await client.listProjects(); const original = await installLegacyHistory(databaseName, source.id);
+    const db = await openDB(databaseName, 1); const state = await db.get('workspace', 'state');
+    state.version = 1; delete state.projects[0].journeyStudies;
+    state.legacyEvidence = { saved: true }; state.settings['demo-alex'].assessmentPeriod = 42;
+    await db.put('workspace', state, 'state'); db.close();
+    await client.updateSettings({ density: 'compact' });
+    expect((await client.getProject(source.id)).studies).toEqual(original.studies);
+    const migrated = await openDB(databaseName, 1); const next = await migrated.get('workspace', 'state'); migrated.close();
+    expect(next.version).toBe(2); expect(next.legacyEvidence).toEqual({ saved: true });
+    expect(next.settings['demo-alex'].assessmentPeriod).toBe(42);
   });
-  it('retries frozen inputs after the current project draft becomes invalid', async () => {
-    const [project] = await client.listProjects();
-    const draft = await client.createStudy(project.id, { name: 'Frozen retry', template: 'renovation', demoFailure: true });
-    const submitted = await client.submitStudy(project.id, draft.id); clock += 9000;
-    const failed = (await client.getProject(project.id)).studies.find(study => study.id === draft.id)!;
-    expect(failed.status).toBe('failed');
-    const invalidBuildings = structuredClone(project.buildings); invalidBuildings[0].fields.area.value = null;
-    const edited = await client.updateProject(project.id, { buildings: invalidBuildings, contextBoundary: null }, project.revision);
-    const retry = await client.retryStudy(project.id, draft.id);
-    expect(retry.contextSnapshot).toEqual(submitted.contextSnapshot);
-    expect(studyCounts(edited, retry)).toEqual({ scenarios: 4, cases: 12, reused: 3, executions: 9 });
-    clock += 9000; const final = (await client.getProject(project.id)).studies.find(study => study.id === draft.id)!;
-    expect(final.status).toBe('completed'); expect(final.snapshot?.[0].fields.area.value).not.toBeNull();
-    expect(final.results.find(result => result.buildingId === project.buildings[0].id)?.area).toBe(Number(project.buildings[0].fields.area.value));
+  it('allows confirmed project deletion when only historical pending records exist', async () => {
+    const [source] = await client.listProjects(); await installLegacyHistory(databaseName, source.id);
+    await expect(client.deleteProject(source.id)).resolves.toBeUndefined();
+    await expect(client.getProject(source.id)).rejects.toMatchObject({ code: 'NOT_FOUND' });
   });
-  it('keeps completed study reuse counts frozen when the editable project revision changes', async () => {
-    const [project] = await client.listProjects(); const study = project.studies.find(item => item.status === 'completed')!;
-    const before = studyCounts(project, study);
-    const changed = structuredClone(project.buildings); changed[0].fields.area.value = 9999;
-    const edited = await client.updateProject(project.id, { buildings: changed }, project.revision);
-    expect(studyCounts(edited, edited.studies.find(item => item.id === study.id)!)).toEqual(before);
-    expect(before).toEqual({ scenarios: 4, cases: 12, reused: 3, executions: 9 });
-    expect(edited.studies.find(item => item.id === study.id)?.snapshot?.[0].fields.area.value).not.toBe(9999);
-  });
-  it('cancels, retries and rejects stale baseline reuse', async () => {
-    let [project] = await client.listProjects();
-    const draft = await client.createStudy(project.id, { name: 'Cancel', template: 'renovation' });
-    await client.submitStudy(project.id, draft.id); await client.cancelStudy(project.id, draft.id);
-    expect((await client.getProject(project.id)).studies.find(item => item.id === draft.id)?.status).toBe('cancelled');
-    await client.retryStudy(project.id, draft.id); clock += 9000;
-    expect((await client.getProject(project.id)).studies.find(item => item.id === draft.id)?.status).toBe('completed');
-    project = await client.updateProject(project.id, { description: 'New revision' }, project.revision);
-    const stale = await client.createStudy(project.id, { name: 'Stale', template: 'weather' });
-    expect(studyCounts(project, stale).reused).toBe(0);
-    await expect(client.submitStudy(project.id, stale.id)).rejects.toMatchObject({ code: 'INVALID_INPUT' });
+  it('validates display preferences and ignores obsolete scientific overrides', async () => {
+    await expect(client.updateSettings({ density: 'unknown' as never })).rejects.toMatchObject({ code: 'INVALID_INPUT' });
+    await expect(client.updateSettings({ reducedMotion: 'false' as never })).rejects.toMatchObject({ code: 'INVALID_INPUT' });
+    await client.updateSettings({ density: 'compact', defaultEngine: 'energyplus' } as never);
+    expect(await client.getSettings()).toEqual({ density: 'compact', reducedMotion: false });
   });
 });

@@ -45,6 +45,19 @@ describe('study result exports', () => {
     expect(resultsCsv(input)).toContain('"\'=HYPERLINK(');
   });
 
+  it('exports only the requested historical run without embedding unrelated new study specifications', () => {
+    const otherStudy = {
+      id: 'unrelated-new-study', projectId: project.id, recipeId: 'effects' as const, revision: 1, updatedAt: run.startedAt,
+      spec: { format: 'epsm-study-spec/1' as const, metadata: { name: 'Private new study' }, protocol: {}, workflow: { unrelated: true }, reporting: {} },
+      editor: { section: 'buildings' as const, guidedComplete: false }, runs: [], matchedRunId: null,
+    };
+    const json = JSON.parse(resultsJson({ ...input, project: { ...project, journeyStudies: [otherStudy] } }));
+    expect(json.projectDraft).not.toHaveProperty('journeyStudies');
+    expect(JSON.stringify(json)).not.toContain('unrelated-new-study');
+    expect(json.run.id).toBe(run.id);
+    expect(json.results).toHaveLength(1);
+  });
+
   it('escapes injected HTML in titles, tables and provenance', () => {
     const html = resultsHtml(input);
     expect(html).not.toContain('<script>');

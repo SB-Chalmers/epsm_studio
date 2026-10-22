@@ -1,11 +1,18 @@
 # Proposed cache, persistence and recovery policy
 
-**Status: production design policy, 20 October 2026.** The
-[frontend prototype](frontend-prototype.md) implements account-scoped IndexedDB
-recovery and illustrative baseline reuse. Server persistence, authenticated caches,
-scientific cache identities and production recovery remain future work. Existing
-library caches are described separately from the application policy below.
-Proposed limits need measurement and a check at their implementation milestone.
+**Status: production design policy, originally recorded 20 October 2026.** The
+current [student study journey](student-study-journey.md) and
+[capability-backed recipe matrix](study-capabilities.md) describe the frontend's
+account-scoped IndexedDB drafts, separate unapplied editor buffers and explicit
+reads of verified result metadata. Scientific execution is not connected. The
+browser simulator and its baseline reuse are retired; historical records are
+preserved without computing replacements. Large arrays and archive downloads are
+not stored in IndexedDB.
+
+The server persistence, authenticated cache and recovery rules below remain
+production requirements. Existing owner-library caches are described separately;
+Studio does not duplicate their scientific identities. Proposed limits need
+measurement and checks at their implementation milestone.
 
 A cache is a disposable copy that can be rebuilt. A saved draft, frozen study,
 source evidence snapshot or retained result is durable evidence and must not be

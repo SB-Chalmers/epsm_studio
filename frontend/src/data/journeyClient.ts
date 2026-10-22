@@ -107,23 +107,18 @@ export function createJourneyClient(host: Host): JourneyClient {
       const spec = await asset<StudyDocument>(example.specUrl);
       const fingerprint = await workflowFingerprint(spec.workflow);
       return host.transaction(project => {
-        const current = project(projectId); const study = find(current, studyId);
-        if (study.revision !== expectedRevision) throw new Error('This study changed while the example was loading. Reload it before opening the example.');
-        if (!['performance', 'alternatives', 'engines'].includes(study.recipeId)) throw new Error('This recipe does not yet have a verified worked example.');
-        // Cosmetic student naming remains separate from the original archived identity.
-        const studentName = study.spec.metadata.name;
-        const studentQuestion = study.spec.protocol.question;
-        study.spec = copy(spec); delete study.spec.id;
-        study.spec.metadata.name = studentName;
-        study.spec.protocol.question = studentQuestion ?? '';
-        study.revision += 1; study.updatedAt = stamp();
-        study.editor = { section: 'review', guidedComplete: true };
-        let run = study.runs.find(item => item.exampleId === exampleId && item.scientificSpecFingerprint === fingerprint);
-        if (!run) {
-          run = { id: `example-${crypto.randomUUID()}`, exampleId, archiveId: example.archiveId, scientificSpecFingerprint: fingerprint, openedAt: stamp() };
-          study.runs.push(run);
-        }
-        study.matchedRunId = run.id; host.touch(current); return study;
+        const current = project(projectId); const source = find(current, studyId);
+        if (source.revision !== expectedRevision) throw new Error('This study changed while the example was loading. Reload it before opening the example.');
+        if (!['performance', 'alternatives', 'engines'].includes(source.recipeId)) throw new Error('This recipe does not yet have a verified worked example.');
+        // The worked example is a separate application study. Its scientific
+        // question and inputs remain the archived author's original record.
+        const run = { id: `example-${crypto.randomUUID()}`, exampleId, archiveId: example.archiveId, scientificSpecFingerprint: fingerprint, openedAt: stamp() };
+        const study: JourneyStudy = {
+          id: uid(), projectId, recipeId: source.recipeId, revision: 1, updatedAt: stamp(),
+          spec: copy(spec), editor: { section: 'review', guidedComplete: true },
+          runs: [run], matchedRunId: run.id,
+        };
+        (current.journeyStudies ??= []).push(study); host.touch(current); return study;
       });
     },
     preview: async (projectId, studyId) => {

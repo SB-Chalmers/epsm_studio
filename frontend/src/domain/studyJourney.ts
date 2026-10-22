@@ -71,6 +71,7 @@ export interface JourneyClient {
   save(projectId: string, studyId: string, spec: StudyDocument, editor: JourneyStudy['editor'], expectedRevision: number): Promise<JourneyStudy>;
   remove(projectId: string, studyId: string): Promise<void>;
   duplicate(projectId: string, studyId: string): Promise<JourneyStudy>;
+  /** Create a separate worked-example study; the source draft and its recovery are retained. */
   openExample(projectId: string, studyId: string, exampleId: string): Promise<JourneyStudy>;
   preview(projectId: string, studyId: string): Promise<JsonRecord | null>;
   results(projectId: string, studyId: string, runId: string): Promise<ResultIndex>;

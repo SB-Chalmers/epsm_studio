@@ -168,16 +168,19 @@ describe('student study journey', () => {
   it('opens only explicitly requested original examples and displays retained receipts without execution', async () => {
     const assess = { ...structuredClone(original), recipeId: 'performance' as const };
     api.get.mockResolvedValue(assess);
-    api.openExample.mockResolvedValue({ ...assess, matchedRunId: 'run-1', runs: [{ id: 'run-1', exampleId: 'example-1', archiveId: 'archive-1', scientificSpecFingerprint: 'workflow-1', openedAt: original.updatedAt }] });
+    const separate = { ...assess, id: 'example-study', matchedRunId: 'run-1', runs: [{ id: 'run-1', exampleId: 'example-1', archiveId: 'archive-1', scientificSpecFingerprint: 'workflow-1', openedAt: original.updatedAt }] };
+    api.openExample.mockResolvedValue(separate);
+    api.get.mockImplementation(async (_project: string, id: string) => id === 'example-study' ? separate : assess);
     api.preview.mockResolvedValue({ status: 'passed', case_count: 6, source: 'retained receipt' });
     const user = userEvent.setup(); open('/projects/project-1/studies/study-1/run');
     await screen.findByRole('button', { name: 'Open worked example' });
     expect(api.preview).not.toHaveBeenCalled();
     await user.click(screen.getByRole('button', { name: 'Open worked example' }));
     await waitFor(() => expect(api.openExample).toHaveBeenCalledWith('project-1', 'study-1', 'example-1'));
+    expect(api.save).not.toHaveBeenCalled();
     await user.click(await screen.findByText('Inspect retained verification receipt'));
     expect(await screen.findByText(/retained receipt/, { selector: 'pre' })).toBeVisible();
-    expect(screen.getByRole('link', { name: 'Open verified results' })).toHaveAttribute('href', '/projects/project-1/studies/study-1/results?run=run-1');
+    expect(screen.getByRole('link', { name: 'Open verified results' })).toHaveAttribute('href', '/projects/project-1/studies/example-study/results?run=run-1');
   });
 
   it('edits numeric distribution settings and finite grid choices through labelled controls', async () => {
@@ -190,7 +193,6 @@ describe('student study journey', () => {
     await user.type(screen.getByLabelText('Mean'), '0.3');
     await user.type(screen.getByLabelText('Standard deviation'), '0.05');
     await user.selectOptions(screen.getByLabelText('Design method'), 'grid');
-    await user.click(screen.getByLabelText('Use finite values instead of a range'));
     await user.type(screen.getByLabelText('Choices for facade.wwr'), '0.1\n0.3\n0.5');
     await user.click(screen.getByRole('button', { name: 'Apply choices for facade.wwr' }));
     await user.click(screen.getAllByRole('button', { name: 'Save draft' })[0]);
@@ -218,6 +220,7 @@ describe('student study journey', () => {
     await user.click(screen.getByRole('button', { name: 'Add weather assignment' }));
     await user.selectOptions(screen.getByLabelText('Weather source'), 'amy_batch');
     await user.type(screen.getByLabelText('Actual weather years'), '2022, 2023');
+    await user.click(screen.getByRole('button', { name: 'Apply Actual weather years' }));
     await user.click(screen.getByRole('button', { name: 'Add AMY location' }));
     await user.type(screen.getByLabelText('Location 1 name'), 'gothenburg');
     await user.type(screen.getByLabelText('SMHI station ID · optional'), '71420');
@@ -268,5 +271,175 @@ describe('student study journey', () => {
       expect.objectContaining({ binding: 'geometry.count', kind: 'integer', choices: null }),
       expect.objectContaining({ binding: 'geometry.length', kind: 'continuous', choices: null }),
     ]);
+  });
+
+  it('shows only method-relevant controls and preserves earlier inputs when moving to a fixed assessment', async () => {
+    const fixed = structuredClone(original); fixed.spec.workflow.sampling = { method: 'explicit', samples: 1, seed: 0 };
+    api.get.mockResolvedValue(fixed);
+    const user = userEvent.setup(); open(); await screen.findByLabelText('Research question');
+    await user.click(screen.getByRole('button', { name: '02 Experiment' }));
+    expect(screen.getByLabelText('Design method')).toHaveValue('fixed');
+    expect(screen.queryByLabelText('Requested samples')).toBeNull();
+    expect(screen.queryByLabelText('Random seed')).toBeNull();
+    expect(screen.queryByLabelText('Vary a physical input')).toBeNull();
+    expect(screen.queryByLabelText('Include each building’s reference state')).toBeNull();
+    expect(screen.queryByText('Named material-backed alternatives')).toBeNull();
+    await user.selectOptions(screen.getByLabelText('Design method'), 'grid');
+    await user.selectOptions(screen.getByLabelText('Vary a physical input'), 'facade.wwr');
+    await user.click(screen.getByRole('button', { name: 'Add parameter' }));
+    await user.type(screen.getByLabelText('Choices for facade.wwr'), '0.1\n0.3');
+    await user.click(screen.getByRole('button', { name: 'Apply choices for facade.wwr' }));
+    expect(screen.queryByLabelText('Distribution')).toBeNull();
+    await user.selectOptions(screen.getByLabelText('Design method'), 'fixed');
+    expect(screen.getByText(/Earlier experiment inputs are retained/)).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Review inputs in a finite grid' }));
+    expect(screen.getByLabelText('Choices for facade.wwr')).toHaveValue('0.1\n0.3');
+    await user.click(screen.getAllByRole('button', { name: 'Save draft' })[0]);
+    await waitFor(() => expect(api.save).toHaveBeenCalled());
+    expect((api.save.mock.calls[0][2] as StudyDocument).workflow.parameters).toEqual([expect.objectContaining({ choices: [0.1, 0.3] })]);
+  });
+
+  it('recovers malformed unapplied JSON across sections and remounts without putting it in the portable specification', async () => {
+    const user = userEvent.setup(); const first = open(); await screen.findByLabelText('Research question');
+    await user.click(screen.getByText('Author complete subjects JSON'));
+    const json = screen.getByLabelText('Subjects JSON');
+    await user.clear(json); await user.paste('[{');
+    await user.click(screen.getByRole('button', { name: '04 Review' }));
+    await waitFor(() => expect((drafts.get('journey-editor:project-1:study-1') as { buffers: Record<string, { text: string }> }).buffers['Subjects JSON'].text).toBe('[{'));
+    first.unmount(); open();
+    await screen.findByText('Recovered your local setup draft.');
+    await user.click(screen.getByRole('button', { name: 'Review Subjects JSON' }));
+    const restored = screen.getByLabelText('Subjects JSON');
+    expect(restored).toHaveValue('[{');
+    await waitFor(() => expect(restored).toHaveFocus());
+    await user.click(screen.getByRole('button', { name: 'Apply Subjects JSON' }));
+    expect(restored).toHaveAttribute('aria-invalid', 'true');
+    await user.click(screen.getAllByRole('button', { name: 'Save draft' })[0]);
+    await waitFor(() => expect(api.save).toHaveBeenCalled());
+    expect((api.save.mock.calls[0][2] as StudyDocument).workflow.subjects).toEqual([]);
+    expect((drafts.get('journey-editor:project-1:study-1') as { buffers: Record<string, { text: string }> }).buffers['Subjects JSON'].text).toBe('[{');
+  });
+
+  it('recovers unapplied finite choices until the student explicitly applies them', async () => {
+    const user = userEvent.setup(); const first = open(); await screen.findByLabelText('Research question');
+    await user.click(screen.getByRole('button', { name: '02 Experiment' }));
+    await user.selectOptions(screen.getByLabelText('Design method'), 'grid');
+    await user.selectOptions(screen.getByLabelText('Vary a physical input'), 'facade.wwr');
+    await user.click(screen.getByRole('button', { name: 'Add parameter' }));
+    await user.type(screen.getByLabelText('Choices for facade.wwr'), '0.2\n0.4');
+    await user.click(screen.getByRole('button', { name: '03 Conditions & outputs' }));
+    await waitFor(() => expect((drafts.get('journey-editor:project-1:study-1') as { buffers: Record<string, { text: string }> }).buffers['parameter:facade.wwr/choices'].text).toBe('0.2\n0.4'));
+    first.unmount(); open(); await screen.findByText('Recovered your local setup draft.');
+    await user.click(screen.getByRole('button', { name: 'Review Choices for facade.wwr' }));
+    expect(screen.getByLabelText('Choices for facade.wwr')).toHaveValue('0.2\n0.4');
+    await user.click(screen.getAllByRole('button', { name: 'Save draft' })[0]);
+    await waitFor(() => expect(api.save).toHaveBeenCalledTimes(1));
+    expect((api.save.mock.calls[0][2] as StudyDocument).workflow.parameters).toEqual([expect.objectContaining({ choices: [] })]);
+    await user.click(screen.getByRole('button', { name: 'Apply choices for facade.wwr' }));
+    await user.click(screen.getAllByRole('button', { name: 'Save draft' })[0]);
+    await waitFor(() => expect(api.save).toHaveBeenCalledTimes(2));
+    expect((api.save.mock.calls[1][2] as StudyDocument).workflow.parameters).toEqual([expect.objectContaining({ choices: [0.2, 0.4] })]);
+  });
+
+  it('preserves typed boolean and structured choices instead of converting them to text labels', async () => {
+    const typed = structuredClone(original);
+    typed.spec.workflow.parameters = [{ binding: 'flags.enabled', kind: 'categorical', choices: [true, false], distribution: { kind: 'uniform' } }, { binding: 'envelope.definition', kind: 'categorical', choices: [{ id: 'construction-A', layers: ['retained'] }], distribution: { kind: 'uniform' } }];
+    api.get.mockResolvedValue(typed);
+    api.capabilities.mockResolvedValue({ ...capabilities, bindings: { 'flags.enabled': { status: 'supported', schema: { type: 'boolean' } }, 'envelope.definition': { status: 'supported', schema: { type: 'object' } } } });
+    const user = userEvent.setup(); open(); await screen.findByLabelText('Research question');
+    await user.click(screen.getByRole('button', { name: '02 Experiment' }));
+    expect(screen.getByRole('checkbox', { name: 'False' })).toBeChecked();
+    await user.click(screen.getByRole('checkbox', { name: 'True' }));
+    expect(screen.queryByLabelText('Choices for envelope.definition')).toBeNull();
+    expect(screen.getByLabelText('Structured choices for envelope.definition')).toHaveValue(JSON.stringify([{ id: 'construction-A', layers: ['retained'] }], null, 2));
+    await user.click(screen.getAllByRole('button', { name: 'Save draft' })[0]);
+    await waitFor(() => expect(api.save).toHaveBeenCalled());
+    expect((api.save.mock.calls[0][2] as StudyDocument).workflow.parameters).toEqual([expect.objectContaining({ choices: [false] }), expect.objectContaining({ choices: [{ id: 'construction-A', layers: ['retained'] }] })]);
+  });
+
+  it('provides a retry when capability metadata fails and keeps missing examples independent of authoring', async () => {
+    api.capabilities.mockRejectedValueOnce(new Error('Offline catalogue'));
+    api.examples.mockRejectedValue(new Error('Offline examples'));
+    const user = userEvent.setup(); open();
+    await user.click(await screen.findByRole('button', { name: 'Retry authoring catalogue' }));
+    await screen.findByLabelText('Research question');
+    await user.click(screen.getByRole('button', { name: '02 Experiment' }));
+    expect(screen.getByLabelText('Vary a physical input')).toBeVisible();
+    expect(api.capabilities).toHaveBeenCalledTimes(2);
+  });
+
+  it('shows deletion failures inside the confirmation dialog', async () => {
+    api.remove.mockRejectedValue(new Error('Storage operation failed.'));
+    const user = userEvent.setup(); open('/projects/project-1/studies');
+    await user.click(await screen.findByRole('button', { name: 'Delete Envelope question' }));
+    const dialog = screen.getByRole('dialog', { name: 'Delete Envelope question?' });
+    await user.type(within(dialog).getByLabelText('Type the study name to delete'), 'Envelope question');
+    await user.click(within(dialog).getByRole('button', { name: 'Delete study' }));
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('Storage operation failed.');
+  });
+
+  it('keeps independent raw weather buffers and migrates the remaining assignment when a row is removed', async () => {
+    const weatherStudy = structuredClone(original);
+    weatherStudy.spec.workflow.weather = ['first-weather', 'second-weather'].map(id => ({ id, weather: null, request: { kind: 'amy_batch', provider: 'smhi', years: [], locations: [] } }));
+    api.get.mockResolvedValue(weatherStudy);
+    const user = userEvent.setup(); open(); await screen.findByLabelText('Research question');
+    await user.click(screen.getByRole('button', { name: '03 Conditions & outputs' }));
+    const years = screen.getAllByLabelText('Actual weather years');
+    await user.type(years[0], 'unresolved-first');
+    await user.type(years[1], 'unresolved-second');
+    await user.click(screen.getAllByRole('button', { name: 'Save draft' })[0]);
+    await waitFor(() => expect(api.save).toHaveBeenCalledTimes(1));
+    const before = drafts.get('journey-editor:project-1:study-1') as { buffers: Record<string, { text: string }> };
+    expect(before.buffers['weather:0/years'].text).toBe('unresolved-first');
+    expect(before.buffers['weather:1/years'].text).toBe('unresolved-second');
+    await user.click(screen.getByRole('button', { name: 'Remove weather assignment 1' }));
+    expect(screen.getByLabelText('Actual weather years')).toHaveValue('unresolved-second');
+    await user.click(screen.getAllByRole('button', { name: 'Save draft' })[0]);
+    await waitFor(() => expect(api.save).toHaveBeenCalledTimes(2));
+    const after = drafts.get('journey-editor:project-1:study-1') as { buffers: Record<string, { text: string }> };
+    expect(after.buffers['weather:0/years'].text).toBe('unresolved-second');
+    expect(after.buffers['weather:1/years']).toBeUndefined();
+    expect((api.save.mock.calls[1][2] as StudyDocument).workflow.weather).toEqual([expect.objectContaining({ id: 'second-weather', request: expect.objectContaining({ years: [] }) })]);
+  });
+
+  it('keeps numeric-list text unapplied on blur and applies choice probabilities only on request', async () => {
+    const user = userEvent.setup(); open(); await screen.findByLabelText('Research question');
+    await user.click(screen.getByRole('button', { name: '02 Experiment' }));
+    await user.selectOptions(screen.getByLabelText('Vary a physical input'), 'geometry.storeys');
+    await user.click(screen.getByRole('button', { name: 'Add parameter' }));
+    await user.selectOptions(screen.getByLabelText('Distribution'), 'discrete');
+    await user.type(screen.getByLabelText('Choice probabilities for geometry.storeys'), '0.25, 0.75');
+    await user.click(screen.getAllByRole('button', { name: 'Save draft' })[0]);
+    await waitFor(() => expect(api.save).toHaveBeenCalledTimes(1));
+    expect((api.save.mock.calls[0][2] as StudyDocument).workflow.parameters).toEqual([expect.objectContaining({ distribution: { kind: 'discrete', probabilities: null } })]);
+    await user.click(screen.getByRole('button', { name: 'Apply Choice probabilities for geometry.storeys' }));
+    await user.click(screen.getAllByRole('button', { name: 'Save draft' })[0]);
+    await waitFor(() => expect(api.save).toHaveBeenCalledTimes(2));
+    expect((api.save.mock.calls[1][2] as StudyDocument).workflow.parameters).toEqual([expect.objectContaining({ distribution: { kind: 'discrete', probabilities: [0.25, 0.75] } })]);
+  });
+
+  it('retains an invalid composed envelope in the raw editor instead of discarding it after Apply', async () => {
+    const user = userEvent.setup(); open(); await screen.findByLabelText('Research question');
+    await user.click(screen.getByRole('button', { name: '04 Review' }));
+    await user.click(screen.getByText('Complete portable study document'));
+    const json = screen.getByLabelText('Study document JSON');
+    const invalid = { ...document, workflow: [] };
+    await user.clear(json); await user.paste(JSON.stringify(invalid));
+    await user.click(screen.getByRole('button', { name: 'Apply Study document JSON' }));
+    expect(json).toHaveAttribute('aria-invalid', 'true');
+    expect(json).toHaveValue(JSON.stringify(invalid));
+    expect(screen.getByRole('alert')).toHaveTextContent('object-valued');
+    await user.click(screen.getByRole('button', { name: '01 Buildings' }));
+    await user.click(screen.getByRole('button', { name: 'Review Study document JSON' }));
+    expect(screen.getByLabelText('Study document JSON')).toHaveValue(JSON.stringify(invalid));
+  });
+
+  it('keeps retained results available when only the authoring catalogue is unavailable', async () => {
+    api.capabilities.mockRejectedValue(new Error('Offline catalogue'));
+    api.get.mockResolvedValue({ ...structuredClone(original), matchedRunId: 'run-1', runs: [{ id: 'run-1', exampleId: 'example-1', archiveId: 'archive-1', scientificSpecFingerprint: 'workflow-1', openedAt: original.updatedAt }] });
+    open('/projects/project-1/studies/study-1/results?run=run-1');
+    expect(await screen.findByText('Retained result run-1')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Retry authoring catalogue' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Save draft' })).toBeNull();
   });
 });

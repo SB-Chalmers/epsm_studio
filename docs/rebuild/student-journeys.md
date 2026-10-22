@@ -1,11 +1,17 @@
 # Student journeys
 
-**Status: production journey requirements, 20 October 2026.** The
-[frontend prototype](frontend-prototype.md) now implements a reviewable subset
-with browser storage and illustrative evaluations. Scientific calculations,
-server ownership and the broader experiment methods below remain later gates.
-Refer to the [milestones](plan.md) and [architecture](architecture.md) for package
-support and production requirements.
+**Status: production journey requirements, originally recorded 20 October 2026.**
+The current [student study journey](student-study-journey.md) and
+[capability-backed recipe matrix](study-capabilities.md) define the implemented
+frontend. It stores editable study drafts and opens separately identified verified
+examples. Scientific execution is not connected; the old simulated baseline/study
+pipeline is retired and historical records remain read-only. The broader connected
+workflows below remain production requirements. Statistical exploration belongs
+in exported tools or the scientific owners, while Studio presents inputs, recorded
+outputs, coverage and portable exports.
+
+Refer to the [milestones](plan.md) and [architecture](architecture.md) for future
+service, ownership and execution requirements.
 
 Studio should help a student understand what they selected, what they assumed,
 what was computed and what can be concluded. It should expose uncertainty and
@@ -60,8 +66,10 @@ unsupported system, shading feature, foundation choice or output. An explicit,
 supported approximation is a recorded choice. Weather is selected with its source,
 period/calendar, time convention and quality information visible.
 
-Start with one baseline run, then a small finite grid whose values the student can
-inspect. Show how each parameter changes the physical model. An energy coefficient
+For a first executable study, use a reference state and a small finite candidate
+grid inside that study. Evaluate the reference in the same prepared plan; a
+separate project baseline run is not a prerequisite. Show how each parameter
+changes the physical model. An energy coefficient
 change alone does not establish a changed material inventory for LCA. Retain every
 sample and compare only metrics with compatible units, coverage and area/time
 bases. A failed case appears in the results table with its reason.

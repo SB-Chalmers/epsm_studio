@@ -2,6 +2,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { mkdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
+import { installHistoricalRecords } from './legacyHistory';
 
 const projectId = 'demo-alex-landala';
 const recipes = [
@@ -42,7 +43,7 @@ async function startRecipe(page: Page, recipe: typeof recipes[number]) {
 
 async function saveDraft(page: Page) {
   await page.getByRole('button', { name: 'Save draft', exact: true }).first().click();
-  await expect(page.getByText('Study draft saved. Scientific inputs require platform validation and execution.', { exact: true })).toBeVisible();
+  await expect(page.getByText('Study draft saved. Scientific inputs require platform validation and execution.', { exact: true })).toBeVisible({ timeout: 15000 });
 }
 
 for (const recipe of recipes) {
@@ -51,7 +52,12 @@ for (const recipe of recipes) {
     await page.getByLabel('Study name', { exact: true }).fill(`Student ${recipe.id}`);
     await page.getByLabel('Research question', { exact: true }).fill(`My ${recipe.id} question`);
     await page.getByRole('navigation', { name: 'Setup sections' }).getByRole('button', { name: /Experiment/ }).click();
-    await page.getByLabel('Random seed', { exact: true }).fill('17');
+    const sampled = recipe.id === 'effects' || recipe.id === 'uncertainty';
+    if (sampled) await page.getByLabel('Random seed', { exact: true }).fill('17');
+    else {
+      await expect(page.getByLabel('Random seed', { exact: true })).toHaveCount(0);
+      await expect(page.getByLabel('Requested samples', { exact: true })).toHaveCount(0);
+    }
     if (recipe.id === 'effects' || recipe.id === 'uncertainty') {
       await page.getByRole('combobox', { name: 'Vary a physical input', exact: true }).selectOption('geometry.orientation_deg');
       await page.getByRole('button', { name: 'Add parameter', exact: true }).click();
@@ -71,6 +77,7 @@ for (const recipe of recipes) {
       await page.getByRole('button', { name: 'Add weather assignment', exact: true }).click();
       await page.getByRole('combobox', { name: 'Weather source', exact: true }).selectOption('amy_batch');
       await page.getByLabel('Actual weather years', { exact: true }).fill('2022, 2023');
+      await page.getByRole('button', { name: 'Apply Actual weather years', exact: true }).click();
       await page.getByRole('button', { name: 'Add AMY location', exact: true }).click();
       await page.getByLabel('Location 1 name', { exact: true }).fill('Gothenburg');
       await page.getByLabel('Latitude · degrees', { exact: true }).fill('57.7');
@@ -81,7 +88,8 @@ for (const recipe of recipes) {
       await saveDraft(page);
     }
     await page.reload();
-    await expect(page.getByLabel('Random seed', { exact: true })).toHaveValue('17');
+    if (sampled) await expect(page.getByLabel('Random seed', { exact: true })).toHaveValue('17');
+    else await expect(page.getByLabel('Random seed', { exact: true })).toHaveCount(0);
     await page.getByRole('navigation', { name: 'Study workspace' }).getByRole('link', { name: 'Run', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Your execution options', exact: true })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Open verified results', exact: true })).toHaveCount(0);
@@ -94,7 +102,7 @@ for (const recipe of recipes) {
     expect(document.format).toBe('epsm-study-spec/1');
     expect(document.metadata.name).toBe(`Student ${recipe.id}`);
     expect(document.protocol.question).toBe(`My ${recipe.id} question`);
-    expect(document.workflow.sampling.seed).toBe(17);
+    expect(document.workflow.sampling.seed).toBe(sampled ? 17 : 0);
     expect(document.workflow.subjects).toEqual([]);
     expect(document).not.toHaveProperty('results');
     if (recipe.id === 'weather') {
@@ -163,6 +171,7 @@ test('verified worked example supports lazy results, precise CSV export, mobile 
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.getByRole('navigation', { name: 'Study workspace' }).getByRole('link', { name: 'Setup', exact: true }).click();
   await page.getByRole('navigation', { name: 'Setup sections' }).getByRole('button', { name: /Experiment/ }).click();
+  await page.getByRole('combobox', { name: 'Candidate design', exact: true }).selectOption('lhs');
   await page.getByLabel('Random seed', { exact: true }).fill('123');
   await saveDraft(page);
   await page.getByRole('navigation', { name: 'Study workspace' }).getByRole('link', { name: 'Run', exact: true }).click();
@@ -179,7 +188,8 @@ test('verified worked example supports lazy results, precise CSV export, mobile 
 });
 
 test('legacy links preserve illustrative evidence and offer exports without execution controls', async ({ page }, testInfo) => {
-  await page.goto(`/projects/${projectId}/studies?study=${projectId}-study`);
+  await installHistoricalRecords(page, projectId);
+  await page.goto(`/projects/${projectId}/studies?study=legacy-study`);
   await expect(page).toHaveURL(/\/legacy-studies\?study=/);
   await expect(page.getByRole('heading', { name: 'Illustrative history', exact: true })).toBeVisible();
   await expect(page.getByText('No scientific engine was executed for these records.', { exact: false })).toBeVisible();
@@ -190,6 +200,6 @@ test('legacy links preserve illustrative evidence and offer exports without exec
   await download.saveAs(destination);
   const document = JSON.parse(await readFile(destination, 'utf8'));
   expect(document.dataStatus).toBe('illustrative');
-  expect(document.run.id).toBe(`${projectId}-study`);
-  expect(document.hourlyCoverage.every((item: { samples: number }) => item.samples === 168)).toBe(true);
+  expect(document.run.id).toBe('legacy-study');
+  expect(document.hourlyCoverage.every((item: { samples: number }) => item.samples === 2)).toBe(true);
 });

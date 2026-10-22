@@ -1,0 +1,19 @@
+{
+  "baselines": [{
+    "id": "legacy-baseline", "name": "Recorded illustrative baseline", "revision": 1,
+    "engine": "rc", "weatherId": "tmy-gothenburg", "assessmentPeriod": 30,
+    "contextOmission": true, "status": "completed", "startedAt": "2026-10-20T10:00:00Z",
+    "durationMs": 8000, "progress": 100, "snapshot": [], "demoFailure": false,
+    "attempts": [{ "id": "legacy-baseline-attempt", "number": 1, "startedAt": "2026-10-20T10:00:00Z", "status": "completed", "message": "Retained historical fixture; never executed by these tests." }],
+    "results": [{ "id": "legacy-baseline-case", "buildingId": "legacy-building", "buildingName": "Historical building", "scenarioId": "baseline", "scenarioName": "Original reference", "packageId": "baseline", "weatherId": "tmy-gothenburg", "engine": "rc", "status": "completed", "area": 100, "annualEnergy": 1000, "embodiedCarbon": null, "operationalCarbon": 300, "monthly": [100,100,100,100,100,100,100,100,100,50,25,25], "hourly": [{ "hour": 0, "energy": 1 }, { "hour": 1, "energy": 2 }] }]
+  }],
+  "studies": [{
+    "id": "legacy-study", "name": "Recorded unfinished illustrative study", "template": "renovation", "baselineId": "legacy-baseline",
+    "assessmentPeriod": 30, "packageIds": ["baseline", "windows"], "weatherIds": ["tmy-gothenburg"],
+    "status": "queued", "scenarios": [{ "id": "windows", "name": "Original windows", "packageId": "windows", "weatherId": "tmy-gothenburg" }],
+    "startedAt": "2026-10-20T10:00:00Z", "durationMs": 8000, "progress": 20, "revision": 1,
+    "snapshot": [], "demoFailure": false, "updatedAt": "2026-10-20T10:00:00Z",
+    "attempts": [{ "id": "legacy-study-attempt", "number": 1, "startedAt": "2026-10-20T10:00:00Z", "status": "queued", "message": "Original recorded pending status; there is no active worker." }],
+    "results": [{ "id": "legacy-window-case", "buildingId": "legacy-building", "buildingName": "Historical building", "scenarioId": "windows", "scenarioName": "Original windows", "packageId": "windows", "weatherId": "tmy-gothenburg", "engine": "rc", "status": "completed", "area": 100, "annualEnergy": 700, "embodiedCarbon": null, "operationalCarbon": 210, "monthly": [], "hourly": [{ "hour": 0, "energy": 0.5 }, { "hour": 1, "energy": 1.5 }] }]
+  }]
+}

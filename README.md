@@ -6,7 +6,7 @@
   <img src="docs/assets/brand/epsm_studio.png" width="64" height="64" alt="EPSM Studio — building model workspace">
 </picture>
 
-Explore building models, set up simulations and inspect results in EPSM’s web application.
+Author building studies, inspect retained evidence and export data from EPSM’s web application.
 
 [Explore the EPSM platform](https://github.com/SB-Chalmers/epsm/blob/main/docs/platform.md)
 
@@ -16,12 +16,16 @@ Explore building models, set up simulations and inspect results in EPSM’s web 
 Studio's frontend now guides students through **Assess / Compare / Explore**,
 then keeps **Setup / Run / Results** inside each study. Six capability-backed
 recipes use pinned owner schemas and templates. Flexible drafts stay unexecuted;
-a retained six-evaluation RC/EnergyPlus example demonstrates result inspection and
-portable data exports. Studio performs no statistical analysis or new simulation.
+a retained six-evaluation RC/EnergyPlus example opens as a separate study with its
+original question and inputs. Studio performs no statistical analysis or new simulation.
 
-Projects and drafts are saved in this browser. Existing illustrative records remain
-available separately. There is no backend, real SSO or live scientific execution
-from the application yet.
+Projects can begin without buildings; add them when the study needs them. Applied
+drafts and unapplied editor text are recovered separately in this browser. Results
+show coverage and selected output columns, while exports retain all recorded
+scalar data and complete hourly evidence. The old timed simulator, fake resource
+telemetry and account-level scientific defaults are retired. Existing illustrative
+records remain available through read-only recovery. There is no backend, real SSO
+or connected scientific execution yet.
 
 See the [student study journey](docs/rebuild/student-study-journey.md) and
 [capability matrix](docs/rebuild/study-capabilities.md). The earlier
