@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import type { JourneyClient, JourneyStudy } from './studyJourney';
 export type Point = [number, number];
 export type Engine = 'rc' | 'energyplus';
 export type RunStatus = 'queued' | 'running' | 'completed' | 'failed' | 'cancelled';
@@ -20,12 +21,13 @@ export interface BaselineRun { id: string; name: string; revision: number; engin
 export type StudyTemplate = 'weather' | 'renovation' | 'robust' | 'custom';
 export interface Scenario { id: string; name: string; packageId: string; weatherId: string; }
 export interface Study { id: string; name: string; template: StudyTemplate; baselineId: string | null; assessmentPeriod: number; packageIds: string[]; weatherIds: string[]; status: 'draft' | RunStatus; scenarios: Scenario[]; results: CaseResult[]; attempts: Attempt[]; startedAt?: string; durationMs: number; progress: number; revision: number; snapshot?: Building[]; contextSnapshot?: RunContextSnapshot; packageSnapshot?: PackageSnapshot[]; demoFailure: boolean; updatedAt: string; }
-export interface Project { id: string; ownerId: string; name: string; description: string; createdAt: string; updatedAt: string; revision: number; route: 'custom' | 'map'; siteType: 'hypothetical' | 'actual'; location: Point; contextPreset: 'none' | 'rural' | 'urban_lowrise_dense' | 'urban_highrise_dense'; targetBoundary: Point[] | null; contextBoundary: Point[] | null; buildings: Building[]; contextBuildings: Building[]; baselines: BaselineRun[]; studies: Study[]; }
+export interface Project { id: string; ownerId: string; name: string; description: string; createdAt: string; updatedAt: string; revision: number; route: 'custom' | 'map'; siteType: 'hypothetical' | 'actual'; location: Point; contextPreset: 'none' | 'rural' | 'urban_lowrise_dense' | 'urban_highrise_dense'; targetBoundary: Point[] | null; contextBoundary: Point[] | null; buildings: Building[]; contextBuildings: Building[]; baselines: BaselineRun[]; studies: Study[]; journeyStudies?: JourneyStudy[]; }
 export type ProjectInput = Pick<Project, 'name' | 'route' | 'siteType'> & Partial<Pick<Project, 'description' | 'location' | 'contextPreset' | 'targetBoundary' | 'contextBoundary' | 'buildings' | 'contextBuildings'>>;
 export type DraftPatch = Partial<Pick<Project, 'name' | 'description' | 'location' | 'contextPreset' | 'targetBoundary' | 'contextBoundary' | 'buildings' | 'contextBuildings'>>;
 export type StudyInput = Pick<Study, 'name' | 'template'> & Partial<Pick<Study, 'baselineId' | 'assessmentPeriod' | 'packageIds' | 'weatherIds' | 'demoFailure'>>;
 export interface SystemStatus { cpu: number; memoryUsed: number; memoryTotal: number; storageUsed: number; storageTotal: number; workers: number; capacity: number; queued: number; running: number; updatedAt: string; }
 export interface StudioClient {
+ journey: JourneyClient;
  drafts: { get<T>(key: string): Promise<T | null>; set<T>(key: string, value: T): Promise<void>; remove(key: string): Promise<void> };
  getSession(): Promise<Account | null>; getAccounts(): Promise<Account[]>; signInDemo(accountId?: string): Promise<Account>; signOut(): Promise<void>;
  getSettings(): Promise<Settings>; updateSettings(patch: Partial<Settings>): Promise<Settings>; resetWorkspace(): Promise<void>;

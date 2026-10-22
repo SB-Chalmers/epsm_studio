@@ -3,11 +3,12 @@ import { openDB } from 'idb';
 import type { Account, Attempt, BaselineRun, Building, CaseResult, DraftPatch, Engine, PackageSnapshot, Project, RenovationPackage, RunContextSnapshot, RunStatus, Scenario, Settings, StudioClient, Study, StudyInput } from '../domain/types';
 import { compatibleBaseline, getReadiness, reusableCase, studyScenarios } from '../domain/logic';
 import { accounts, catalogue, defaultSettings, packages, sample, seedProjects, weather } from './fixtures';
+import { createJourneyClient } from './journeyClient';
 
 export class StudioError extends Error {
   constructor(public code: 'AUTH_REQUIRED' | 'NOT_FOUND' | 'REVISION_CONFLICT' | 'INVALID_INPUT' | 'BUSY', message: string) { super(message); this.name = 'StudioError'; }
 }
-interface Workspace { version: 1; sessionId: string | null; projects: Project[]; settings: Record<string, Settings>; customPackages: Record<string, RenovationPackage[]>; jobPackages: Record<string, RenovationPackage[]>; drafts: Record<string, Record<string, unknown>>; }
+interface Workspace { version: 1 | 2; sessionId: string | null; projects: Project[]; settings: Record<string, Settings>; customPackages: Record<string, RenovationPackage[]>; jobPackages: Record<string, RenovationPackage[]>; drafts: Record<string, Record<string, unknown>>; }
 interface ClientOptions { databaseName?: string; now?: () => number; }
 const copy = <T,>(value: T): T => structuredClone(value);
 const pending = (status: string) => status === 'queued' || status === 'running';
@@ -80,7 +81,14 @@ function initialWorkspace(now: number): Workspace {
     study.scenarios = scenariosFor(study); study.results = study.snapshot!.flatMap(building => study.scenarios.map(scenario => calculateResult(building, scenario, run.engine, study.assessmentPeriod))); project.studies.push(study);
     project.studies.push({ ...copy(study), id: `${project.id}-draft`, name: 'Weather resilience · draft', template: 'robust', packageIds: ['baseline', 'envelope', 'deep'], weatherIds: ['tmy-gothenburg', 'amy-2023', 'future-2050'], status: 'draft', scenarios: [], results: [], attempts: [], startedAt: undefined, progress: 0, snapshot: undefined, contextSnapshot: undefined, packageSnapshot: undefined, updatedAt: new Date(now - 3600000).toISOString() });
   }
-  return { version: 1, sessionId: null, projects, customPackages: {}, jobPackages: {}, drafts: {}, settings: Object.fromEntries(accounts.map(account => [account.id, copy(defaultSettings)])) };
+  return { version: 2, sessionId: null, projects, customPackages: {}, jobPackages: {}, drafts: {}, settings: Object.fromEntries(accounts.map(account => [account.id, copy(defaultSettings)])) };
+}
+
+function clearProjectDrafts(state: Workspace, ownerId: string, projectId: string, studyId?: string) {
+  const drafts = state.drafts[ownerId] ?? {};
+  for (const key of Object.keys(drafts)) {
+    if (key === `journey-editor:${projectId}:${studyId}` || (!studyId && key.startsWith(`journey-editor:${projectId}:`))) delete drafts[key];
+  }
 }
 
 /** Local async adapter. Replace this boundary with authenticated API requests later. */
@@ -95,7 +103,12 @@ export function createStudioClient(options: ClientOptions = {}): StudioClient {
         const tx = db.transaction('workspace', 'readwrite');
         const stored = await tx.store.get('state') as Workspace | undefined;
         const state = stored ?? initialWorkspace(now());
-        if (state.version !== 1) throw new Error('This demo workspace uses an unsupported version. Clear site data to reset it.');
+        if (state.version !== 1 && state.version !== 2) throw new Error('This workspace version is newer than this application. Your stored data has been preserved.');
+        if (state.version === 1) {
+          // Additive migration: old study records, results and recovery keys remain intact.
+          for (const project of state.projects) project.journeyStudies ??= [];
+          state.version = 2;
+        }
         state.customPackages ??= {}; state.jobPackages ??= {}; state.drafts ??= {};
         state.projects.forEach(project => advanceProject(project, now(), state.jobPackages));
         const result = fn(state);
@@ -131,6 +144,7 @@ export function createStudioClient(options: ClientOptions = {}): StudioClient {
     study.attempts.push({ id: uid('attempt'), number: study.attempts.length + 1, startedAt: study.startedAt, status: 'queued', message: retry ? 'Retrying unfinished cases with the frozen inputs.' : 'Accepted by the demo queue.' }); touch(project); return study;
   }
   return {
+    journey: createJourneyClient({ transaction: operation => transact(state => operation(id => projectFor(state, id), (projectId, studyId) => { const project = projectFor(state, projectId); clearProjectDrafts(state, project.ownerId, projectId, studyId); })), now, touch }),
     getSession: () => transact(state => accounts.find(account => account.id === state.sessionId) ?? null),
     drafts: createStudioDrafts(options),
     getAccounts: () => transact(() => accounts),
@@ -143,7 +157,7 @@ export function createStudioClient(options: ClientOptions = {}): StudioClient {
     getProject: id => transact(state => projectFor(state, id)),
     createProject: input => transact(state => { const account = owner(state); if (!input.name.trim()) invalid('Give your project a name.'); const stamp = new Date(now()).toISOString(); const project: Project = { id: uid('project'), ownerId: account.id, name: input.name.trim(), description: input.description ?? '', route: input.route, siteType: input.siteType, createdAt: stamp, updatedAt: stamp, revision: 1, location: copy(input.location ?? sample.location), contextPreset: input.contextPreset ?? 'none', targetBoundary: copy(input.targetBoundary ?? null), contextBoundary: copy(input.contextBoundary ?? null), buildings: copy(input.buildings ?? []), contextBuildings: copy(input.contextBuildings ?? []), baselines: [], studies: [] }; state.projects.push(project); return project; }),
     updateProject: (id: string, patch: DraftPatch, expectedRevision: number) => transact(state => { const project = projectFor(state, id); if (project.revision !== expectedRevision) throw new StudioError('REVISION_CONFLICT', 'This draft changed in another view. Reload it before saving.'); if (patch.name !== undefined && !patch.name.trim()) invalid('Give your project a name.'); const allowed: DraftPatch = {}; for (const key of ['name', 'description', 'location', 'contextPreset', 'targetBoundary', 'contextBoundary', 'buildings', 'contextBuildings'] as const) if (key in patch) Object.assign(allowed, { [key]: copy(patch[key]) }); Object.assign(project, allowed); project.revision++; touch(project); return project; }),
-    deleteProject: id => transact(state => { const project = projectFor(state, id); if (project.baselines.some(run => pending(run.status)) || project.studies.some(study => pending(study.status))) throw new StudioError('BUSY', 'Cancel active jobs before deleting this project.'); state.projects = state.projects.filter(item => item.id !== id); }),
+    deleteProject: id => transact(state => { const project = projectFor(state, id); if (project.baselines.some(run => pending(run.status)) || project.studies.some(study => pending(study.status))) throw new StudioError('BUSY', 'Cancel active jobs before deleting this project.'); clearProjectDrafts(state, project.ownerId, project.id); state.projects = state.projects.filter(item => item.id !== id); }),
     getCatalogue: () => transact(() => catalogue), getWeather: () => transact(() => weather), getPackages: () => transact(state => [...packages, ...(state.customPackages[owner(state).id] ?? [])]),
     savePackage: (input, id) => transact(state => { const account = owner(state); if (!input.name.trim()) invalid('Give this package a name.'); const ids = [...new Set(input.measureIds)]; if (!ids.length) invalid('Choose at least one renovation measure.'); const measures = ids.map(measureId => { const measure = catalogue.find(item => item.id === measureId && item.kind === 'renovation'); if (!measure) invalid('Choose available renovation measures.'); return measure; }); if (measures.some(measure => measure.incompatibleWith?.some(other => ids.includes(other)))) invalid('This package contains incompatible renovation measures.'); const own = state.customPackages[account.id] ??= []; const existing = id ? own.find(item => item.id === id) : undefined; if (id && !existing) throw new StudioError('NOT_FOUND', 'Editable package not found in your workspace.'); const result: RenovationPackage = { id: id ?? uid('package'), name: input.name.trim(), measureIds: ids, description: input.description.trim() }; if (existing) Object.assign(existing, result); else own.push(result); return result; }), getSampleBuildings: () => transact(() => sample),
     runBaseline: (projectId, input) => transact(state => { const project = projectFor(state, projectId); if (project.baselines.some(run => pending(run.status))) throw new StudioError('BUSY', 'A baseline is already queued or running for this project.'); if (!['rc', 'energyplus'].includes(input.engine)) invalid('Choose a supported simulation engine.'); ensurePeriod(input.assessmentPeriod); validateWeather(input.weatherId); const issues = getReadiness(project, input.engine, input.contextOmission); if (issues.length) invalid(issues.join(' ')); const startedAt = new Date(now()).toISOString(); const run: BaselineRun = { id: uid('baseline'), name: `Baseline ${project.baselines.length + 1}`, revision: project.revision, engine: input.engine, weatherId: input.weatherId, assessmentPeriod: input.assessmentPeriod, contextOmission: input.contextOmission, status: 'queued', startedAt, durationMs: DURATION, progress: 0, snapshot: copy(project.buildings.filter(building => building.included)), contextSnapshot: snapshotContext(project, input.contextOmission), results: [], attempts: [{ id: uid('attempt'), number: 1, startedAt, status: 'queued', message: 'Accepted by the demo queue.' }], demoFailure: input.demoFailure ?? false }; project.baselines.push(run); touch(project); return run; }),

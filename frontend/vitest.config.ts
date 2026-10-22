@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
-export default defineConfig({plugins:[react()],test:{environment:'jsdom',include:['src/**/*.test.{ts,tsx}'],setupFiles:['./src/test/setup.ts'],restoreMocks:true}});
+import { fileURLToPath } from 'node:url';
+export default defineConfig({plugins:[react()],server:{fs:{allow:[fileURLToPath(new URL('..', import.meta.url))]}},test:{environment:'jsdom',include:['src/**/*.test.{ts,tsx}'],setupFiles:['./src/test/setup.ts'],restoreMocks:true}});
