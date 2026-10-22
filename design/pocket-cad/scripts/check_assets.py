@@ -369,6 +369,7 @@ def main() -> int:
         ("Vendored fonts, licences and local glyph fallback", check_fonts),
         ("Icon/token version and artwork palette agreement", check_icon_contract),
         ("Icon export integrity", lambda: check_builder("build_icons.py")),
+        ("Journey icon export integrity", lambda: check_builder("build_journey_icons.py")),
         ("Token export integrity", lambda: check_builder("build_tokens.py")),
         ("Local HTML, CSS and manual references", lambda: check_links(args.skip_docs)),
     ]
