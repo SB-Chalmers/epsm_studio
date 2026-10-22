@@ -1,0 +1,143 @@
+// @vitest-environment jsdom
+// SPDX-License-Identifier: MIT
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { StudyResultsView } from '../components/StudyResultsView';
+import type { EvaluationSummary, JourneyStudy, ResultIndex } from '../domain/studyJourney';
+import generatedIndex from '../../public/study-platform/examples/renovation-paired/index.json';
+
+const api = vi.hoisted(() => ({ results: vi.fn(), caseDetails: vi.fn() }));
+const selectionExport = vi.hoisted(() => vi.fn());
+vi.mock('../data/client', () => ({ studioClient: { journey: api } }));
+vi.mock('../domain/studyResultExports', () => ({ downloadStudySelection: selectionExport }));
+
+const study: JourneyStudy = {
+  id: 'app-study', projectId: 'project-1', recipeId: 'alternatives', revision: 1, updatedAt: '2026-10-22T09:00:00Z',
+  spec: { format: 'epsm-study-spec/1', metadata: { name: 'My study' }, protocol: {}, workflow: {}, reporting: {} },
+  editor: { section: 'review', guidedComplete: true }, runs: [], matchedRunId: 'run-1',
+};
+const evaluation = (patch: Partial<EvaluationSummary>): EvaluationSummary => ({
+  caseId: 'baseline-rc', evaluationId: 'evaluation-original', attemptId: 'attempt-original', building: 'Building one', scenario: 'baseline', sample: 'baseline', weather: 'recorded-2023', engine: 'epsm_rc',
+  executionStatus: 'succeeded', engineAcceptance: 'accepted', lcaStatus: 'complete', outputCoverage: { heating: { available: true, required: true }, lca: { available: true, required: true } },
+  metrics: { heating: 100, impacts: 0 }, parameters: {}, detailUrl: '/study-platform/baseline-rc.json', ...patch,
+});
+const index: ResultIndex = {
+  format: 'epsm-studio.result-preview/1', exampleId: 'example-1', archiveId: 'archive-original', studyId: 'original-study', planId: 'original-plan', title: 'Renovation worked example', provenance: { syntheticInputs: true },
+  assumptions: ['30-year assessment; teaching carrier factors.'], coverage: { planned: 6, completed: 5, failed: 1, notRun: 0, outputs: [{ name: 'heating', available: 5, required: 6 }, { name: 'lca', available: 4, required: 6 }] },
+  columns: [{ id: 'heating', label: 'Space heating demand', unit: 'kWh', boundary: 'Space heating in the recorded 2023 calendar.' }, { id: 'impacts', label: 'Material impacts', unit: 'kg CO2e', boundary: 'Declared 30-year material assessment.' }],
+  evaluations: [
+    evaluation({}), evaluation({ caseId: 'baseline-eplus', engine: 'energyplus', metrics: { heating: 110, impacts: 0 } }),
+    evaluation({ caseId: 'windows-rc', scenario: 'windows', sample: '0', lcaStatus: 'incomplete', metrics: { heating: 80, impacts: null }, outputCoverage: { heating: { available: true, required: true }, lca: { available: false, required: true } } }),
+    evaluation({ caseId: 'windows-eplus', scenario: 'windows', sample: '0', engine: 'energyplus' }),
+    evaluation({ caseId: 'insulation-rc', scenario: 'windows-and-insulation', sample: '0' }),
+    evaluation({ caseId: 'insulation-eplus', scenario: 'windows-and-insulation', sample: '0', engine: 'energyplus', executionStatus: 'failed', engineAcceptance: 'not accepted', lcaStatus: 'not_run', metrics: { heating: null, impacts: null } }),
+  ],
+  downloads: [
+    { id: 'archive', label: 'Download study data', url: '/study-platform/examples/renovation-paired/study-data.zip', filename: 'study-data.zip', bytes: 38_000_000 },
+    { id: 'hourly', label: 'Complete hourly CSV', url: '/study-platform/examples/renovation-paired/hourly.csv', filename: 'hourly.csv' },
+  ],
+};
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() })));
+  api.results.mockResolvedValue(structuredClone(index));
+  api.caseDetails.mockResolvedValue({ metadata: { weather: { calendar_year: 2023 }, lca: { status: 'incomplete' } }, attempts: [{ id: 'attempt-original' }], signals: [{ name: 'space_heating_demand_kwh', unit: 'kWh', points: 8760, downloadUrl: '/study-platform/examples/renovation-paired/windows-rc.csv' }] });
+});
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+
+describe('common retained results view', () => {
+  it('uses an index-only read, shows independent output coverage and native prebuilt downloads', async () => {
+    const user = userEvent.setup();
+    render(<StudyResultsView projectId="project-1" study={study} runId="run-1" />);
+    await screen.findByText('Viewing 6 of 6 planned evaluations. Values are retained outputs; unavailable values stay unknown.');
+    expect(api.results).toHaveBeenCalledWith('project-1', 'app-study', 'run-1');
+    expect(api.caseDetails).not.toHaveBeenCalled();
+    expect(screen.getByText('5/6 available')).toBeVisible();
+    expect(screen.getByText('4/6 available')).toBeVisible();
+    expect(screen.getByRole('link', { name: /Download study data/ })).toHaveAttribute('href', '/study-platform/examples/renovation-paired/study-data.zip');
+    await user.click(screen.getByText('Other export formats'));
+    expect(screen.getByRole('link', { name: 'Complete hourly CSV' })).toHaveAttribute('download', 'hourly.csv');
+    expect(screen.getAllByText('Not available')).toHaveLength(3);
+    expect(screen.queryByText(/Pareto|ranking|frontier/)).not.toBeInTheDocument();
+    expect(screen.getByText('original-study')).toBeVisible();
+  });
+
+  it('filters canonical rows and exports exactly that selection without dropping incomplete impacts', async () => {
+    const user = userEvent.setup();
+    render(<StudyResultsView projectId="project-1" study={study} runId="run-1" />);
+    await screen.findByRole('table', { name: /One row per building/ });
+    await user.selectOptions(screen.getByLabelText('Scenario'), 'windows');
+    await user.selectOptions(screen.getByLabelText('Engine'), 'epsm_rc');
+    expect(screen.getByText('Viewing 1 of 6 planned evaluations. Values are retained outputs; unavailable values stay unknown.')).toBeVisible();
+    const table = screen.getByRole('table', { name: /One row per building/ });
+    expect(within(table).getAllByRole('row')).toHaveLength(2);
+    expect(within(table).getByText('incomplete')).toBeVisible();
+    expect(within(table).getByText('Not available')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Export selected table CSV' }));
+    expect(selectionExport).toHaveBeenCalledWith(expect.objectContaining({ archiveId: 'archive-original' }), [expect.objectContaining({ caseId: 'windows-rc' })], { projectId: 'project-1', studioStudyId: 'app-study', runId: 'run-1' });
+  });
+
+  it('loads case evidence only on inspection and keeps incomplete output status beside its original identities', async () => {
+    const user = userEvent.setup();
+    render(<StudyResultsView projectId="project-1" study={study} runId="run-1" />);
+    await user.click(await screen.findByRole('button', { name: 'Inspect Building one, windows, RC' }));
+    await waitFor(() => expect(api.caseDetails).toHaveBeenCalledWith('project-1', 'app-study', 'run-1', 'windows-rc'));
+    await user.click(await screen.findByText('Recorded signals and downloads'));
+    expect(await screen.findByRole('link', { name: 'Download signal CSV' })).toHaveAttribute('href', '/study-platform/examples/renovation-paired/windows-rc.csv');
+    expect(screen.getByText('Missing · required')).toBeVisible();
+    expect(screen.getByText('windows-rc')).toBeVisible();
+    expect(screen.getByText(/8760 points/)).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Close evidence' }));
+    expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
+  });
+
+  it('defaults performance assessment to the baseline pair and distinguishes an older retained run', async () => {
+    render(<StudyResultsView projectId="project-1" study={{ ...study, recipeId: 'performance', matchedRunId: null }} runId="run-1" />);
+    await screen.findByText('Viewing 2 of 6 planned evaluations. Values are retained outputs; unavailable values stay unknown.');
+    expect(screen.getByLabelText('Scenario')).toHaveValue('baseline');
+    expect(screen.getByText('This retained run belongs to an earlier configuration. The current draft has not been executed.')).toBeVisible();
+  });
+
+  it('preserves failed evaluations in the table and shows a clear empty-filter state', async () => {
+    const user = userEvent.setup();
+    render(<StudyResultsView projectId="project-1" study={study} runId="run-1" />);
+    await screen.findByRole('table', { name: /One row per building/ });
+    await user.selectOptions(screen.getByLabelText('Execution status'), 'failed');
+    expect(screen.getByRole('button', { name: 'Inspect Building one, windows-and-insulation, EnergyPlus' })).toBeVisible();
+    await user.selectOptions(screen.getByLabelText('Scenario'), 'baseline');
+    expect(screen.getByText('No evaluations match these filters. Select another value to inspect retained cases.')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Export selected table CSV' })).toBeDisabled();
+  });
+
+  it('ignores an earlier run response after changing the retained run selection', async () => {
+    let resolveOld!: (value: ResultIndex) => void;
+    api.results.mockReturnValueOnce(new Promise<ResultIndex>(resolve => { resolveOld = resolve; }))
+      .mockResolvedValueOnce({ ...index, title: 'Second retained run', archiveId: 'second-archive' });
+    const view = render(<StudyResultsView projectId="project-1" study={study} runId="run-1" />);
+    view.rerender(<StudyResultsView projectId="project-1" study={study} runId="run-2" />);
+    await screen.findByRole('heading', { name: 'Second retained run' });
+    await act(async () => { resolveOld(index); });
+    expect(screen.getByRole('heading', { name: 'Second retained run' })).toBeVisible();
+    expect(screen.queryByRole('heading', { name: 'Renovation worked example' })).not.toBeInTheDocument();
+  });
+
+  it('renders the generated six-evaluation owner projection and distinguishes native arrays from CSV', async () => {
+    const user = userEvent.setup();
+    api.results.mockResolvedValue(generatedIndex as ResultIndex);
+    api.caseDetails.mockResolvedValue({ metadata: {}, signals: [
+      { name: 'space_heating_demand_kwh', unit: 'kWh', points: 8760, transport: 'csv', downloadUrl: '/study-platform/examples/renovation-paired/downloads/heating.csv' },
+      { name: 'indoor_temperature_c', unit: 'C', points: 8760, transport: 'native array in full archive', downloadUrl: '/study-platform/examples/renovation-paired/downloads/archive.zip' },
+    ] });
+    render(<StudyResultsView projectId="project-1" study={study} runId="run-1" />);
+    await screen.findByText('Viewing 6 of 6 planned evaluations. Values are retained outputs; unavailable values stay unknown.');
+    expect(screen.getAllByText('6/6 available')).toHaveLength(3);
+    expect(screen.getByRole('link', { name: /Download study data · ZIP/ })).toHaveAttribute('href', '/study-platform/examples/renovation-paired/downloads/archive.zip');
+    expect(screen.getByRole('columnheader', { name: 'Annual space heating demand kWh' })).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Inspect one, baseline, RC' }));
+    await user.click(await screen.findByText('Recorded signals and downloads'));
+    expect(screen.getByRole('link', { name: 'Download signal CSV' })).toHaveAttribute('href', '/study-platform/examples/renovation-paired/downloads/heating.csv');
+    expect(screen.getByRole('link', { name: 'Download archive · native array' })).toHaveAttribute('href', '/study-platform/examples/renovation-paired/downloads/archive.zip');
+  });
+});
