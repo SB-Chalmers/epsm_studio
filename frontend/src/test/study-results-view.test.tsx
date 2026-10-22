@@ -48,6 +48,42 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 describe('common retained results view', () => {
+  it('labels a keyboard-focusable horizontal table region with scroll instructions', async () => {
+    render(<StudyResultsView projectId="project-1" study={study} runId="run-1" />);
+    const region = await screen.findByRole('region', { name: 'Scrollable evaluation table' });
+    expect(region).toHaveAttribute('tabindex', '0');
+    expect(region).toHaveAccessibleDescription('Scroll horizontally to see all columns. Focus the table to use the arrow keys.');
+    expect(within(region).getByRole('table', { name: /One row per building/ })).toBeVisible();
+  });
+
+  it('keeps all recorded scalar outputs readable in the inspector when table columns are hidden', async () => {
+    const user = userEvent.setup();
+    api.results.mockResolvedValue(generatedIndex as ResultIndex);
+    render(<StudyResultsView projectId="project-1" study={study} runId="run-1" />);
+    await user.click(await screen.findByRole('button', { name: 'Inspect one, baseline, RC' }));
+    const scalars = screen.getByRole('region', { name: 'Recorded scalar outputs' });
+    expect(within(scalars).getAllByRole('term')).toHaveLength(6);
+    for (const column of generatedIndex.columns) expect(within(scalars).getByText(column.label, { exact: true })).toBeVisible();
+    expect(within(scalars).getByText('89,496.32 · kWh', { exact: true })).toBeVisible();
+    expect(screen.queryByRole('columnheader', { name: 'Material impacts kg CO2e' })).not.toBeInTheDocument();
+    expect(api.results).toHaveBeenCalledTimes(1);
+    expect(api.caseDetails).toHaveBeenCalledTimes(1);
+  });
+
+  it('preserves zero outputs and distinguishes unavailable values and unrecorded units in the inspector', async () => {
+    const user = userEvent.setup();
+    const partial = structuredClone(index);
+    partial.columns.push({ id: 'unknown', label: 'Additional owner output', unit: '', boundary: 'Boundary not recorded.' });
+    partial.evaluations[0].metrics = { heating: 0, impacts: null };
+    api.results.mockResolvedValue(partial);
+    render(<StudyResultsView projectId="project-1" study={study} runId="run-1" />);
+    await user.click(await screen.findByRole('button', { name: 'Inspect Building one, baseline, RC' }));
+    const scalars = screen.getByRole('region', { name: 'Recorded scalar outputs' });
+    expect(within(scalars).getByText('0 · kWh', { exact: true })).toBeVisible();
+    expect(within(scalars).getByText('Not available · kg CO2e', { exact: true })).toBeVisible();
+    expect(within(scalars).getByText('Not available · Unit not recorded', { exact: true })).toBeVisible();
+  });
+
   it('shows realized inputs beside recorded outputs without estimating input effects', async () => {
     const sampled = structuredClone(index);
     sampled.evaluations[0].parameters = { orientation_deg: 0, envelope: { source: 'frozen construction' } };

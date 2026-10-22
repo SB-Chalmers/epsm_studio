@@ -91,6 +91,26 @@ describe('student study journey', () => {
     expect(await screen.findByRole('heading', { name: 'Your question starts here' })).toBeVisible();
   });
 
+  it('uses friendly example labels for headings, editable names and delete confirmation', async () => {
+    const friendly = { ...structuredClone(original), presentation: { title: 'Windows and insulation', description: 'Compare the heating and carbon outcomes.', originalName: String(original.spec.metadata.name), originalQuestion: String(original.spec.protocol.question) } };
+    api.get.mockResolvedValue(friendly); api.list.mockResolvedValue([friendly]);
+    const user = userEvent.setup(); const first = open();
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Windows and insulation');
+    expect(screen.getByLabelText('Study name')).toHaveValue('Windows and insulation');
+    expect(screen.getByLabelText('Research question')).toHaveValue('Compare the heating and carbon outcomes.');
+    await user.clear(screen.getByLabelText('Study name')); await user.type(screen.getByLabelText('Study name'), 'My report');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('My report');
+    await user.click(screen.getAllByRole('button', { name: 'Save draft' })[0]);
+    await waitFor(() => expect(api.save).toHaveBeenCalled());
+    expect((api.save.mock.calls[0][2] as StudyDocument).metadata.name).toBe('My report');
+    expect((api.save.mock.calls[0][2] as StudyDocument).protocol).toEqual(original.spec.protocol);
+    first.unmount(); open('/projects/project-1/studies');
+    await user.click(await screen.findByRole('button', { name: 'Delete Windows and insulation' }));
+    const dialog = screen.getByRole('dialog', { name: 'Delete Windows and insulation?' });
+    await user.type(within(dialog).getByLabelText('Type the study name to delete'), 'Windows and insulation');
+    expect(within(dialog).getByRole('button', { name: 'Delete study' })).toBeEnabled();
+  });
+
   it('adds unresolved owner subjects without inventing physical inputs or requiring a project baseline', async () => {
     const user = userEvent.setup(); open();
     await screen.findByLabelText('Research question');

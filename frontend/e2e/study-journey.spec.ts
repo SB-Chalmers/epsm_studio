@@ -154,12 +154,24 @@ test('verified worked example supports lazy results, precise CSV export, mobile 
   expect(contents).toContain('Declared modules and 30-year assessment');
 
   await page.setViewportSize({ width: 390, height: 844 });
+  const scrollRegion = page.getByRole('region', { name: 'Scrollable evaluation table', exact: true });
+  await scrollRegion.focus();
+  const beforeScroll = await scrollRegion.evaluate(element => element.scrollLeft);
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(() => scrollRegion.evaluate(element => element.scrollLeft)).toBeGreaterThan(beforeScroll);
   const inspect = page.getByRole('button', { name: 'Inspect one, windows, RC', exact: true });
   await inspect.focus(); await page.keyboard.press('Enter');
   const evidence = page.getByRole('dialog', { name: 'Evaluation: one, windows, RC', exact: true });
   await expect(evidence).toBeVisible();
   await expect(evidence.getByText(expectedCase.caseId, { exact: true })).toBeVisible();
   await expect(evidence.getByText('Recorded signals and downloads', { exact: true })).toBeVisible();
+  for (const column of canonical.columns) await expect(evidence.getByText(column.label, { exact: true })).toBeVisible();
+  const coverage = evidence.getByRole('table', { name: 'Coverage for this evaluation', exact: true });
+  await coverage.scrollIntoViewIfNeeded();
+  const coverageBounds = await coverage.boundingBox();
+  expect(coverageBounds?.height).toBeGreaterThan(100);
+  expect(coverageBounds?.width).toBeLessThan(390);
+  await expect(coverage.getByRole('row')).toHaveCount(4);
   expect(requested.some(url => /\/cases\//.test(url))).toBe(true);
   expect(requested.some(url => /\.zip$|\/hourly[^/]*\.csv$/i.test(url))).toBe(false);
   await page.keyboard.press('Escape');

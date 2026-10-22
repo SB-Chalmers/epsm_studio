@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 import type { Project } from '../domain/types';
 import type { JourneyCapabilities, JourneyClient, JourneyStudy, JsonRecord, RecipeId, ResultIndex, StudyDocument, VerifiedExample } from '../domain/studyJourney';
-import { canonicalJson, workflowFingerprint } from '../domain/studyJourney';
+import { canonicalJson, studyDisplayTitle, workflowFingerprint } from '../domain/studyJourney';
 
 interface Host {
   transaction<T>(operation: (project: (id: string) => Project, clearRecovery: (projectId: string, studyId: string) => void) => T): Promise<T>;
@@ -96,7 +96,7 @@ export function createJourneyClient(host: Host): JourneyClient {
     duplicate: (projectId, studyId) => host.transaction(project => {
       const current = project(projectId); const source = find(current, studyId);
       const study = copy(source); study.id = uid(); study.revision = 1; study.updatedAt = stamp();
-      study.spec.metadata.name = `${source.spec.metadata.name} · copy`; delete study.spec.id;
+      study.spec.metadata.name = `${studyDisplayTitle(source)} · copy`; delete study.spec.id;
       study.runs = []; study.matchedRunId = null;
       (current.journeyStudies ??= []).push(study); host.touch(current); return study;
     }),
@@ -116,6 +116,9 @@ export function createJourneyClient(host: Host): JourneyClient {
         const study: JourneyStudy = {
           id: uid(), projectId, recipeId: source.recipeId, revision: 1, updatedAt: stamp(),
           spec: copy(spec), editor: { section: 'review', guidedComplete: true },
+          presentation: { title: example.title, description: example.description,
+            originalName: typeof spec.metadata.name === 'string' ? spec.metadata.name : '',
+            originalQuestion: typeof spec.protocol.question === 'string' ? spec.protocol.question : '' },
           runs: [run], matchedRunId: run.id,
         };
         (current.journeyStudies ??= []).push(study); host.touch(current); return study;

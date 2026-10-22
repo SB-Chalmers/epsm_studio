@@ -26,6 +26,8 @@
 .journey-results-error p,.journey-results-empty p { margin: 0; }
 .journey-results-table { min-width: 56rem; }
 .journey-results-table td { vertical-align: top; }
+.journey-results-scroll-hint { display: none; }
+.journey-results-scroll-region:focus-visible { outline: 2px solid var(--epsm-color-focus); outline-offset: 4px; }
 .journey-results-unit { display: block; font-size: .7rem; font-weight: 400; white-space: normal; }
 .journey-results-case-button { color: inherit; font: inherit; font-weight: 500; text-decoration: underline; text-underline-offset: .2rem; background: transparent; border: 0; padding: 0; cursor: pointer; text-align: left; }
 .journey-results-case-button:focus-visible { outline: 2px solid var(--epsm-color-focus); outline-offset: 4px; }
@@ -34,6 +36,7 @@
 .journey-results-definitions dd { margin: .2rem 0 0; font-size: .8rem; overflow-wrap: anywhere; }
 .journey-results-json { font-size: .75rem; line-height: 1.5; max-height: 24rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
 .journey-results summary { cursor: pointer; font-size: .8rem; font-weight: 500; }
-.journey-results-inspector { min-width: 0; }
-@media(max-width: 640px) { .journey-results-filters { grid-template-columns: repeat(2,minmax(0,1fr)); } .journey-results-output-options { grid-template-columns: minmax(0,1fr); } .journey-results-downloads .pc-button { flex: 1 1 14rem; justify-content: center; } }
+.journey-results-inspector { min-width: 0; grid-auto-rows: max-content; align-content: start; }
+.epsm-pocket-cad .journey-results-inspector .pc-table-wrap > .pc-table { min-width: 0; }
+@media(max-width: 640px) { .journey-results-inspector .journey-results-heading > button { display: none; } .journey-results-scroll-hint { display: block; } .journey-results-filters { grid-template-columns: repeat(2,minmax(0,1fr)); } .journey-results-output-options { grid-template-columns: minmax(0,1fr); } .journey-results-downloads .pc-button { flex: 1 1 14rem; justify-content: center; } }
 @media(max-width: 380px) { .journey-results-filters { grid-template-columns: minmax(0,1fr); } }

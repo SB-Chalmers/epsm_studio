@@ -4,6 +4,7 @@ import { openDB } from 'idb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { StudioClient } from '../domain/types';
 import type { JourneyCapabilities, StudyDocument } from '../domain/studyJourney';
+import { studyDisplayDescription, studyDisplayTitle } from '../domain/studyJourney';
 
 const baseWorkflow = { format: 'epsm-workflow/1', template: 'lhs', template_version: 1, subjects: [], model_inputs: {}, parameters: [], scenarios: [], sampling: { method: 'lhs', samples: 100, seed: 0 }, weather: [], engines: ['epsm_rc'], engine_settings: {}, baseline: false, outputs: [], execution: { executor: 'local', workers: 1 } };
 const capabilities: JourneyCapabilities = { format: 'test', provenance: {}, bindings: {}, studySchemaUrl: '/study-platform/schema.json', workflowSchemaUrl: '/study-platform/workflow.json', templates: { lhs: baseWorkflow, monte_carlo: { ...baseWorkflow, template: 'monte_carlo' }, comparative: { ...baseWorkflow, template: 'comparative', baseline: true } }, recipes: ['performance', 'alternatives', 'effects', 'uncertainty', 'weather', 'engines'].map(id => ({ id, intent: 'assess', title: id, question: id, template: id === 'alternatives' ? 'comparative' : id === 'uncertainty' ? 'monte_carlo' : 'lhs', method: '', minimumInputs: [], assumptions: [], resultsPreset: '', exampleAvailable: ['performance', 'alternatives', 'engines'].includes(id) })) as JourneyCapabilities['recipes'] };
@@ -83,11 +84,40 @@ describe('canonical study drafts and retained run references', () => {
     const exampleStudy = await client.journey.openExample(project.id, draft.id, example.id);
     expect(exampleStudy.id).not.toBe(draft.id);
     expect(exampleStudy.spec).toEqual(spec);
+    expect(JSON.stringify(exampleStudy.spec)).toBe(JSON.stringify(spec));
+    expect(studyDisplayTitle(exampleStudy)).toBe(example.title);
+    expect(studyDisplayDescription(exampleStudy)).toBe(example.description);
     expect(exampleStudy.revision).toBe(1);
     expect(exampleStudy.runs).toHaveLength(1);
     expect(await client.journey.get(project.id, draft.id)).toEqual(draft);
     expect(await client.drafts.get(`journey-editor:${project.id}:${draft.id}`)).toEqual(recovery);
     expect(await client.journey.list(project.id)).toHaveLength(2);
+  });
+  it('keeps friendly labels through scientific edits and respects cosmetic renames', async () => {
+    const [project] = await client.listProjects();
+    const draft = await client.journey.create(project.id, 'alternatives');
+    let study = await client.journey.openExample(project.id, draft.id, example.id);
+    const original = JSON.stringify(study.spec);
+    const scientificEdit = structuredClone(study.spec); scientificEdit.workflow.engines = ['energyplus'];
+    study = await client.journey.save(project.id, study.id, scientificEdit, study.editor, study.revision);
+    expect(study.matchedRunId).toBeNull();
+    expect(studyDisplayTitle(study)).toBe(example.title);
+    const renamed = structuredClone(study.spec); renamed.metadata.name = 'My coursework'; renamed.protocol.question = 'My research question';
+    study = await client.journey.save(project.id, study.id, renamed, study.editor, study.revision);
+    expect(studyDisplayTitle(study)).toBe('My coursework');
+    expect(studyDisplayDescription(study)).toBe('My research question');
+    expect(JSON.stringify(spec)).toBe(original);
+  });
+  it('duplicates a friendly example as a draft while preserving its original protocol', async () => {
+    const [project] = await client.listProjects();
+    const draft = await client.journey.create(project.id, 'performance');
+    const study = await client.journey.openExample(project.id, draft.id, example.id);
+    const duplicate = await client.journey.duplicate(project.id, study.id);
+    expect(studyDisplayTitle(duplicate)).toBe(`${example.title} · copy`);
+    expect(duplicate.spec.metadata.name).toBe(`${example.title} · copy`);
+    expect(duplicate.spec.protocol.question).toBe(spec.protocol.question);
+    expect(duplicate.runs).toEqual([]); expect(duplicate.matchedRunId).toBeNull();
+    expect((await client.journey.get(project.id, study.id)).spec).toEqual(spec);
   });
   it('migrates v1 additively without deleting old studies, snapshots or recovery drafts', async () => {
     const [project] = await client.listProjects();

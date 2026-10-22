@@ -61,6 +61,11 @@ Assessment/engine recipes can filter this same archive without relabelling it as
 a newly executed experiment. Effects, uncertainty and multi-weather recipes have
 draft authoring but no supplied verified result example.
 
+Worked examples use friendly application display labels while keeping the imported
+name, research protocol, complete specification and identities unchanged. Editing
+a name or question takes precedence over that display label; duplication and
+delete confirmation use the same visible name.
+
 Complete workflow JSON is fingerprinted with generic canonical serialization.
 Changing any scientific field detaches matching results; earlier run references
 remain accessible. Cosmetic edits do not detach results. No values are scaled,
@@ -83,6 +88,9 @@ The default output columns show heating and total declared impacts where availab
 the output chooser can show every recorded scalar column. Reset filters and the
 empty-selection action restore the complete row selection. Metadata and case-evidence
 errors have explicit retry controls without loading hourly arrays or archives.
+The horizontal table has a labelled keyboard-focusable region and a narrow-screen
+scroll cue. The case inspector lists every recorded scalar output and unit,
+including hidden table columns, alongside requested-output coverage.
 
 Download study data supplies a prebuilt ZIP containing the unchanged portable
 archive. Secondary CSV/JSON downloads include the complete
@@ -144,3 +152,6 @@ committed application source; earlier milestone counts do not establish this
 revision's checks. The retained example remains the scientific evidence source;
 frontend checks do not establish that arbitrary authored drafts were scientifically
 validated or executed.
+
+See the [student flow review](student-flow-review.md) for the cleanup findings,
+accepted screenshots and local verification evidence.

@@ -38,6 +38,16 @@ export interface JourneyStudy {
   editor: { section: SetupSection; guidedComplete: boolean };
   runs: JourneyRun[];
   matchedRunId: string | null;
+  /** Application labels only; the imported scientific document remains unchanged. */
+  presentation?: { title: string; description: string; originalName: string; originalQuestion: string };
+}
+export function studyDisplayTitle(study: JourneyStudy, spec: StudyDocument = study.spec, fallback = 'Untitled study'): string {
+  const name = typeof spec.metadata.name === 'string' ? spec.metadata.name : '';
+  return study.presentation && name === study.presentation.originalName ? study.presentation.title : name || fallback;
+}
+export function studyDisplayDescription(study: JourneyStudy, spec: StudyDocument = study.spec): string {
+  const question = typeof spec.protocol.question === 'string' ? spec.protocol.question : '';
+  return study.presentation && question === study.presentation.originalQuestion ? study.presentation.description : question;
 }
 export interface VerifiedExample {
   id: string; title: string; description: string; archiveId: string;
