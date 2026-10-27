@@ -13,24 +13,29 @@ Author building studies, inspect retained evidence and export data from EPSM’s
 [Visual design manual](docs/design/README.md)
 <!-- /EPSM introduction -->
 
-Studio's frontend now guides students through **Assess / Compare / Explore**,
-then keeps **Setup / Run / Results** inside each study. Six capability-backed
-recipes use pinned owner schemas and templates. Flexible drafts stay unexecuted;
-a retained six-evaluation RC/EnergyPlus example opens as a separate study with its
-original question and inputs. Studio performs no statistical analysis or new simulation.
+Studio's frontend uses **Assess / Compare / Explore** as entry points to four
+recipes: performance, scenario comparisons, input effects and independent
+uncertainty. An adaptive eight-chapter notebook keeps the question, complete
+building inputs, experiment, conditions, outputs, review and delivery together.
+Students author through forms and export actual Studies/Workflows documents.
+The building picker includes seven footprint families, shape-specific dimensions,
+independent roof choices and Pocket CAD views of actual owner geometry. The
+original three-shape training preset stays intact; custom geometry starts in a copy.
 
-Projects can begin without buildings; add them when the study needs them. Applied
-drafts and unapplied editor text are recovered separately in this browser. Results
-show coverage and selected output columns, while exports retain all recorded
-scalar data and complete hourly evidence. The old timed simulator, fake resource
-telemetry and account-level scientific defaults are retired. Existing illustrative
-records remain available through read-only recovery. There is no backend, real SSO
-or connected scientific execution yet.
+Applied documents, recoverable form edits and unresolved catalogue selections
+remain separate. Notebook storage uses a fresh account-scoped namespace; earlier
+storage and original owner fixtures remain untouched. The Material Database is
+retained. Map/drawing, overview and legacy-history routes are retired.
 
-See the [student study journey](docs/rebuild/student-study-journey.md) and
-[capability matrix](docs/rebuild/study-capabilities.md). The earlier
-[prototype guide](docs/rebuild/frontend-prototype.md) documents the retained spatial
-and catalogue surfaces; its old baseline/scenario flow is superseded by this journey.
+Execution choices appear after Review. Server playback and Local/Vera kits are
+explicit prototypes, with no engine run, prepared plan or job submission. Authored
+studies have no numerical results. Independent demonstration data and the original
+verified six-evaluation archive retain their own identities. DuckDB export remains
+a future owner operation.
+
+See the current [notebook prototype](docs/rebuild/notebook-prototype.md).
+The earlier journey/capability documents and spatial prototype guide remain
+historical integration evidence.
 
 ## Run the frontend
 
@@ -42,9 +47,18 @@ npm ci
 npm run dev
 ```
 
-Open the loopback URL printed by Vite. No database, Python environment, Docker
-service or credentials are needed. OpenFreeMap tiles require network access;
-drawings, tables and project recovery remain available when tiles fail.
+Open the loopback URL printed by Vite. Existing study forms and catalogue browsing
+need no backend, Docker service or credentials. Creating or inspecting geometry
+uses a local owner bridge, enabled with a compatible platform Python environment:
+
+```sh
+EPSM_STUDIO_OWNER_PYTHON=/absolute/path/to/compatible/python npm run dev
+```
+
+The bridge is available in local development/preview servers. It constructs and
+inspects geometry through public owner APIs; it does not run engines. The separate
+owner acceptance gate also requires that compatible environment. See
+[frontend setup](frontend/README.md) for the boundary and verification commands.
 
 ```sh
 npm run check

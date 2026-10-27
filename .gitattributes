@@ -1,0 +1,6 @@
+# Owner fixtures and source receipts are verified by byte hash.
+# Retain their original line endings on every platform.
+/frontend/public/study-platform/** -text
+/frontend/public/study-authoring/** -text
+/frontend/public/building-authoring/** -text
+/frontend/public/weather-catalogue/** -text

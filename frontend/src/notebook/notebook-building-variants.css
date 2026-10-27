@@ -1,0 +1,51 @@
+/* SPDX-License-Identifier: MIT */
+.epsm-pocket-cad .nb-variants{border:1px solid #bdc3bb;background:#fff;padding:24px;margin:22px 0 30px;min-width:0}
+.epsm-pocket-cad .nb-variants-header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-bottom:18px;border-bottom:1px solid #dfe2dc;margin-bottom:18px}
+.epsm-pocket-cad .nb-variants-header .eyebrow{font-size:8px;letter-spacing:.13em;color:#616a63;margin:0 0 8px}
+.epsm-pocket-cad .nb-variants-header h3{margin:0;font-size:20px}
+.epsm-pocket-cad .nb-variants-intro{font-size:11px;line-height:1.9;color:#616a63;margin:0 0 22px}
+.epsm-pocket-cad .nb-variants .pc-button{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.epsm-pocket-cad .nb-variants-fieldset{border:0;padding:0;margin:24px 0;min-width:0}
+.epsm-pocket-cad .nb-variants-fieldset>legend{font:10px/1.6 'IBM Plex Mono',monospace;letter-spacing:.05em;color:#616a63;text-transform:uppercase;padding:0;margin-bottom:14px}
+.epsm-pocket-cad .nb-variants-footprints,.epsm-pocket-cad .nb-variants-roofs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.epsm-pocket-cad .nb-variants-footprints>label,.epsm-pocket-cad .nb-variants-roofs>label{display:flex;flex-direction:column;border:1px solid #dfe2dc;background:#fbfbf9;position:relative;cursor:pointer;min-width:0}
+.epsm-pocket-cad .nb-variants-footprints>label.is-selected,.epsm-pocket-cad .nb-variants-roofs>label.is-selected{border-color:#e9543f;box-shadow:inset 0 -2px #e9543f;background:#f5f0e8}
+.epsm-pocket-cad .nb-variants-footprints>label:focus-within,.epsm-pocket-cad .nb-variants-roofs>label:focus-within{outline:2px solid #272b2b;outline-offset:3px}
+.epsm-pocket-cad .nb-variants-footprints input,.epsm-pocket-cad .nb-variants-roofs input{position:absolute;left:8px;top:7px;z-index:1}
+.epsm-pocket-cad .nb-variants-footprints strong,.epsm-pocket-cad .nb-variants-roofs strong{padding:0 6px 12px;font:10px/1.6 Inter,sans-serif;text-align:center;color:#414b45}
+.epsm-pocket-cad .nb-variants-footprints svg,.epsm-pocket-cad .nb-variants-roofs svg{display:block;width:100%;height:auto;background:transparent}
+.epsm-pocket-cad .nb-variants-no-drawing{font-size:9px;padding:30px 7px;text-align:center;color:#616a63}
+.epsm-pocket-cad .nb-variants .nb-field{font-size:10px;margin-bottom:18px}
+.epsm-pocket-cad .nb-variants-shape-details{border-top:1px solid #dfe2dc;padding:12px 0;font-size:11px;color:#414b45}
+.epsm-pocket-cad .nb-variants-shape-details>summary{cursor:pointer;line-height:1.8}
+.epsm-pocket-cad .nb-variants-shape-details .nb-fields{margin-top:16px}
+.epsm-pocket-cad .nb-variants-pitch{border-top:1px solid #dfe2dc;padding-top:18px;margin-top:12px}
+.epsm-pocket-cad .nb-variants-check{display:flex;align-items:center;gap:15px;border-top:1px solid #dfe2dc;padding-top:20px;margin-top:22px}
+.epsm-pocket-cad .nb-variants-check>.pc-button{flex:none}
+.epsm-pocket-cad .nb-variants-check>p,.epsm-pocket-cad .nb-variants-footer>p{font-size:10px;line-height:1.8;color:#616a63;margin:0}
+.epsm-pocket-cad .nb-variants-report{margin-top:23px;min-width:0}
+.epsm-pocket-cad .nb-variants-matrix-scroll{overflow-x:auto;max-width:100%;border:1px solid #dfe2dc}
+.epsm-pocket-cad .nb-variants-matrix{width:100%;border-collapse:collapse;font-size:10px;line-height:1.5;text-align:left;min-width:360px}
+.epsm-pocket-cad .nb-variants-matrix caption{text-align:left;padding:12px;background:#f1f2ed;font:9px/1.7 'IBM Plex Mono',monospace;letter-spacing:.03em}
+.epsm-pocket-cad .nb-variants-matrix th{font-weight:500;padding:12px 9px;color:#414b45;background:#f7f7f2;border-top:1px solid #dfe2dc}
+.epsm-pocket-cad .nb-variants-matrix th:first-child{min-width:85px}
+.epsm-pocket-cad .nb-variants-matrix td{padding:0;border-top:1px solid #dfe2dc;color:#616a63;vertical-align:middle}
+.epsm-pocket-cad .nb-variants-matrix td>span{display:block;padding:12px 9px;font-size:9px}
+.epsm-pocket-cad .nb-variants-matrix td[data-status=rejected]{background:#faf0e8;color:#8f4333}
+.epsm-pocket-cad .nb-variants-matrix td[data-status=unavailable]{background:#f7e8e3;color:#8f4333}
+.epsm-pocket-cad .nb-variants-matrix td>button{display:flex;align-items:center;justify-content:center;gap:5px;font:9px/1.5 Inter,sans-serif;border:0;background:#f1f4ed;color:#526653;cursor:pointer;padding:12px 8px;width:100%;height:100%}
+.epsm-pocket-cad .nb-variants-matrix td>button[aria-pressed=true]{box-shadow:inset 0 0 0 1px #e9543f;background:#f5f0e8;color:#272b2b}
+.epsm-pocket-cad .nb-variants-matrix button:focus-visible{outline:2px solid #272b2b;outline-offset:-3px}
+.epsm-pocket-cad .nb-variants-note{font-size:10px;line-height:1.8;background:#f1f2ed;border-left:2px solid #858d86;padding:12px 14px;color:#616a63}
+.epsm-pocket-cad .nb-variants-rejection{font-size:10px;line-height:1.8;color:#8f4333;padding-left:11px;border-left:2px solid #d9a68d;margin:15px 0}
+.epsm-pocket-cad .nb-variants-rejection strong,.epsm-pocket-cad .nb-variants-rejection span,.epsm-pocket-cad .nb-variants-report .nb-error strong,.epsm-pocket-cad .nb-variants-report .nb-error span{display:block}
+.epsm-pocket-cad .nb-variants-qualifications{font-size:10px;line-height:1.8;color:#616a63;margin:15px 0 22px}
+.epsm-pocket-cad .nb-variants-qualifications>summary{cursor:pointer;color:#414b45}
+.epsm-pocket-cad .nb-variants-accept{display:flex;align-items:flex-start;gap:10px;font-size:11px;line-height:1.8;color:#414b45;padding:14px;border:1px solid #d9a68d;background:#faf5ed;margin:18px 0}
+.epsm-pocket-cad .nb-variants-accept>input{margin-top:3px}
+.epsm-pocket-cad .nb-variants-accept small{display:block;font-size:10px;color:#616a63;margin-top:5px}
+.epsm-pocket-cad .nb-variants-footer{display:flex;align-items:center;justify-content:space-between;gap:18px;border-top:1px solid #dfe2dc;margin-top:24px;padding-top:18px}
+.epsm-pocket-cad .nb-variants-footer>p{max-width:410px}
+.epsm-pocket-cad .nb-variants-footer>.pc-button{flex:none}
+@media(max-width:1000px){.epsm-pocket-cad .nb-variants{padding:18px}.epsm-pocket-cad .nb-variants-footprints{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){.epsm-pocket-cad .nb-variants{padding:15px}.epsm-pocket-cad .nb-variants-footprints{gap:6px}.epsm-pocket-cad .nb-variants-roofs{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.epsm-pocket-cad .nb-variants-check,.epsm-pocket-cad .nb-variants-footer{align-items:stretch;flex-direction:column}.epsm-pocket-cad .nb-variants-check>.pc-button,.epsm-pocket-cad .nb-variants-footer>.pc-button{width:100%}.epsm-pocket-cad .nb-variants-matrix{font-size:9px}.epsm-pocket-cad .nb-variants-matrix td>button{font-size:8px;padding:12px 5px}}

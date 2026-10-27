@@ -1,0 +1,43 @@
+/* SPDX-License-Identifier: MIT */
+.nb-building-authoring{min-width:0}
+.nb-model-heading,.nb-builder-heading{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:20px}
+.nb-model-heading h3,.nb-builder-heading h3{margin:0}
+.nb-building-authoring .pc-button{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.nb-model-list{display:grid;gap:16px;margin:24px 0}
+.nb-model-card{display:grid;grid-template-columns:150px minmax(0,1fr);gap:22px;padding:20px 0;border-top:1px solid #dfe2dc;min-width:0}
+.nb-model-drawing{align-self:start;background:#f1f2ed;border:1px solid #dfe2dc;margin-top:4px}
+.nb-model-drawing .nb-building-isometric{background:#f1f2ed}
+.nb-model-description{min-width:0}
+.nb-model-description>.eyebrow{font-size:8px;letter-spacing:.12em;color:#616a63;margin:0 0 6px}
+.nb-model-description h3{margin:0 0 8px;overflow-wrap:anywhere}
+.nb-model-description>p{font-size:10px;line-height:1.8;color:#616a63;margin:0 0 12px}
+.nb-model-actions{display:flex;flex-wrap:wrap;gap:8px}
+.nb-model-actions .pc-button{font-size:10px!important;min-height:32px!important;padding:7px 10px}
+.nb-model-details{font-size:10px;line-height:1.8;margin-top:15px;color:#616a63}
+.nb-model-details summary{cursor:pointer}
+.nb-model-details .nb-field{margin-top:15px}
+.nb-training-geometry{background:#f1f2ed;border:1px solid #dfe2dc;padding:20px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.nb-training-geometry>div{flex:1;min-width:200px}
+.nb-training-geometry .eyebrow{font-size:8px;letter-spacing:.12em;color:#616a63;margin:0 0 8px}
+.nb-training-geometry h3{margin:0 0 8px}
+.nb-training-geometry p:last-child{font-size:11px;line-height:1.9;color:#616a63;margin:0}
+.nb-building-builder{border:1px solid #bdc3bb;background:#fff;padding:24px;margin:22px 0 32px;min-width:0}
+.nb-builder-heading{padding-bottom:20px;border-bottom:1px solid #dfe2dc;margin-bottom:24px}
+.nb-builder-heading .eyebrow{font-size:8px;letter-spacing:.13em;color:#616a63;margin:0 0 8px}
+.nb-builder-label{font:10px/1.6 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.06em;color:#616a63;margin:25px 0 15px}
+.nb-shape-choices,.nb-roof-choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.nb-shape-choices button,.nb-roof-choices button{border:1px solid #dfe2dc;background:#fbfbf9;padding:0;min-width:0;cursor:pointer;color:#414b45;position:relative}
+.nb-shape-choices button[aria-pressed=true],.nb-roof-choices button[aria-pressed=true]{border-color:#e9543f;box-shadow:inset 0 -2px #e9543f;background:#f5f0e8;color:#272b2b}
+.nb-shape-choices button:hover,.nb-roof-choices button:hover{border-color:#858d86}
+.nb-shape-choices button:focus-visible,.nb-roof-choices button:focus-visible{outline:2px solid #272b2b;outline-offset:3px}
+.nb-shape-choices .nb-building-isometric,.nb-roof-choices .nb-building-isometric{height:auto;background:transparent}
+.nb-shape-choices button>span:last-child,.nb-roof-choices button>span:last-child{display:block;padding:0 4px 12px;font:10px/1.6 Inter,sans-serif}
+.nb-shape-choices .nb-building-preview-empty,.nb-roof-choices .nb-building-preview-empty{padding:13px 5px;font-size:8px}
+.nb-shape-description{margin:11px 0 24px!important;min-height:20px}
+.nb-building-dimensions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+.nb-building-builder .nb-field{font-size:10px;margin-bottom:19px}
+.nb-builder-footer{display:flex;align-items:center;justify-content:space-between;gap:15px;border-top:1px solid #dfe2dc;margin-top:22px;padding-top:20px}
+.nb-builder-footer>span{font-size:9px;line-height:1.8;color:#616a63;max-width:230px}
+.nb-builder-footer>.pc-button{flex:none}
+@media(max-width:1000px){.nb-building-builder{padding:18px}.nb-model-card{grid-template-columns:120px minmax(0,1fr);gap:16px}.nb-shape-choices{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){.nb-building-builder{padding:15px}.nb-shape-choices{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.nb-roof-choices{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.nb-model-card{grid-template-columns:90px minmax(0,1fr);gap:13px}.nb-model-heading{flex-wrap:wrap}.nb-builder-footer{align-items:flex-start;flex-direction:column}.nb-builder-footer>.pc-button{width:100%}.nb-building-dimensions{gap:0 10px}.nb-training-geometry{padding:15px}.nb-model-actions .pc-button{font-size:9px!important}}

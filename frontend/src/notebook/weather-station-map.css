@@ -1,0 +1,7 @@
+/* SPDX-License-Identifier: MIT */
+.nb-weather-map-active{padding-left:10px;margin-left:6px;border-left:1px solid #bdc3bb;color:#272b2b}
+.nb-weather-map figcaption>span:first-child{min-width:0;flex-wrap:wrap}
+.nb-weather-map figcaption .nb-weather-map-active{max-width:100%;overflow-wrap:anywhere}
+.nb-weather-map .maplibregl-canvas:focus-visible{outline:2px solid #272b2b;outline-offset:-3px}
+.nb-weather-map .maplibregl-ctrl button:focus-visible{outline:2px solid #272b2b;outline-offset:-2px}
+.nb-weather-map-tools button:disabled{cursor:default;color:#8c9388}

@@ -3,6 +3,7 @@ import { openDB } from 'idb';
 import type { Account, DraftPatch, Project, RenovationPackage, Settings, StudioClient } from '../domain/types';
 import { accounts, catalogue, defaultSettings, sample, seedProjects, weather } from './fixtures';
 import { createJourneyClient } from './journeyClient';
+import { createNotebookAdapter } from '../notebook/adapter';
 
 export class StudioError extends Error {
   constructor(public code: 'AUTH_REQUIRED' | 'NOT_FOUND' | 'REVISION_CONFLICT' | 'INVALID_INPUT' | 'BUSY', message: string) { super(message); this.name = 'StudioError'; }
@@ -56,9 +57,13 @@ export function createStudioClient(options: ClientOptions = {}): StudioClient {
   }
   function owner(state: Workspace): Account { const account = accounts.find(item => item.id === state.sessionId); if (!account) throw new StudioError('AUTH_REQUIRED', 'Sign in to open your workspace.'); return account; }
   function projectFor(state: Workspace, id: string): Project { const account = owner(state); const project = state.projects.find(item => item.id === id && item.ownerId === account.id); if (!project) throw new StudioError('NOT_FOUND', 'Project not found in your workspace.'); return project; }
-  function touch(project: Project) { project.updatedAt = new Date(now()).toISOString(); }
+  function touch(project: Project) { project.updatedAt = new Date(Math.max(now(), new Date(project.updatedAt).getTime() + 1)).toISOString(); }
 
   return {
+    notebook: async () => {
+      const account = await transact(state => owner(state));
+      return createNotebookAdapter(account.id, { databaseName: options.databaseName ? `${options.databaseName}-notebook-v1` : 'epsm-studio-notebook-v1', now, seed: false });
+    },
     journey: createJourneyClient({ transaction: operation => transact(state => operation(id => projectFor(state, id), (projectId, studyId) => { const project = projectFor(state, projectId); clearProjectDrafts(state, project.ownerId, projectId, studyId); })), now, touch }),
     getSession: () => transact(state => accounts.find(account => account.id === state.sessionId) ?? null),
     drafts: createStudioDrafts(options),
@@ -79,6 +84,7 @@ export function createStudioClient(options: ClientOptions = {}): StudioClient {
     createProject: input => transact(state => { const account = owner(state); if (!input.name.trim()) invalid('Give your project a name.'); if (!['custom', 'map'].includes(input.route) || !['hypothetical', 'actual'].includes(input.siteType)) invalid('Choose a supported project route and site type.'); const stamp = new Date(now()).toISOString(); const project: Project = { id: uid('project'), ownerId: account.id, name: input.name.trim(), description: input.description ?? '', route: input.route, siteType: input.siteType, createdAt: stamp, updatedAt: stamp, revision: 1, location: copy(input.location ?? null), contextPreset: input.contextPreset ?? 'none', targetBoundary: copy(input.targetBoundary ?? null), contextBoundary: copy(input.contextBoundary ?? null), buildings: copy(input.buildings ?? []), contextBuildings: copy(input.contextBuildings ?? []), baselines: [], studies: [] }; state.projects.push(project); return project; }),
     updateProject: (id: string, patch: DraftPatch, expectedRevision: number) => transact(state => { const project = projectFor(state, id); if (project.revision !== expectedRevision) throw new StudioError('REVISION_CONFLICT', 'This draft changed in another view. Reload it before saving.'); if (patch.name !== undefined && !patch.name.trim()) invalid('Give your project a name.'); if ((patch.route !== undefined && !['custom', 'map'].includes(patch.route)) || (patch.siteType !== undefined && !['hypothetical', 'actual'].includes(patch.siteType))) invalid('Choose a supported project route and site type.'); const allowed: DraftPatch = {}; for (const key of ['name', 'description', 'route', 'siteType', 'location', 'contextPreset', 'targetBoundary', 'contextBoundary', 'buildings', 'contextBuildings'] as const) if (key in patch) Object.assign(allowed, { [key]: copy(patch[key]) }); const changesInputs = (['route', 'siteType', 'location', 'contextPreset', 'targetBoundary', 'contextBoundary', 'buildings', 'contextBuildings'] as const).some(key => key in allowed && JSON.stringify(project[key]) !== JSON.stringify(allowed[key])); Object.assign(project, allowed); if (changesInputs) project.revision++; touch(project); return project; }),
     deleteProject: id => transact(state => { const project = projectFor(state, id); for (const study of project.studies) delete state.jobPackages[study.id]; clearProjectDrafts(state, project.ownerId, project.id); state.projects = state.projects.filter(item => item.id !== id); }),
+    duplicateProject: id => transact(state => { const source = projectFor(state, id); const stamp = new Date(now()).toISOString(); const project: Project = { ...copy(source), id: uid('project'), ownerId: owner(state).id, name: `${source.name} · copy`, createdAt: stamp, updatedAt: stamp, revision: 1, baselines: [], studies: [], journeyStudies: [] }; state.projects.push(project); return project; }),
     getCatalogue: () => transact(() => catalogue),
     // Historical labels only. Scientific weather authoring belongs to journey specifications.
     getWeather: () => transact(() => weather),
