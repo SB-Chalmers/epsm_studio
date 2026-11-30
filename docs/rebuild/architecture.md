@@ -10,6 +10,34 @@ data is not migrated. Its application source and deployment files are removed fr
 this checkout; its remote runtime is retired after replacement cutover. The
 pre-cleanup Studio source remains in Git history at `f089d03`.
 
+## How Studio gets what the packages know
+
+**Decided 30 November 2026 (#47): release files first, a small API later.**
+
+Studio stays a static web app for authoring. It does not run Python in the
+browser, and the dev-only Python bridge is not used on hosted builds.
+
+1. **Release files.** Each package attaches the JSON that Studio needs to its
+   release, and Studio reads the files for the versions it pins:
+
+   | Package | File | Issue |
+   | --- | --- | --- |
+   | epsm_workflows | Workflow JSON Schema, including the input list | SB-Chalmers/epsm_workflows#44 |
+   | epsm_core | Output capabilities with plain labels | SB-Chalmers/epsm_core#98 |
+   | epsm_data | Versioned catalogue export | SB-Chalmers/epsm_data#76 |
+   | smhi2epw | Weather station catalogue | SB-Chalmers/smhi2epw#16 |
+   | epsm_studies | Verified teaching example study | SB-Chalmers/epsm_studies#32 |
+
+   Studio does not regenerate or commit copies of these files.
+2. **A small hosted API, later (#55).** It wraps public package functions for the
+   few answers a file can't give: footprint geometry (#36), checking a
+   construction a student authors (#48), and full workflow validation (#37). It
+   runs no engines. Until it exists, steps that need it say plainly that they
+   aren't available on the hosted site.
+
+Running simulations stays out of scope until Phase 2. A study ends with the
+student downloading the study bundle.
+
 ## Source evidence and its limits
 
 The following local `main` references were inspected for this plan. A source
