@@ -1,0 +1,21 @@
+{
+  "name": "EPSM Pocket CAD student journeys",
+  "version": "1.0.0",
+  "compatible_palette_version": "1.0.0",
+  "grid_size": 32,
+  "source_sha256": "2134a74133ffa2103492e510dfc7d29a6db6dab2838436b2a8c637bbc2aa13da",
+  "files": {
+    "svg/study-assess.svg": "fac00a26478a4496bd34afbca4441f236830d470a0385e7297a95719aaf6077d",
+    "png/32/study-assess.png": "4971ef7b1e6ed2fec48feecea5a21de8bc9685fc41cf93b6a98be2dc2b3c423b",
+    "png/64/study-assess.png": "6e5da2ad73c3b58accf3d61b8e8e1aad7b292d36a4d743d4ee59a91e05479332",
+    "svg/study-compare.svg": "8b00ef30b15698a7319cd2191bc0079f825ce9532c080964638d8690022160ef",
+    "png/32/study-compare.png": "6f7e0c9c934c13738432118200040eaf4b6b2a0c6cdc5b7be8c5d6579d43b69b",
+    "png/64/study-compare.png": "0434d6ae37a8ed3ca55a30030c1e7f305b490cb4bb532be2efcbb6750eacbe70",
+    "svg/study-explore.svg": "e2313e62ba70cfae089ada5975f2f5c67b8cd08ecda7b7b9e31ed2d60a531b4b",
+    "png/32/study-explore.png": "0a4f8f145577b5bf7b3abbf61b9cfee3e44ff17a43419d7a5f61653ed4eced2b",
+    "png/64/study-explore.png": "80f6c11a8542f247bd4a8bab817def60b539ae6156bf3ea4785d44c852078f76",
+    "sprite.svg": "71a02134f8b76cf9763af849e4dfaf6a46e5f93a5b6b6517a3fe6f7fefc6a7a3",
+    "contact-sheet.png": "29ed18a79532bdacd0a4454bc649d431e9a4811b3331605ecbae1e4c6c3d3322",
+    "catalogue.html": "d6319cc599933e1395da3ea5888424dcba010aef126ff29cab14cfdf07213c25"
+  }
+}
