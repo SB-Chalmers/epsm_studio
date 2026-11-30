@@ -1,0 +1,143 @@
+// @vitest-environment jsdom
+// SPDX-License-Identifier: MIT
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { createStudyStore } from '../study/store';
+import { recipesFor, studyRecipes } from '../study/recipes';
+
+const { memory, storage } = vi.hoisted(() => {
+  const memory = new Map<string, unknown>();
+  const storage = {
+    get: async <T,>(key: string) => (memory.has(key) ? structuredClone(memory.get(key)) as T : null),
+    set: async (key: string, value: unknown) => { memory.set(key, structuredClone(value)); },
+    remove: async (key: string) => { memory.delete(key); },
+  };
+  return { memory, storage };
+});
+const studio = vi.hoisted(() => ({ projects: [] as { id: string; name: string }[] }));
+vi.mock('../state/StudioContext', () => ({ useStudio: () => studio }));
+vi.mock('../study/studyStore', async () => {
+  const { createStudyStore: create } = await import('../study/store');
+  let n = 0;
+  return { studyStore: create(storage, () => new Date('2026-11-30T08:00:00Z'), () => `s${++n}`) };
+});
+
+import { StartStudyPage } from '../study/StartStudyPage';
+import { StudyNotebookPage } from '../study/StudyNotebookPage';
+import { studyStore } from '../study/studyStore';
+
+function Where() { const location = useLocation(); return <output data-testid="where">{location.pathname}{location.search}</output>; }
+function renderAt(path: string) {
+  return render(<MemoryRouter initialEntries={[path]}><Routes>
+    <Route path="/studies/new" element={<StartStudyPage/>}/>
+    <Route path="/projects/:id/studies/:studyId/:step?" element={<StudyNotebookPage/>}/>
+    <Route path="*" element={null}/>
+  </Routes><Where/></MemoryRouter>);
+}
+
+beforeEach(() => { memory.clear(); studio.projects = [{ id: 'p1', name: 'Landala' }]; });
+afterEach(cleanup);
+
+describe('study store', () => {
+  it('creates, lists, saves and removes studies per project', async () => {
+    let n = 0;
+    const store = createStudyStore(storage, () => new Date(`2026-11-30T08:0${n}:00Z`), () => `id${++n}`);
+    const first = await store.create('p1', 'compare');
+    expect(first.document.workflow).toEqual({ format: 'epsm-workflow/1', template: 'comparative', baseline: true, sampling: { method: 'grid' } });
+    const assess = await store.create('p1', 'assess');
+    expect(assess.document.workflow).toEqual({ format: 'epsm-workflow/1', template: 'lhs', sampling: { method: 'explicit' } });
+    expect((await store.list('p1')).map(s => s.id)).toEqual(['id2', 'id1']);
+    expect(await store.list('p2')).toEqual([]);
+    await store.save({ ...first, document: { ...first.document, metadata: { name: 'Renamed' } } });
+    expect((await store.get('p1', 'id1')).document.metadata.name).toBe('Renamed');
+    await store.remove('p1', 'id1');
+    expect((await store.list('p1')).map(s => s.id)).toEqual(['id2']);
+    await expect(store.get('p1', 'id1')).rejects.toThrow('This study could not be found.');
+  });
+
+  it('gives every intent at least one recipe', () => {
+    expect(recipesFor('assess').length).toBeGreaterThan(0);
+    expect(recipesFor('compare').length).toBeGreaterThan(0);
+    expect(recipesFor('explore').length).toBeGreaterThan(0);
+    expect(new Set(studyRecipes.map(r => r.id)).size).toBe(studyRecipes.length);
+  });
+});
+
+describe('starting a study', () => {
+  it('asks what to find out once, then how to set it up, then opens the first step', async () => {
+    const user = userEvent.setup();
+    renderAt('/studies/new');
+    expect(screen.getByRole('heading', { name: 'What do you want to find out?' })).toBeInTheDocument();
+    await user.click(screen.getByRole('link', { name: /Compare/ }));
+    expect(screen.getByRole('heading', { name: 'Choose how to set up your study' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Assess/ })).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Project')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Compare versions of a building/ }));
+    await waitFor(() => expect(screen.getByTestId('where')).toHaveTextContent('/projects/p1/studies/s1/question'));
+    expect(await screen.findByRole('heading', { name: 'Your question' })).toBeInTheDocument();
+  });
+
+  it('asks for the project only when there is more than one', async () => {
+    studio.projects = [{ id: 'p1', name: 'Landala' }, { id: 'p2', name: 'Johanneberg' }];
+    const user = userEvent.setup();
+    renderAt('/studies/new?intent=explore&project=p2');
+    expect(screen.getByLabelText('Project')).toHaveValue('p2');
+    await user.click(screen.getByRole('button', { name: /Test uncertain inputs/ }));
+    await waitFor(() => expect(screen.getByTestId('where')).toHaveTextContent(/^\/projects\/p2\/studies\/s\d+\/question$/));
+  });
+
+  it('points to project creation when there is no project', () => {
+    studio.projects = [];
+    renderAt('/studies/new?intent=assess');
+    expect(screen.getByRole('link', { name: 'Create a project' })).toHaveAttribute('href', '/projects/new');
+  });
+});
+
+describe('the study steps', () => {
+  it('picks simulation engines and never leaves the study without one', async () => {
+    const study = await studyStore.create('p1', 'compare');
+    const user = userEvent.setup();
+    renderAt(`/projects/p1/studies/${study.id}/engines`);
+    const rc = await screen.findByRole('checkbox', { name: /EPSM RC/ });
+    const eplus = screen.getByRole('checkbox', { name: /EnergyPlus/ });
+    expect(rc).toBeChecked();
+    expect(rc).toBeDisabled();
+    expect(eplus).not.toBeChecked();
+    await user.click(eplus);
+    await waitFor(async () => expect((await studyStore.get('p1', study.id)).document.workflow.engines).toEqual(['epsm_rc', 'energyplus']));
+    expect(rc).toBeEnabled();
+    await user.click(rc);
+    await waitFor(async () => expect((await studyStore.get('p1', study.id)).document.workflow.engines).toEqual(['energyplus']));
+    expect(eplus).toBeDisabled();
+  });
+
+  it('edits the question, moves on with one clear button and downloads the bundle', async () => {
+    const study = await studyStore.create('p1', 'vary');
+    const user = userEvent.setup();
+    renderAt(`/projects/p1/studies/${study.id}`);
+    const name = await screen.findByLabelText('Study name');
+    await user.clear(name);
+    await user.type(name, 'My wall study');
+    await user.tab();
+    await waitFor(async () => expect((await studyStore.get('p1', study.id)).document.metadata.name).toBe('My wall study'));
+    expect(screen.getAllByRole('button')).toHaveLength(1);
+    await user.click(screen.getByRole('button', { name: 'Continue to simulation engines' }));
+    expect(await screen.findByRole('heading', { name: 'Simulation engines' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Continue to download' }));
+    expect(await screen.findByRole('heading', { name: 'Download' })).toBeInTheDocument();
+    expect(screen.getByText('my-wall-study.study.json')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Continue/ })).not.toBeInTheDocument();
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    URL.createObjectURL = vi.fn(() => 'blob:x');
+    URL.revokeObjectURL = vi.fn();
+    await user.click(screen.getByRole('button', { name: 'Download study bundle' }));
+    expect(click).toHaveBeenCalledOnce();
+  });
+
+  it('says plainly when a study is missing', async () => {
+    renderAt('/projects/p1/studies/nope/question');
+    expect(await screen.findByRole('heading', { name: 'Study not found' })).toBeInTheDocument();
+  });
+});
