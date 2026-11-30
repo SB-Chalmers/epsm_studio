@@ -96,6 +96,23 @@ describe('starting a study', () => {
 });
 
 describe('the study steps', () => {
+  it('picks simulation engines and never leaves the study without one', async () => {
+    const study = await studyStore.create('p1', 'compare');
+    const user = userEvent.setup();
+    renderAt(`/projects/p1/studies/${study.id}/engines`);
+    const rc = await screen.findByRole('checkbox', { name: /EPSM RC/ });
+    const eplus = screen.getByRole('checkbox', { name: /EnergyPlus/ });
+    expect(rc).toBeChecked();
+    expect(rc).toBeDisabled();
+    expect(eplus).not.toBeChecked();
+    await user.click(eplus);
+    await waitFor(async () => expect((await studyStore.get('p1', study.id)).document.workflow.engines).toEqual(['epsm_rc', 'energyplus']));
+    expect(rc).toBeEnabled();
+    await user.click(rc);
+    await waitFor(async () => expect((await studyStore.get('p1', study.id)).document.workflow.engines).toEqual(['energyplus']));
+    expect(eplus).toBeDisabled();
+  });
+
   it('edits the question, moves on with one clear button and downloads the bundle', async () => {
     const study = await studyStore.create('p1', 'vary');
     const user = userEvent.setup();
@@ -106,6 +123,8 @@ describe('the study steps', () => {
     await user.tab();
     await waitFor(async () => expect((await studyStore.get('p1', study.id)).document.metadata.name).toBe('My wall study'));
     expect(screen.getAllByRole('button')).toHaveLength(1);
+    await user.click(screen.getByRole('button', { name: 'Continue to simulation engines' }));
+    expect(await screen.findByRole('heading', { name: 'Simulation engines' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Continue to download' }));
     expect(await screen.findByRole('heading', { name: 'Download' })).toBeInTheDocument();
     expect(screen.getByText('my-wall-study.study.json')).toBeInTheDocument();
