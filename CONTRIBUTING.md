@@ -44,6 +44,10 @@ growing the pull request.
 - Studio owns web routes, sessions, user permissions, drafts, scheduling and
   application persistence. Call installed EPSM packages through their public APIs
   for physical models, scientific calculations and prepared workflows.
+- Keep AI assistant conversations out of the repository. Do not commit Claude
+  project threads, chat transcripts, session exports or links to them, and leave
+  session links out of commit messages. Record decisions in the issue or pull
+  request instead.
 - Keep credentials and private keys outside source and images. Do not restore
   legacy application code, example passwords or deployment scripts to satisfy a
   missing feature. Build the relevant milestone and its checks explicitly.
