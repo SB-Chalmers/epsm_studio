@@ -1,0 +1,57 @@
+{
+  "beforeCapturedAt": "2026-10-22T05:14:58.249Z",
+  "afterCapturedAt": "2026-10-22T05:55:10.446Z",
+  "beforeScreenshots": 37,
+  "afterScreenshots": 44,
+  "qualification": "Current-run stable screenshots; no scientific execution. Full-page fixed-dialog image 14 superseded by viewport evidence 25 and 26.",
+  "acceptedEvidence": [
+    {
+      "phase": "before",
+      "sourceScreenshot": "18-new-project-desktop.png",
+      "path": "project-before.png",
+      "sha256": "c303b3839871b5f8366999597a922529b0a811900ff68b2c70fa9f77046dc78f"
+    },
+    {
+      "phase": "after",
+      "sourceScreenshot": "18-new-project-desktop.png",
+      "path": "project-after.png",
+      "sha256": "a504342b15ba976eb866c2233b2780d817e9879063771a72bbcc59536f611440"
+    },
+    {
+      "phase": "before",
+      "sourceScreenshot": "15-settings-desktop.png",
+      "path": "settings-before.png",
+      "sha256": "233593e1cddbc0921b4da46383e20081d0be12bbeffdb391596ce8f84e88462c"
+    },
+    {
+      "phase": "after",
+      "sourceScreenshot": "15-settings-desktop.png",
+      "path": "settings-after.png",
+      "sha256": "f604ff970899af8cab62542fd535f4a0c960c67e38972a9ceac4018ce48ddaf2"
+    },
+    {
+      "phase": "before",
+      "sourceScreenshot": "13-results-desktop.png",
+      "path": "results-before.png",
+      "sha256": "4a8d7bf17704425d5900d0f6f945fae11c923847d21bc3c53063cc35504d91d9"
+    },
+    {
+      "phase": "after",
+      "sourceScreenshot": "13-results-desktop.png",
+      "path": "results-after.png",
+      "sha256": "5c8229b2f2067966cd05331aa06eb2b41b8e1584821304cb5c2911070e148e05"
+    },
+    {
+      "phase": "after",
+      "sourceScreenshot": "25-results-evidence-viewport-mobile.png",
+      "path": "mobile-values.png",
+      "sha256": "a410dfee19ed154b816ae481a3bfa0b054a3b463d0711d5e086522ef291e6ba1"
+    },
+    {
+      "phase": "after",
+      "sourceScreenshot": "26-results-coverage-viewport-mobile.png",
+      "path": "mobile-coverage.png",
+      "sha256": "86631966ac60a742a30634c29b3fdf7e91e295ccb6c86c6105e7aa9fd7835c34"
+    }
+  ]
+}

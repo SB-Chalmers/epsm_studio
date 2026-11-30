@@ -3,9 +3,10 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
+import { notebookBuildingService } from './server/notebookBuildingService';
 
 export default defineConfig({
-  plugins: [react(), {
+  plugins: [react(), notebookBuildingService(), {
     name: 'canonical-distribution-notices',
     generateBundle() {
       const notices = {

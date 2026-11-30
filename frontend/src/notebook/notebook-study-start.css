@@ -1,0 +1,20 @@
+/* SPDX-License-Identifier: MIT */
+.epsm-pocket-cad .nb-study-start{max-width:840px;margin:0 auto;min-width:0}
+.epsm-pocket-cad .nb-study-start-context{display:flex;align-items:center;gap:15px;border:1px solid #dfe2dc;background:#f1f2ed;padding:17px 20px;margin:25px 0}
+.epsm-pocket-cad .nb-study-start-context img{width:44px;height:44px;image-rendering:pixelated}
+.epsm-pocket-cad .nb-study-start-context span{display:block;font:8px/1.8 'IBM Plex Mono',monospace;letter-spacing:.12em;color:#616a63}
+.epsm-pocket-cad .nb-study-start-context strong{display:block;font-size:19px;line-height:1.6;font-weight:500;color:#272b2b}
+.epsm-pocket-cad .nb-study-projects{border:0;margin:28px 0 24px;padding:0;display:grid;gap:12px;min-width:0}
+.epsm-pocket-cad .nb-study-projects>legend{padding:0;margin-bottom:15px;font:10px/1.8 'IBM Plex Mono',monospace;color:#616a63;text-transform:uppercase;letter-spacing:.08em}
+.epsm-pocket-cad .nb-study-projects>label{display:flex;align-items:flex-start;gap:13px;border:1px solid #dfe2dc;background:#fbfbf9;cursor:pointer;padding:20px;min-width:0}
+.epsm-pocket-cad .nb-study-projects>label.is-selected{border-color:#e9543f;box-shadow:inset 3px 0 #e9543f;background:#f5f0e8}
+.epsm-pocket-cad .nb-study-projects>label:focus-within{outline:2px solid #272b2b;outline-offset:3px}
+.epsm-pocket-cad .nb-study-projects input{flex:none;margin:4px 0 0;accent-color:#e9543f;width:15px;height:15px}
+.epsm-pocket-cad .nb-study-projects>label>span{min-width:0}
+.epsm-pocket-cad .nb-study-projects strong{display:block;font-size:14px;font-weight:500;line-height:1.6;overflow-wrap:anywhere;color:#272b2b}
+.epsm-pocket-cad .nb-study-projects small{display:block;font-size:11px;line-height:1.9;color:#616a63;margin-top:5px;overflow-wrap:anywhere}
+.epsm-pocket-cad .nb-study-start-actions{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:26px 0}
+.epsm-pocket-cad .nb-study-start-actions>.pc-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:11px}
+.epsm-pocket-cad .nb-new-project-context{font-size:11px;line-height:1.8;border-left:2px solid #e9543f;background:#f1f2ed;padding:13px 16px;margin:23px 0;color:#616a63}
+.epsm-pocket-cad .nb-new-project-context strong{color:#272b2b;font-weight:550}
+@media(max-width:640px){.epsm-pocket-cad .nb-study-projects>label{padding:16px}.epsm-pocket-cad .nb-study-start-actions{flex-direction:column;align-items:stretch}.epsm-pocket-cad .nb-study-start-actions>.pc-button{width:100%}}

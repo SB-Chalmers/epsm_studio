@@ -1,0 +1,187 @@
+// SPDX-License-Identifier: MIT
+import { expect, test, type Page } from '@playwright/test';
+import { mkdir } from 'node:fs/promises';
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('/login');
+  await page.getByRole('button', { name: 'Login with Chalmers CID', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Welcome back, Alex.', exact: true })).toBeVisible();
+});
+async function screenshots(page: Page, label: string) {
+  await mkdir('test-results/screenshots', { recursive: true });
+  for (const [name, width, height] of [['desktop', 1440, 1000], ['tablet', 834, 1112], ['mobile', 390, 844]] as const) {
+    await page.setViewportSize({ width, height });
+    await page.screenshot({ path: `test-results/screenshots/${label}-${name}.png`, animations: 'disabled' });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
+  await page.setViewportSize({ width: 1440, height: 1000 });
+}
+
+test('catalogue authoring previews and privately edits, duplicates and deletes every entity kind', async ({ page }) => {
+  test.setTimeout(90000);
+  const cases = [
+    ['material', 'Materials', 'Mineral wool'], ['glazing', 'Glazing', 'Clear glazing · reference library material'],
+    ['window', 'Windows', 'MF SE.02 · whole window'], ['layer', 'Layers', 'Mineral wool · 80 mm'],
+    ['component', 'Components', 'External wall · skin'], ['element', 'Elements', 'MF SE.02 · external wall'],
+    ['construction-set', 'Construction Sets', 'MF SE.02 · reference construction set'], ['archetype', 'Archetypes', 'MF SE.02 · existing'],
+  ];
+  for (const [kind, label, source] of cases) {
+    await page.goto(`/materials?tab=${kind}&library=workspace`);
+    const catalogue = page.getByRole('list', { name: `${label} catalogue`, exact: true });
+    await catalogue.getByRole('button', { name: `Preview ${source}`, exact: true }).click();
+    let modal = page.getByRole('dialog', { name: `Preview ${source}`, exact: true });
+    await expect(modal).toBeVisible();
+    if (kind === 'window') {
+      await expect(modal.getByRole('heading', { name: 'Whole-window performance' })).toBeVisible();
+      await expect(modal.getByText('Carbon is unavailable.', { exact: false })).toBeVisible();
+      await screenshots(page, 'window-preview');
+      await page.keyboard.press('Escape');
+      await expect(modal).toHaveCount(0);
+      await expect(catalogue.getByRole('button', { name: `Preview ${source}`, exact: true })).toBeFocused();
+      await catalogue.getByRole('button', { name: `Preview ${source}`, exact: true }).click();
+      modal = page.getByRole('dialog', { name: `Preview ${source}`, exact: true });
+    }
+    await modal.getByRole('button', { name: `Duplicate ${source}`, exact: true }).click();
+    modal = page.getByRole('dialog', { name: `Edit ${source} · copy`, exact: true });
+    await expect(modal).toBeVisible();
+    const name = `Private ${kind} review`;
+    await modal.getByRole('textbox', { name: 'Name · required', exact: true }).fill(name);
+    if (kind === 'window') await modal.getByRole('spinbutton', { name: 'Whole-window Uw · W/(m² K)', exact: true }).fill('1.1');
+    if (kind === 'construction-set') await screenshots(page, 'construction-set-editor');
+    await modal.getByRole('button', { name: 'Save definition', exact: true }).click();
+    modal = page.getByRole('dialog', { name: `Preview ${name}`, exact: true });
+    await expect(modal).toBeVisible();
+    await modal.getByRole('button', { name: 'Close dialog', exact: true }).click();
+    await page.reload();
+    await expect(catalogue.getByRole('button', { name, exact: true })).toBeVisible();
+    await catalogue.getByRole('button', { name: `Edit ${name}`, exact: true }).click();
+    modal = page.getByRole('dialog', { name: `Edit ${name}`, exact: true });
+    await modal.getByRole('textbox', { name: 'Description & assumptions', exact: true }).fill('A private authored definition.');
+    await modal.getByRole('button', { name: 'Save definition', exact: true }).click();
+    modal = page.getByRole('dialog', { name: `Preview ${name}`, exact: true });
+    await expect(modal.getByText('A private authored definition.', { exact: true })).toBeVisible();
+    await modal.getByRole('button', { name: `Delete ${name}`, exact: true }).click();
+    modal = page.getByRole('dialog', { name: `Delete ${name}`, exact: true });
+    await modal.getByRole('button', { name: 'Delete definition', exact: true }).click();
+    await expect(modal).toHaveCount(0);
+    await expect(catalogue.getByRole('button', { name, exact: true })).toHaveCount(0);
+    await expect(catalogue.getByRole('button', { name: source, exact: true })).toBeVisible();
+  }
+  await page.goto('/materials?tab=material&library=workspace');
+  await page.getByRole('list', { name: 'Materials catalogue', exact: true }).getByRole('button', { name: 'Delete Mineral wool', exact: true }).click();
+  const blocked = page.getByRole('dialog', { name: 'Delete Mineral wool', exact: true });
+  await expect(blocked.getByText('This definition is still used by', { exact: false })).toBeVisible();
+  await expect(blocked.getByRole('button', { name: 'Delete definition', exact: true })).toBeDisabled();
+});
+
+test('catalogue authoring retains invalid composition edits and isolates saved definitions by account', async ({ page }) => {
+  await page.goto('/materials?tab=layer&library=workspace');
+  await page.getByRole('list', { name: 'Layers catalogue', exact: true }).getByRole('button', { name: 'Duplicate Timber + mineral wool · 140 mm', exact: true }).click();
+  let modal = page.getByRole('dialog', { name: 'Edit Timber + mineral wool · 140 mm · copy', exact: true });
+  await modal.getByRole('textbox', { name: 'Name · required', exact: true }).fill('Alex private composite');
+  await modal.getByRole('spinbutton', { name: 'Area fraction · 0–1', exact: true }).first().fill('.5');
+  await modal.getByRole('button', { name: 'Save definition', exact: true }).click();
+  await expect(modal.getByRole('alert')).toBeVisible();
+  await expect(modal.getByRole('textbox', { name: 'Name · required', exact: true })).toHaveValue('Alex private composite');
+  await modal.getByRole('spinbutton', { name: 'Area fraction · 0–1', exact: true }).first().fill('.15');
+  await modal.getByRole('button', { name: 'Save definition', exact: true }).click();
+  modal = page.getByRole('dialog', { name: 'Preview Alex private composite', exact: true });
+  await expect(modal).toBeVisible();
+  await modal.getByRole('button', { name: 'Close dialog', exact: true }).click();
+  const privateUrl = page.url();
+  await page.getByRole('button', { name: 'User menu', exact: true }).click();
+  await page.getByRole('button', { name: 'Preferences', exact: true }).click();
+  await page.getByLabel('Switch demo account').selectOption({ label: 'Sam Berg' });
+  await expect(page.getByRole('heading', { name: 'Welcome back, Sam.', exact: true })).toBeVisible();
+  await page.goto(privateUrl);
+  await expect(page.getByRole('button', { name: 'Alex private composite', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('complementary', { name: 'Selected catalogue record' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'User menu', exact: true }).click();
+  await page.getByRole('button', { name: 'Preferences', exact: true }).click();
+  await page.getByLabel('Switch demo account').selectOption({ label: 'Alex Lind' });
+  await expect(page.getByRole('heading', { name: 'Welcome back, Alex.', exact: true })).toBeVisible();
+  await page.goto(privateUrl);
+  await expect(page.getByRole('button', { name: 'Alex private composite', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Windows', exact: true }).click();
+  await page.getByRole('button', { name: 'New window', exact: true }).click();
+  modal = page.getByRole('dialog', { name: 'New window', exact: true });
+  await modal.getByRole('textbox', { name: 'Name · required', exact: true }).fill('Authored whole window');
+  await modal.getByRole('button', { name: 'Save definition', exact: true }).click();
+  modal = page.getByRole('dialog', { name: 'Preview Authored whole window', exact: true });
+  await expect(modal.getByRole('heading', { name: 'Whole-window performance' })).toBeVisible();
+  await expect(modal.getByText('Carbon is unavailable.', { exact: false })).toBeVisible();
+});
+
+test('project and study actions preserve frozen results, copy clean drafts and remove only confirmed work', async ({ page }) => {
+  await page.goto('/projects');
+  let card = page.locator('.entity-project-card').filter({ has: page.getByRole('link', { name: 'Landala renovation portfolio', exact: true }) });
+  await card.getByRole('button', { name: 'Preview project Landala renovation portfolio', exact: true }).click();
+  let modal = page.getByRole('dialog', { name: 'Preview project · Landala renovation portfolio', exact: true });
+  await expect(modal.getByText('No studies yet.', { exact: true })).toBeVisible();
+  await expect(modal.getByText('Latest baseline', { exact: true })).toHaveCount(0);
+  await modal.getByRole('button', { name: 'Close dialog', exact: true }).click();
+  await card.getByRole('button', { name: 'Edit project Landala renovation portfolio', exact: true }).click();
+  modal = page.getByRole('dialog', { name: 'Edit project · Landala renovation portfolio', exact: true });
+  await modal.getByRole('textbox', { name: 'Project name', exact: true }).fill('Renamed research portfolio');
+  await modal.getByRole('button', { name: 'Save project details', exact: true }).click();
+  card = page.locator('.entity-project-card').filter({ has: page.getByRole('link', { name: 'Renamed research portfolio', exact: true }) });
+  await card.getByRole('button', { name: 'Preview project Renamed research portfolio', exact: true }).click();
+  modal = page.getByRole('dialog', { name: 'Preview project · Renamed research portfolio', exact: true });
+  await expect(modal.getByText('No studies yet.', { exact: true })).toBeVisible();
+  await expect(modal.getByText('Latest baseline', { exact: true })).toHaveCount(0);
+  await modal.getByRole('button', { name: 'Close dialog', exact: true }).click();
+  await card.getByRole('button', { name: 'Duplicate project Renamed research portfolio', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Renamed research portfolio · copy', exact: true })).toBeVisible();
+  await expect(page.locator('.summary-strip').getByText('0 studies', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Delete project Renamed research portfolio · copy', exact: true }).click();
+  modal = page.getByRole('dialog', { name: 'Delete project · Renamed research portfolio · copy', exact: true });
+  await modal.getByRole('button', { name: 'Keep project', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Renamed research portfolio · copy', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Delete project Renamed research portfolio · copy', exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete project', exact: true }).click();
+  await expect(page).toHaveURL(/\/projects$/);
+  await page.goto('/projects/demo-alex-landala/studies?study=demo-alex-landala-study');
+  await expect(page.getByRole('heading', { name: 'Illustrative history', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Edit study|Save and run study/ })).toHaveCount(0);
+  await page.goto('/projects/demo-alex-landala/studies/new');
+  await page.getByRole('radio', { name: /^Compare/ }).check();
+  await page.getByRole('button', { name: 'Start Compare alternatives', exact: true }).click();
+  await page.getByLabel('Study name', { exact: true }).fill('Retained window study');
+  await page.getByRole('button', { name: 'Save draft', exact: true }).first().click();
+  await expect(page.getByText('Study draft saved.', { exact: false })).toBeVisible();
+  await page.getByRole('navigation', { name: 'Setup sections' }).getByRole('button', { name: /Review/ }).click();
+  await page.getByRole('button', { name: 'Open worked example', exact: true }).click();
+  await page.getByRole('link', { name: 'Open verified results', exact: true }).click();
+  await expect(page.getByText('Viewing 6 of 6 planned evaluations.', { exact: false })).toBeVisible();
+  await screenshots(page, 'study-evidence');
+  await page.getByRole('link', { name: 'All studies', exact: true }).click();
+  const original = page.locator('.journey-study-card').filter({ has: page.getByRole('heading', { name: 'Retained window study', exact: true }) });
+  await expect(original.getByText('Draft · requires platform validation and execution', { exact: false })).toBeVisible();
+  await original.getByRole('button', { name: 'Duplicate Retained window study', exact: true }).click();
+  await page.getByRole('navigation', { name: 'Setup sections' }).getByRole('button', { name: /Buildings/ }).click();
+  await expect(page.getByLabel('Study name', { exact: true })).toHaveValue('Retained window study · copy');
+  await page.getByRole('navigation', { name: 'Study workspace' }).getByRole('link', { name: 'Run', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Your execution options', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Retained runs', exact: true })).toHaveCount(0);
+  await page.getByRole('link', { name: 'All studies', exact: true }).click();
+  const copied = page.locator('.journey-study-card').filter({ has: page.getByRole('heading', { name: 'Retained window study · copy', exact: true }) });
+  await copied.getByRole('button', { name: 'Delete Retained window study · copy', exact: true }).click();
+  modal = page.getByRole('dialog', { name: 'Delete Retained window study · copy?', exact: true });
+  await expect(modal.getByRole('button', { name: 'Delete study', exact: true })).toBeDisabled();
+  await modal.getByRole('button', { name: 'Keep study', exact: true }).click();
+  await expect(copied).toBeVisible();
+  await copied.getByRole('button', { name: 'Delete Retained window study · copy', exact: true }).click();
+  modal = page.getByRole('dialog', { name: 'Delete Retained window study · copy?', exact: true });
+  await modal.getByLabel('Type the study name to delete', { exact: true }).fill('Retained window study · copy');
+  await modal.getByRole('button', { name: 'Delete study', exact: true }).click();
+  await expect(copied).toHaveCount(0);
+  await expect(original).toBeVisible();
+  await original.getByRole('link', { name: 'Open study', exact: true }).click();
+  await page.getByRole('navigation', { name: 'Study workspace' }).getByRole('link', { name: 'Results', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'No retained results yet', exact: true })).toBeVisible();
+  await page.getByRole('link', { name: 'All studies', exact: true }).click();
+  const example = page.locator('.journey-study-card').filter({ has: page.getByText('Matching verified example', { exact: false }) });
+  await example.getByRole('link', { name: 'Open study', exact: true }).click();
+  await page.getByRole('navigation', { name: 'Study workspace' }).getByRole('link', { name: 'Results', exact: true }).click();
+  await expect(page.getByText('Viewing 6 of 6 planned evaluations.', { exact: false })).toBeVisible();
+});

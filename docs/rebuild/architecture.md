@@ -1,14 +1,19 @@
 # Proposed Studio architecture
 
-**Status: production target architecture, updated 20 October 2026.** The
-[frontend prototype](frontend-prototype.md) implements browser persistence,
-authoring, the pinned Viewer and illustrative evaluations. Real authentication,
-HTTP adapters, server persistence, workers, scientific package integration and
-deployment remain future work. The [delivery plan](plan.md) continues with a minimal
-backend/database, SSO and private workspaces before simulation execution. Legacy
-data is not migrated. Its application source and deployment files are removed from
-this checkout; its remote runtime is retired after replacement cutover. The
-pre-cleanup Studio source remains in Git history at `f089d03`.
+**Status: production target architecture, originally recorded 20 October 2026.**
+The current [student study journey](student-study-journey.md) and
+[capability matrix](study-capabilities.md) describe the implemented frontend:
+browser-persisted drafts, pinned owner schemas, the Viewer and separately opened
+verified result examples. Scientific execution is not connected. The previous
+browser simulator and resource telemetry are retired; historical browser records
+are retained without advancing their status or calculating more values.
+
+The architecture below remains a production requirement. Real authentication,
+HTTP adapters, server persistence, worker execution and deployment are future
+work. The [delivery plan](plan.md) continues with a minimal backend/database, SSO
+and private workspaces before connected execution. Remote legacy database data
+is not migrated. The pre-cleanup application source remains in Git history at
+`f089d03`; remote retirement is a later cutover operation.
 
 ## Source evidence and its limits
 

@@ -1,7 +1,9 @@
 # Frontend prototype
 
-Implemented 20 October 2026 on the fresh Studio rebuild. This milestone makes
-the complete research workflow reviewable before adding production services.
+Historical prototype milestone, 20 October 2026. The current interface follows
+the [student study journey](student-study-journey.md). The timed simulator,
+mandatory baseline chain, global evaluation defaults and synthetic telemetry
+described below have been retired; existing records remain read-only history.
 
 ## What works
 

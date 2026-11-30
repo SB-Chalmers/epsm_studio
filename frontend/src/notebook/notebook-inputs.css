@@ -1,0 +1,8 @@
+/* SPDX-License-Identifier: MIT */
+.epsm-pocket-cad .nb-applied>.nb-applied-item{display:block}
+.epsm-pocket-cad .nb-applied-row{display:flex;align-items:center;gap:10px;min-width:0}
+.epsm-pocket-cad .nb-applied-open>svg{flex:none;transition:transform .15s ease}
+.epsm-pocket-cad .nb-applied-open[aria-expanded=true]>svg{transform:rotate(180deg)}
+.epsm-pocket-cad .nb-applied-open[aria-expanded=true]{font-weight:550}
+.epsm-pocket-cad .nb-focus-input.nb-input-inline{margin:0 0 18px;background:#fff}
+@media(prefers-reduced-motion:reduce){.epsm-pocket-cad .nb-applied-open>svg{transition:none}}

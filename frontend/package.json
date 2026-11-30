@@ -14,7 +14,9 @@
     "preview": "vite preview --host 127.0.0.1",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test --project=chromium",
+    "test:owner": "playwright test --project=owner-contract",
+    "test:e2e:all": "playwright test"
   },
   "dependencies": {
     "epsm_viewer": "file:vendor/epsm_viewer-0.1.0.tgz",
@@ -25,7 +27,6 @@
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "react-router-dom": "7.18.4",
-    "recharts": "3.10.1",
     "terra-draw": "1.38.0",
     "terra-draw-maplibre-gl-adapter": "1.5.0"
   },

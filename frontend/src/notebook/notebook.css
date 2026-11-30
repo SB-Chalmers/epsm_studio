@@ -1,0 +1,195 @@
+/* SPDX-License-Identifier: MIT */
+.epsm-pocket-cad .notebook-shell{grid-template-columns:64px minmax(0,1fr)}
+.epsm-pocket-cad .notebook-shell .app-sidebar{padding:24px 10px;border-right:1px solid #dfe2dc}
+.epsm-pocket-cad .notebook-shell .nav-item{padding:12px;justify-content:center;position:relative}
+.epsm-pocket-cad .notebook-shell .nav-item>span{position:absolute;left:45px;padding:7px 12px;background:#272b2b;color:white;white-space:nowrap;opacity:0;pointer-events:none;z-index:80}
+.epsm-pocket-cad .notebook-shell .nav-item:hover>span,.epsm-pocket-cad .notebook-shell .nav-item:focus-visible>span{opacity:1}
+.epsm-pocket-cad .notebook-shell .app-main{padding:26px 30px 50px;min-width:0}
+.epsm-pocket-cad .nb-back{display:inline-flex;align-items:center;gap:7px;font-size:11px;color:#616a63;text-decoration:none;margin-bottom:15px}
+.epsm-pocket-cad .nb-heading{display:flex;gap:25px;justify-content:space-between;align-items:center;margin-bottom:27px;padding-bottom:25px;border-bottom:1px solid #dfe2dc}
+.epsm-pocket-cad .nb-heading h1{font-size:28px;font-weight:550;letter-spacing:-.045em;line-height:1.2;max-width:780px;margin:0 0 10px}
+.epsm-pocket-cad .nb-heading p{font-size:11px;color:#616a63;display:flex;align-items:center;gap:10px;margin:0}
+.epsm-pocket-cad .nb-dot{width:3px;height:3px;border-radius:50%;background:#858d86}
+.epsm-pocket-cad .nb-save{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:7px;min-width:150px;font-size:10px;color:#616a63}
+.epsm-pocket-cad .nb-save small{display:block;width:100%;text-align:right;font-size:9px}
+.epsm-pocket-cad .nb-layout{display:grid;grid-template-columns:195px minmax(0,1fr) 218px;gap:28px;align-items:start}
+.epsm-pocket-cad .nb-chapters{position:sticky;top:104px;padding-right:18px;border-right:1px solid #dfe2dc;min-height:calc(100vh - 270px)}
+.epsm-pocket-cad .nb-chapters>.eyebrow{font-size:9px;letter-spacing:.12em;margin:0 0 17px 9px;color:#616a63}
+.epsm-pocket-cad .nb-chapters>a{display:flex;align-items:center;gap:10px;min-height:58px;padding:9px 8px;text-decoration:none;color:#616a63;border-left:3px solid transparent;font-size:11px;line-height:1.35;margin:2px 0}
+.epsm-pocket-cad .nb-chapters>a>span:nth-child(2){flex:1}
+.epsm-pocket-cad .nb-chapters>a small{display:block;font-size:9px;color:#858d86;margin-top:5px}
+.epsm-pocket-cad .nb-chapters>a:hover{background:#f1f2ed;color:#272b2b}
+.epsm-pocket-cad .nb-chapters>a[aria-current=page]{border-color:#e9543f;color:#272b2b;background:#f0f1ec;font-weight:600}
+.epsm-pocket-cad .nb-chapter-number{font:10px 'IBM Plex Mono',monospace;color:#858d86;align-self:center}
+.epsm-pocket-cad .nb-chapters>a[aria-current=page] .nb-chapter-number{color:#ae3729}
+.epsm-pocket-cad .nb-chapters .nb-results-link{border-top:1px solid #dfe2dc;margin-top:20px;min-height:45px;justify-content:space-between;color:#272b2b}
+.epsm-pocket-cad .nb-notebook-note{margin:32px 7px 10px;display:flex;gap:12px;align-items:center}
+.epsm-pocket-cad .nb-notebook-note img{width:35px;height:35px}
+.epsm-pocket-cad .nb-notebook-note p{font-size:9px;line-height:1.8;color:#616a63}
+.epsm-pocket-cad .nb-paper{min-width:0;padding:0 0 20px}
+.epsm-pocket-cad .nb-chapter-heading{margin-bottom:28px}
+.epsm-pocket-cad .nb-chapter-heading .eyebrow{font-size:9px;color:#616a63;margin:0 0 10px;letter-spacing:.15em}
+.epsm-pocket-cad .nb-chapter-heading h2{font-size:30px;font-weight:550;letter-spacing:-.045em;line-height:1.2;margin:0 0 10px}
+.epsm-pocket-cad .nb-chapter-heading>p:last-child{font-size:12px;line-height:1.7;color:#616a63;max-width:540px}
+.epsm-pocket-cad .nb-paper h3{font-weight:550;font-size:15px;letter-spacing:-.02em;line-height:1.5}
+.epsm-pocket-cad .nb-lead{font-size:13px;line-height:1.8;margin:0 0 24px;color:#616a63}
+.epsm-pocket-cad .nb-margin{border-left:1px solid #dfe2dc;padding-left:23px;position:sticky;top:104px;min-width:0}
+.epsm-pocket-cad .nb-margin>.eyebrow{font-size:9px;letter-spacing:.1em;margin:0 0 24px;color:#616a63}
+.epsm-pocket-cad .nb-margin>img{width:76px;height:76px;image-rendering:pixelated;margin:0 0 21px}
+.epsm-pocket-cad .nb-margin h3{font-size:18px;font-weight:500;letter-spacing:-.035em;line-height:1.4;margin:0 0 13px}
+.epsm-pocket-cad .nb-margin p{font-size:11px;line-height:1.9;color:#616a63}
+.epsm-pocket-cad .nb-margin-rule{width:28px;height:1px;background:#858d86;margin:25px 0}
+.epsm-pocket-cad .nb-margin details{margin-top:28px;font-size:10px;color:#616a63;line-height:1.8}
+.epsm-pocket-cad .nb-field{display:flex;flex-direction:column;align-items:stretch;gap:9px;font-size:11px;font-weight:550;margin:0 0 24px;min-width:0}
+.epsm-pocket-cad .nb-field>span{font-size:10px;font-weight:400;color:#616a63;margin-top:-3px}
+.epsm-pocket-cad .nb-field input,.epsm-pocket-cad .nb-field select,.epsm-pocket-cad .nb-field textarea{font:12px/1.6 Inter,sans-serif;color:#272b2b;border:1px solid #bdc3bb;border-radius:0;background:#fff;padding:10px 12px;width:100%;min-width:0;box-sizing:border-box}
+.epsm-pocket-cad .nb-field textarea{resize:vertical}
+.epsm-pocket-cad .nb-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
+.epsm-pocket-cad .nb-field input:focus,.epsm-pocket-cad .nb-field textarea:focus,.epsm-pocket-cad .nb-field select:focus{outline:2px solid #272b2b;outline-offset:2px}
+.epsm-pocket-cad .nb-paper input[type=checkbox],.epsm-pocket-cad .nb-paper input[type=radio]{accent-color:#e9543f;width:15px;height:15px;flex:none}
+.epsm-pocket-cad .nb-section-label{margin:32px 0 16px;padding-top:20px;border-top:1px solid #dfe2dc}
+.epsm-pocket-cad .nb-caption{font-size:10px!important;color:#616a63;line-height:1.8!important}
+.epsm-pocket-cad .nb-paper pre{white-space:pre-wrap;word-break:break-word;max-height:340px;overflow:auto;background:#f1f2ed;padding:15px;font:10px/1.7 'IBM Plex Mono',monospace;margin:14px 0}
+.epsm-pocket-cad .nb-details{border-top:1px solid #dfe2dc;margin:25px 0;padding:16px 0;font-size:11px;line-height:1.8;color:#616a63}
+.epsm-pocket-cad .nb-details>summary{cursor:pointer;font-size:11px;color:#272b2b;margin-bottom:12px;align-items:center}
+.epsm-pocket-cad .nb-details>summary>svg{vertical-align:middle;margin-left:10px}
+.epsm-pocket-cad .nb-details li{margin:8px 0}
+.epsm-pocket-cad .nb-paper-footer{display:flex;justify-content:space-between;align-items:center;gap:15px;border-top:1px solid #dfe2dc;margin-top:32px;padding-top:23px}
+.epsm-pocket-cad .nb-paper-footer>span{font-size:9px;color:#616a63}
+.epsm-pocket-cad .nb-paper .pc-button{font-size:11px;min-height:36px}
+.epsm-pocket-cad .nb-paper .pc-notice{font-size:11px;line-height:1.8;margin:20px 0}
+.epsm-pocket-cad .nb-paper .pc-status--info{color:#616a63;background:#f1f2ed;border-left-color:#858d86}
+.epsm-pocket-cad .nb-search{display:flex;align-items:center;gap:12px;border:1px solid #858d86;padding:10px 12px;background:#fff;margin-bottom:15px}
+.epsm-pocket-cad .nb-search input{border:0;outline:0;min-width:0;flex:1;font:12px Inter,sans-serif;background:transparent;line-height:1.7}
+.epsm-pocket-cad .nb-search:focus-within{outline:2px solid #272b2b;outline-offset:2px}
+.epsm-pocket-cad .nb-domain-tabs{display:flex;flex-wrap:wrap;gap:3px;margin:0 0 20px}
+.epsm-pocket-cad .nb-domain-tabs button{font:10px Inter,sans-serif;padding:8px 9px;background:transparent;color:#616a63;border:1px solid transparent;cursor:pointer}
+.epsm-pocket-cad .nb-domain-tabs button[aria-pressed=true]{border-color:#bdc3bb;color:#272b2b;background:#f0f1ec}
+.epsm-pocket-cad .nb-discovery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.epsm-pocket-cad .nb-add-input{margin-bottom:20px}
+.epsm-pocket-cad .nb-discovery button{display:flex;align-items:center;justify-content:space-between;text-align:left;border:1px solid #dfe2dc;background:#fbfbf9;padding:14px 13px;color:#272b2b;cursor:pointer;gap:8px}
+.epsm-pocket-cad .nb-discovery button:hover,.epsm-pocket-cad .nb-discovery button[aria-expanded=true]{border-color:#858d86;background:#f1f2ed}
+.epsm-pocket-cad .nb-discovery strong{display:block;font-size:11px;font-weight:550}
+.epsm-pocket-cad .nb-discovery small{display:block;font-size:9px;color:#616a63;margin-top:7px}
+.epsm-pocket-cad .nb-focus-input{margin:26px 0 32px;border:1px solid #858d86;padding:23px;background:white}
+.epsm-pocket-cad .nb-focus-input>h3{margin:0 0 8px}
+.epsm-pocket-cad .nb-input-editor>p{font-size:11px;color:#616a63;line-height:1.8}
+.epsm-pocket-cad .nb-mode{display:flex;border:1px solid #bdc3bb;margin:20px 0 24px;width:fit-content;max-width:100%}
+.epsm-pocket-cad .nb-mode button{font:10px Inter,sans-serif;background:transparent;color:#616a63;padding:11px 14px;border:0;border-right:1px solid #bdc3bb;cursor:pointer}
+.epsm-pocket-cad .nb-mode button:last-child{border-right:0}
+.epsm-pocket-cad .nb-mode button[aria-pressed=true]{color:#fff;background:#272b2b}
+.epsm-pocket-cad .nb-mode button:disabled{opacity:.35}
+.epsm-pocket-cad .nb-package-list{margin:14px 0 24px;border-top:1px solid #dfe2dc}
+.epsm-pocket-cad .nb-package-list>label{display:flex;align-items:flex-start;gap:12px;padding:17px 0;border-bottom:1px solid #dfe2dc}
+.epsm-pocket-cad .nb-package-list>label>input{margin-top:3px}
+.epsm-pocket-cad .nb-package-list>label>span{min-width:0;flex:1}
+.epsm-pocket-cad .nb-package-list strong{display:block;font-size:12px;font-weight:550}
+.epsm-pocket-cad .nb-package-list small{display:block;font-size:10px;color:#616a63;margin-top:7px;line-height:1.7}
+.epsm-pocket-cad .nb-package-list details{font-size:10px;color:#616a63;line-height:1.8;margin-top:8px}
+.epsm-pocket-cad .nb-applied{border-top:1px solid #dfe2dc}
+.epsm-pocket-cad .nb-applied>div{display:flex;border-bottom:1px solid #dfe2dc;align-items:center;gap:10px}
+.epsm-pocket-cad .nb-applied-open{display:flex;align-items:center;gap:12px;flex:1;min-width:0;background:none;border:0;text-align:left;padding:17px 0;cursor:pointer;color:#272b2b;font-size:11px}
+.epsm-pocket-cad .nb-applied-open>span:first-child{flex:1}
+.epsm-pocket-cad .nb-applied-open>small{font-size:9px;color:#616a63}
+.epsm-pocket-cad .nb-tag{display:inline-block;border:1px solid #dfe2dc;padding:4px 6px;font-size:8px;white-space:nowrap;color:#616a63}
+.epsm-pocket-cad .nb-pending{border-left:3px solid #e9543f;background:#f5f1e9;margin:16px 0;padding:15px;font-size:11px;line-height:1.8}
+.epsm-pocket-cad .nb-error{color:#ae3729;font-size:11px;line-height:1.8}
+.epsm-pocket-cad .nb-building-list article{display:flex;align-items:flex-start;gap:17px;padding:24px 0;border-top:1px solid #dfe2dc}
+.epsm-pocket-cad .nb-building-list article>img{width:60px;height:60px}
+.epsm-pocket-cad .nb-building-list article>div{flex:1;min-width:0}
+.epsm-pocket-cad .nb-building-list article h3{margin:0}
+.epsm-pocket-cad .nb-building-list article p{font-size:10px;color:#616a63;line-height:1.8;margin-bottom:16px}
+.epsm-pocket-cad .nb-building-list article details{font-size:10px;color:#616a63}
+.epsm-pocket-cad .nb-template-picker{margin-top:25px;padding-top:20px;border-top:1px solid #dfe2dc}
+.epsm-pocket-cad .nb-template-picker button{margin:0 7px 8px 0}
+.epsm-pocket-cad .nb-comparison{border:1px solid #dfe2dc;padding:20px;margin:26px 0;font-size:11px;line-height:1.9}
+.epsm-pocket-cad .nb-comparison h3{margin:0 0 12px}
+.epsm-pocket-cad .nb-comparison label{display:flex;align-items:center;gap:9px}
+.epsm-pocket-cad .nb-engine-options{display:flex;flex-wrap:wrap;gap:20px;padding:10px 0 20px;font-size:12px}
+.epsm-pocket-cad .nb-engine-options label{display:flex;align-items:center;gap:10px}
+.epsm-pocket-cad .nb-count{display:flex;gap:26px;align-items:center;padding:25px 0;border-top:1px solid #858d86;border-bottom:1px solid #858d86;margin:25px 0}
+.epsm-pocket-cad .nb-count>img{width:84px;height:84px}
+.epsm-pocket-cad .nb-count strong{font-size:38px;font-weight:500;letter-spacing:-.05em}
+.epsm-pocket-cad .nb-count p{font-size:11px;color:#616a63;line-height:1.8;margin:9px 0}
+.epsm-pocket-cad .nb-count .eyebrow{font-size:9px;letter-spacing:.12em;margin:0 0 10px}
+.epsm-pocket-cad .nb-count small{font-size:9px;color:#ae3729}
+.epsm-pocket-cad .nb-review-states{margin:25px 0}
+.epsm-pocket-cad .nb-review-states>div{display:grid;grid-template-columns:140px minmax(0,1fr);gap:15px;font-size:11px;border-bottom:1px solid #dfe2dc;padding:15px 0;line-height:1.7}
+.epsm-pocket-cad .nb-review-states dt{font-weight:550}
+.epsm-pocket-cad .nb-review-states dd{color:#616a63;margin:0}
+.epsm-pocket-cad .nb-export-buttons{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}
+.epsm-pocket-cad .nb-home-journey,.epsm-pocket-cad .nb-entry-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin:32px 0 45px}
+.epsm-pocket-cad .nb-home-journey>a,.epsm-pocket-cad .nb-entry-grid>button{position:relative;display:block;text-align:left;text-decoration:none;color:#272b2b;border:1px solid #dfe2dc;padding:28px;background:#fbfbf9;cursor:pointer}
+.epsm-pocket-cad .nb-home-journey>a:hover,.epsm-pocket-cad .nb-entry-grid>button:hover,.epsm-pocket-cad .nb-entry-grid>button[aria-pressed=true]{border-color:#858d86;background:#f1f2ed}
+.epsm-pocket-cad .nb-entry-grid>button[aria-pressed=true]{border-bottom:3px solid #e9543f;padding-bottom:26px}
+.epsm-pocket-cad .nb-home-journey img,.epsm-pocket-cad .nb-entry-grid img{width:70px;height:70px}
+.epsm-pocket-cad .nb-home-journey h2,.epsm-pocket-cad .nb-entry-grid h2{font-size:25px;font-weight:500;letter-spacing:-.04em;margin:23px 0 12px}
+.epsm-pocket-cad .nb-home-journey p,.epsm-pocket-cad .nb-entry-grid p{font-size:12px;color:#616a63;line-height:1.7;margin:0 0 20px}
+.epsm-pocket-cad .nb-home-journey>a>svg,.epsm-pocket-cad .nb-entry-grid>button>svg{position:absolute;right:23px;top:30px}
+.epsm-pocket-cad .nb-preset-picker>div{padding-top:20px;border-top:1px solid #dfe2dc;margin-top:25px}
+.epsm-pocket-cad .nb-preset-picker h2{font-size:22px;letter-spacing:-.03em;font-weight:500}
+.epsm-pocket-cad .nb-preset-picker p{font-size:12px;color:#616a63;line-height:1.8}
+.epsm-pocket-cad .nb-preset-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0 35px}
+.epsm-pocket-cad .nb-preset-grid button{display:flex;gap:10px;flex-direction:column;position:relative;border:1px solid #dfe2dc;background:white;padding:20px 45px 20px 20px;text-align:left;color:#272b2b;cursor:pointer}
+.epsm-pocket-cad .nb-preset-grid button:hover{border-color:#858d86}
+.epsm-pocket-cad .nb-preset-grid strong{font-size:13px;font-weight:550}
+.epsm-pocket-cad .nb-preset-grid span{font-size:11px;color:#616a63;line-height:1.8}
+.epsm-pocket-cad .nb-preset-grid svg{position:absolute;right:18px;top:22px}
+.epsm-pocket-cad .nb-study-list{border-top:1px solid #dfe2dc}
+.epsm-pocket-cad .nb-study-list>a,.epsm-pocket-cad .nb-study-list>div{display:flex;align-items:center;gap:20px;padding:22px 0;border-bottom:1px solid #dfe2dc;color:#272b2b;text-decoration:none;font-size:12px}
+.epsm-pocket-cad .nb-study-list>div>a{display:flex;align-items:center;gap:15px;color:inherit;text-decoration:none;flex:1}
+.epsm-pocket-cad .nb-study-list>a>div{flex:1}
+.epsm-pocket-cad .nb-study-list strong{font-weight:550}
+.epsm-pocket-cad .nb-study-list small{display:block;color:#616a63;font-size:10px;margin-top:6px}
+.epsm-pocket-cad .nb-study-list span{font-size:9px;color:#616a63}
+.epsm-pocket-cad .nb-projects{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.epsm-pocket-cad .nb-projects>a{border:1px solid #dfe2dc;padding:25px;color:#272b2b;text-decoration:none}
+.epsm-pocket-cad .nb-projects img{width:48px;height:48px}
+.epsm-pocket-cad .nb-projects h3{font-size:17px;font-weight:500;margin-top:22px}
+.epsm-pocket-cad .nb-projects p{font-size:11px;color:#616a63;line-height:1.8}
+.epsm-pocket-cad .nb-new-project{max-width:620px;margin:0 auto}
+.epsm-pocket-cad .nb-new-project>img{display:block;width:80px;height:80px;margin:20px 0 25px}
+.epsm-pocket-cad .nb-diagram{margin:0 0 28px;padding:20px 0 18px;border-top:1px solid #dfe2dc;border-bottom:1px solid #dfe2dc}
+.epsm-pocket-cad .nb-diagram-track{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.epsm-pocket-cad .nb-diagram-step{position:relative;min-width:0;text-align:center}
+.epsm-pocket-cad .nb-diagram-step img{width:58px;height:58px;display:block;margin:0 auto 12px;image-rendering:pixelated}
+.epsm-pocket-cad .nb-diagram-step strong{display:block;font-size:11px;font-weight:550}
+.epsm-pocket-cad .nb-diagram-step span{display:block;font-size:9px;color:#616a63;line-height:1.6;margin:8px auto 0;max-width:130px}
+.epsm-pocket-cad .nb-diagram-step svg{position:absolute;right:-17px;top:25px;color:#858d86}
+.epsm-pocket-cad .nb-diagram figcaption{font-size:9px;color:#616a63;line-height:1.7;margin-top:19px;text-align:center}
+.epsm-pocket-cad .nb-design-inputs{margin:25px 0;border-top:1px solid #dfe2dc;padding-top:18px}
+.epsm-pocket-cad .nb-design-inputs .section-heading{margin-bottom:12px}
+.epsm-pocket-cad .nb-design-inputs h3{margin:0}
+.epsm-pocket-cad .nb-design-inputs .section-heading a{display:flex;gap:7px;align-items:center;font-size:10px;color:#616a63}
+.epsm-pocket-cad .nb-design-table{overflow:auto;max-height:300px;border-block:1px solid #dfe2dc}
+.epsm-pocket-cad .nb-design-table table{border-collapse:collapse;width:100%;font-size:10px;text-align:left}
+.epsm-pocket-cad .nb-design-table thead{position:sticky;top:0;background:#f0f1ec}
+.epsm-pocket-cad .nb-design-table th{font-weight:500}
+.epsm-pocket-cad .nb-design-table td,.epsm-pocket-cad .nb-design-table th{padding:13px 10px;border-bottom:1px solid #dfe2dc;line-height:1.7}
+.epsm-pocket-cad .nb-design-table td{color:#616a63}
+.epsm-pocket-cad .nb-chapter-icon{width:30px;height:30px;flex:none;image-rendering:pixelated}
+.epsm-pocket-cad .nb-chapters>a{font-size:12px;min-height:64px;gap:9px}
+.epsm-pocket-cad .nb-scenario-heading{display:flex;align-items:center;gap:18px;margin-bottom:24px}
+.epsm-pocket-cad .nb-scenario-heading>img{width:55px;height:55px}
+.epsm-pocket-cad .nb-scenario-heading h3{margin:0}
+.epsm-pocket-cad .nb-scenario-heading p{font-size:11px;color:#616a63;line-height:1.8;margin:8px 0 0}
+.epsm-pocket-cad .nb-wall-comparison{display:flex;align-items:center;justify-content:center;gap:20px;padding:22px 0;border-block:1px solid #dfe2dc}
+.epsm-pocket-cad .nb-wall-comparison>div{display:flex;flex-direction:column;gap:9px;text-align:center}
+.epsm-pocket-cad .nb-wall-comparison img{width:65px;height:65px;margin:auto}
+.epsm-pocket-cad .nb-wall-comparison strong{font-size:12px;font-weight:550}
+.epsm-pocket-cad .nb-wall-comparison span{font-size:10px;color:#616a63}
+.epsm-pocket-cad .nb-scenario-row{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;padding:20px 0;border-bottom:1px solid #dfe2dc}
+.epsm-pocket-cad .nb-scenario-row>div{min-width:0}
+.epsm-pocket-cad .nb-scenario-row strong{font-size:12px;font-weight:550}
+.epsm-pocket-cad .nb-scenario-row small{display:block;font-size:10px;color:#616a63;margin-top:8px}
+.epsm-pocket-cad .nb-scenario-row details{font-size:10px;margin-top:10px;color:#616a63}
+.epsm-pocket-cad .nb-hours{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.epsm-pocket-cad .nb-hours .nb-field{font-size:9px;margin-bottom:5px}
+.epsm-pocket-cad .nb-hours input{padding:8px;font-size:10px}
+.epsm-pocket-cad .nb-reference-confirm{display:flex;align-items:flex-start;gap:10px;font-size:10px;color:#616a63;line-height:1.8;margin:20px 0}
+@media(max-width:640px){.epsm-pocket-cad .nb-hours{grid-template-columns:repeat(4,minmax(0,1fr))}.epsm-pocket-cad .nb-chapters>a{font-size:10px;min-height:42px}.epsm-pocket-cad .nb-chapter-icon{width:24px;height:24px}}
+@media(max-width:640px){.epsm-pocket-cad .nb-diagram-track{gap:12px}.epsm-pocket-cad .nb-diagram-step img{width:43px;height:43px}.epsm-pocket-cad .nb-diagram-step strong{font-size:9px}.epsm-pocket-cad .nb-diagram-step span{font-size:8px}.epsm-pocket-cad .nb-diagram-step svg{right:-12px;top:18px;width:11px}}
+@media(min-width:1700px){.epsm-pocket-cad .nb-layout{grid-template-columns:220px minmax(0,850px) 260px;gap:40px}.epsm-pocket-cad .nb-workspace{max-width:1450px;margin:auto}}
+@media(max-width:1200px){.epsm-pocket-cad .nb-layout{grid-template-columns:175px minmax(0,1fr);gap:25px}.epsm-pocket-cad .nb-margin{display:none}.epsm-pocket-cad .nb-chapters{padding-right:12px}.epsm-pocket-cad .nb-heading h1{font-size:26px}}
+@media(max-width:850px){.epsm-pocket-cad .notebook-shell{grid-template-columns:1fr}.epsm-pocket-cad .notebook-shell .app-main{padding:25px 24px 40px}.epsm-pocket-cad .notebook-shell .nav-item{justify-content:flex-start}.epsm-pocket-cad .notebook-shell .nav-item>span{position:static;opacity:1;color:inherit;background:transparent;padding:0}.epsm-pocket-cad .nb-layout{grid-template-columns:150px minmax(0,1fr);gap:23px}.epsm-pocket-cad .nb-chapters>a{font-size:10px;min-height:55px}.epsm-pocket-cad .nb-heading{align-items:flex-start}.epsm-pocket-cad .nb-save{font-size:9px;min-width:110px}.epsm-pocket-cad .nb-chapter-heading h2{font-size:27px}.epsm-pocket-cad .nb-entry-grid{gap:10px}.epsm-pocket-cad .nb-entry-grid>button{padding:20px}.epsm-pocket-cad .nb-entry-grid>button[aria-pressed=true]{padding-bottom:18px}}
+@media(max-width:640px){.epsm-pocket-cad .nb-heading{flex-direction:column;gap:15px}.epsm-pocket-cad .nb-heading h1{font-size:24px}.epsm-pocket-cad .nb-save{justify-content:flex-start}.epsm-pocket-cad .nb-save small{width:auto;text-align:left;margin-left:8px}.epsm-pocket-cad .nb-layout{display:block}.epsm-pocket-cad .nb-chapters{position:static;display:flex;overflow-x:auto;gap:8px;border:0;border-bottom:1px solid #dfe2dc;min-height:0;padding:0 0 12px;margin:0 0 27px}.epsm-pocket-cad .nb-chapters>.eyebrow,.epsm-pocket-cad .nb-notebook-note{display:none}.epsm-pocket-cad .nb-chapters>a{flex:none;min-height:42px;border:1px solid #dfe2dc;margin:0;width:143px;padding:8px}.epsm-pocket-cad .nb-chapters>a[aria-current=page]{border:1px solid #e9543f}.epsm-pocket-cad .nb-chapters .nb-results-link{margin:0;min-height:42px}.epsm-pocket-cad .nb-chapters>a small{margin-top:2px}.epsm-pocket-cad .nb-fields{gap:0 12px}.epsm-pocket-cad .nb-focus-input{padding:17px}.epsm-pocket-cad .nb-discovery{gap:7px}.epsm-pocket-cad .nb-discovery button{padding:12px 10px}.epsm-pocket-cad .nb-discovery strong{font-size:10px}.epsm-pocket-cad .nb-applied-open{flex-wrap:wrap;gap:8px}.epsm-pocket-cad .nb-applied-open>span:first-child{width:100%;flex:none}.epsm-pocket-cad .nb-mode button{padding:11px;font-size:9px}.epsm-pocket-cad .nb-building-list article>img{width:42px;height:42px}.epsm-pocket-cad .nb-building-list article{gap:12px;flex-wrap:wrap}.epsm-pocket-cad .nb-building-list article>.pc-button{margin-left:54px}.epsm-pocket-cad .nb-count{gap:15px}.epsm-pocket-cad .nb-count>img{width:55px;height:55px}.epsm-pocket-cad .nb-count strong{font-size:32px}.epsm-pocket-cad .nb-review-states>div{grid-template-columns:1fr;gap:6px}.epsm-pocket-cad .nb-home-journey,.epsm-pocket-cad .nb-entry-grid{grid-template-columns:1fr;gap:12px}.epsm-pocket-cad .nb-home-journey>a,.epsm-pocket-cad .nb-entry-grid>button{padding:22px 22px 22px 95px;min-height:70px}.epsm-pocket-cad .nb-home-journey img,.epsm-pocket-cad .nb-entry-grid img{width:50px;height:50px;position:absolute;left:22px;top:26px}.epsm-pocket-cad .nb-home-journey h2,.epsm-pocket-cad .nb-entry-grid h2{font-size:22px;margin:0 0 8px}.epsm-pocket-cad .nb-home-journey p,.epsm-pocket-cad .nb-entry-grid p{margin:0;font-size:11px}.epsm-pocket-cad .nb-home-journey>a>svg,.epsm-pocket-cad .nb-entry-grid>button>svg{top:20px;right:18px}.epsm-pocket-cad .nb-preset-grid,.epsm-pocket-cad .nb-projects{grid-template-columns:1fr}.epsm-pocket-cad .nb-study-list>a,.epsm-pocket-cad .nb-study-list>div{flex-wrap:wrap;gap:12px}.epsm-pocket-cad .nb-study-list>div>a{flex-basis:100%}.epsm-pocket-cad .nb-study-list>a>span{display:none}.epsm-pocket-cad .nb-paper-footer>span{max-width:120px;line-height:1.7}}

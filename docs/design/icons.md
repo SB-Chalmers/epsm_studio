@@ -55,6 +55,10 @@ Leave at least 4 px around the icon and 8 px before a label. Keep the name reada
 
 ## Accessible use
 
+The separately versioned [student journey pack](../../design/pocket-cad/journey-icons/README.md)
+adds Assess, Compare and Explore. It shares the native renderer and palette, while
+keeping repository identities and their distributed assets unchanged.
+
 When the visible name already identifies the icon, use `alt=""`. When an icon stands alone as meaningful content, give it a concise name such as `alt="EPSM Studio"`. Name icon-only controls by their action, for example `aria-label="Open building record"`; do not describe every pixel.
 
 For README introductions, use a local light/dark picture and a plain-text title:

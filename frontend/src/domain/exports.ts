@@ -31,7 +31,7 @@ export function exportDocument(input: ResultExport) {
     disclaimer: 'Frontend demonstration fixtures. No energy engine or scientific assessment was executed.',
     project: { id: input.project.id, name: input.project.name },
     run: { ...input.run, results: undefined, assessmentPeriodYears: input.run.assessmentPeriod },
-    projectDraft: { ...input.project, baselines: undefined, studies: undefined, note: 'Current editable draft; may be newer than the frozen run. Frozen inputs are in run.snapshot and run.contextSnapshot.' },
+    projectDraft: { ...input.project, baselines: undefined, studies: undefined, journeyStudies: undefined, note: 'Current editable draft; may be newer than the frozen run. Frozen inputs are in run.snapshot and run.contextSnapshot.' },
     assumptions: {
       modelling: 'Illustrative geometry, catalogue factors and deterministic playback; no scientific engine executed.',
       carbonBoundary: 'Illustrative material impacts plus delivered-energy impacts over the stated assessment period.',
