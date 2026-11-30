@@ -11,9 +11,17 @@ describe('study document', () => {
       format: 'epsm-study-spec/1',
       metadata: { name: 'Wall comparison' },
       protocol: { question: 'Which wall uses less heating?' },
-      workflow: { format: 'epsm-workflow/1', template: 'comparative' },
+      workflow: { format: 'epsm-workflow/1', template: 'comparative', baseline: true, sampling: { method: 'grid' } },
       reporting: {},
     });
+  });
+
+  it('starts each template the way WorkflowSpec.template() does', () => {
+    expect(newStudyDocument({ name: 'a', template: 'lhs' }).workflow).toEqual({ format: 'epsm-workflow/1', template: 'lhs' });
+    expect(newStudyDocument({ name: 'a', template: 'monte_carlo' }).workflow).toEqual({ format: 'epsm-workflow/1', template: 'monte_carlo', sampling: { method: 'monte_carlo' } });
+    const first = newStudyDocument({ name: 'a', template: 'comparative' });
+    (first.workflow.sampling as { method: string }).method = 'changed';
+    expect(newStudyDocument({ name: 'b', template: 'comparative' }).workflow.sampling).toEqual({ method: 'grid' });
   });
 
   it('rejects values that are not plain JSON', () => {

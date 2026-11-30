@@ -29,13 +29,23 @@ export interface NewStudy {
   template: WorkflowTemplate;
 }
 
+/**
+ * The fields `WorkflowSpec.template(method)` sets on top of the package
+ * defaults. Everything else is left for the package to fill in.
+ */
+const TEMPLATE_START: Record<WorkflowTemplate, JsonRecord> = {
+  comparative: { baseline: true, sampling: { method: 'grid' } },
+  lhs: {},
+  monte_carlo: { sampling: { method: 'monte_carlo' } },
+};
+
 /** Start a study with only the student's choices; everything else stays package defaults. */
 export function newStudyDocument({ name, question = '', template }: NewStudy): StudyDocument {
   return {
     format: 'epsm-study-spec/1',
     metadata: { name },
     protocol: { question },
-    workflow: { format: 'epsm-workflow/1', template },
+    workflow: { format: 'epsm-workflow/1', template, ...structuredClone(TEMPLATE_START[template]) },
     reporting: {},
   };
 }
