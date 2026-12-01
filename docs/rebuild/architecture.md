@@ -25,7 +25,7 @@ browser, and the dev-only Python bridge is not used on hosted builds.
    | epsm_workflows | Workflow JSON Schema, including the input list | SB-Chalmers/epsm_workflows#44 |
    | epsm_core | Output capabilities with plain labels | SB-Chalmers/epsm_core#98 |
    | epsm_data | Versioned catalogue export | SB-Chalmers/epsm_data#76 |
-   | smhi2epw | Weather station catalogue | SB-Chalmers/smhi2epw#16 |
+   | smhi2epw | Weather station catalogue and TMY list | SB-Chalmers/smhi2epw#20 |
    | epsm_studies | Verified teaching example study | SB-Chalmers/epsm_studies#32 |
 
    Studio does not regenerate or commit copies of these files.
