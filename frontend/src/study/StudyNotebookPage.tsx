@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: MIT
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Download, Play, RotateCcw, Square } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Download, Play, Plus, RotateCcw, Square, X } from 'lucide-react';
 import { EmptyState, Notice, PageHeading } from '../components/UI';
 import { downloadStudyBundle, studyBundleFilename } from './bundle';
 import { engineChoices, setEngine, studyEngines } from './engines';
+import { inputMode, inputProblems, MAX_SAMPLES, setInput, setSamples, startingValues, studyInputChoices, studyInputs, studySamples, variantCount, type InputMode, type InputValues, type StudyInput } from './inputs';
 import { findRecipe } from './recipes';
 import { studioClient } from '../data/client';
 import { ACTIVE, describeRun, runClient, type Run, type RunCase } from '../data/runs';
@@ -21,15 +22,28 @@ export interface StudyStep {
   instruction: string;
 }
 
+const INPUT_STEPS: Record<InputMode, StudyStep> = {
+  versions: { id: 'inputs', title: 'Versions', instruction: 'Choose what changes in the versions you compare. Studio runs the building as it is, plus every combination of the values you give.' },
+  ranges: { id: 'inputs', title: 'Inputs', instruction: 'Choose the inputs to vary and a range for each. Studio spreads the samples evenly across the ranges.' },
+  spread: { id: 'inputs', title: 'Uncertain inputs', instruction: 'Choose the uncertain inputs. Give each one its most likely value, how far it may spread, and the range it must stay in.' },
+};
+
 /** The steps of a study, in the order a student works through them. */
 export const studySteps: StudyStep[] = [
   { id: 'question', title: 'Your question', instruction: 'Name your study and write the question you want it to answer.' },
   { id: 'buildings', title: 'Buildings', instruction: 'Pick the buildings your study covers. Each one is studied on its own.' },
+  { id: 'inputs', title: 'Inputs', instruction: '' },
   { id: 'weather', title: 'Weather', instruction: 'Choose the year of measured weather your study uses. Studio takes it from the nearest SMHI weather stations to your project.' },
   { id: 'engines', title: 'Simulation engines', instruction: 'Choose which simulation engines calculate your study. Pick at least one. If you pick both, every case is calculated in each, so you can compare them.' },
   { id: 'download', title: 'Download', instruction: 'Download your study bundle. It is one file that you can hand in or run later.' },
   { id: 'results', title: 'Run and results', instruction: 'Run your study on the Studio server. Results appear here, one row per building, version and engine.' },
 ];
+
+/** The steps of one study: the inputs step only appears when the study changes inputs. */
+export function stepsFor(document: SavedStudy['document']): StudyStep[] {
+  const mode = inputMode(document);
+  return studySteps.flatMap(item => item.id !== 'inputs' ? [item] : mode ? [INPUT_STEPS[mode]] : []);
+}
 
 export function StudyNotebookPage() {
   const { id: projectId = '', studyId = '', step = '' } = useParams();
@@ -55,14 +69,15 @@ export function StudyNotebookPage() {
     return () => { live = false; };
   }, [projectId, studyId]);
 
-  const index = studySteps.findIndex(item => item.id === step);
+  const steps = study ? stepsFor(study.document) : studySteps;
+  const index = steps.findIndex(item => item.id === step);
   if (index < 0) return <Navigate to={`/projects/${projectId}/studies/${studyId}/${studySteps[0].id}`} replace/>;
   if (error) return <EmptyState title="Study not found" action={<Link className="pc-button" to={`/projects/${projectId}`}>Back to the project</Link>}>{error}</EmptyState>;
   if (!study) return <p role="status">Opening your study…</p>;
 
-  const current = studySteps[index];
-  const next = studySteps[index + 1];
-  const previous = studySteps[index - 1];
+  const current = steps[index];
+  const next = steps[index + 1];
+  const previous = steps[index - 1];
   const base = `/projects/${projectId}/studies/${studyId}`;
   const recipe = findRecipe(study.recipeId);
   async function update(change: (document: SavedStudy['document']) => SavedStudy['document']) {
@@ -78,17 +93,18 @@ export function StudyNotebookPage() {
     <div className="study-layout">
       <nav aria-label="Study steps">
         <ol className="study-steps">
-          {studySteps.map((item, position) => <li key={item.id}>
+          {steps.map((item, position) => <li key={item.id}>
             <Link to={`${base}/${item.id}`} aria-current={item.id === current.id ? 'step' : undefined}><span>{position + 1}</span>{item.title}</Link>
           </li>)}
         </ol>
       </nav>
       <section className="study-step" aria-labelledby="study-step-title">
-        <p className="eyebrow">STEP {index + 1} OF {studySteps.length}</p>
+        <p className="eyebrow">STEP {index + 1} OF {steps.length}</p>
         <h2 id="study-step-title">{current.title}</h2>
         <p className="study-instruction">{current.instruction}</p>
         {current.id === 'question' && <QuestionStep study={study} onChange={update}/>}
         {current.id === 'buildings' && <BuildingsStep study={study} buildings={buildings ?? []} projectId={projectId} onChange={update}/>}
+        {current.id === 'inputs' && <InputsStep study={study} onChange={update}/>}
         {current.id === 'weather' && <WeatherStep study={study} location={location} projectId={projectId} onChange={update}/>}
         {current.id === 'engines' && <EnginesStep study={study} onChange={update}/>}
         {current.id === 'download' && <DownloadStep study={study} buildings={buildings ?? []}/>}
@@ -166,6 +182,91 @@ function EnginesStep({ study, onChange }: { study: SavedStudy; onChange: (change
     })}
     <p className="pc-help">A study needs at least one engine.</p>
   </fieldset>;
+}
+
+type DocumentChange = (change: (document: SavedStudy['document']) => SavedStudy['document']) => Promise<void>;
+
+function InputsStep({ study, onChange }: { study: SavedStudy; onChange: DocumentChange }) {
+  const document = study.document;
+  const mode = inputMode(document);
+  if (!mode) return null;
+  const inputs = studyInputs(document);
+  const samples = studySamples(document);
+  const problems = inputProblems(document);
+  const variants = variantCount(document);
+  const buildings = studySubjectIds(document).length;
+  const cases = variants * Math.max(buildings, 1) * studyEngines(document).length;
+  const apply = (binding: string, values: InputValues | null) => void onChange(current => setInput(current, binding, values));
+  return <div className="study-fields">
+    <fieldset className="study-options" aria-labelledby="study-step-title">
+      {studyInputChoices.map(input => {
+        const values = inputs.get(input.binding);
+        return <div key={input.binding} className="study-option study-input">
+          <label>
+            <input type="checkbox" checked={Boolean(values)} onChange={event => apply(input.binding, event.target.checked ? startingValues(input, mode) : null)}/>
+            <span><strong>{input.title}</strong><small>{input.description} In {input.unit}.</small></span>
+          </label>
+          {values && <InputValuesFields input={input} values={values} onChange={next => apply(input.binding, next)}/>}
+        </div>;
+      })}
+    </fieldset>
+    {samples !== null && <div className="pc-field">
+      <label htmlFor="study-samples">Samples</label>
+      <NumberField id="study-samples" value={samples} min={1} max={MAX_SAMPLES} step={1} onCommit={value => void onChange(current => setSamples(current, value))}/>
+      <p className="pc-help">How many versions of each building Studio samples. More samples give a clearer picture and take longer to run.</p>
+    </div>}
+    {problems.map(problem => <p key={problem} className="pc-help" role="alert">{problem}</p>)}
+    <p className="pc-help" role="status">{describeVariants(mode, variants, buildings, cases)}</p>
+  </div>;
+}
+
+function describeVariants(mode: InputMode, variants: number, buildings: number, cases: number): string {
+  const each = mode === 'versions' ? `${variants} ${variants === 1 ? 'version' : 'versions'} of each building, including the building as it is` : `${variants} ${variants === 1 ? 'sample' : 'samples'} of each building`;
+  if (!buildings) return `Studio runs ${each}. Pick buildings to see how many cases that makes.`;
+  return `Studio runs ${each}: ${cases} ${cases === 1 ? 'case' : 'cases'} in all with the engines you pick.`;
+}
+
+function InputValuesFields({ input, values, onChange }: { input: StudyInput; values: InputValues; onChange: (values: InputValues) => void }) {
+  const id = `input-${input.binding.replace(/\W+/g, '-')}`;
+  const field = (key: string, label: string, value: number, commit: (value: number) => void, min = input.min, max = input.max) => <div className="pc-field" key={key}>
+    <label htmlFor={`${id}-${key}`}>{label}</label>
+    <NumberField id={`${id}-${key}`} value={value} min={min} max={max} step={input.step} onCommit={commit}/>
+  </div>;
+  if (values.mode === 'versions') {
+    const change = (index: number, value: number) => onChange({ ...values, values: values.values.map((item, position) => position === index ? value : item) });
+    return <div className="study-input-values">
+      {values.values.map((value, index) => <div key={index} className="study-input-value">
+        {field(String(index), `${input.title}, version ${index + 1}`, value, next => change(index, next))}
+        {values.values.length > 1 && <button type="button" className="pc-button" aria-label={`Remove ${input.title.toLowerCase()} version ${index + 1}`} onClick={() => onChange({ ...values, values: values.values.filter((_, position) => position !== index) })}><X size={14}/></button>}
+      </div>)}
+      {values.values.length < 5 && <button type="button" className="pc-button" onClick={() => onChange({ ...values, values: [...values.values, nextValue(input, values.values)] })}><Plus size={14}/>Add a value</button>}
+    </div>;
+  }
+  return <div className="study-input-values">
+    {field('min', `${input.title}, lowest`, values.min, min => onChange({ ...values, min }))}
+    {field('max', `${input.title}, highest`, values.max, max => onChange({ ...values, max }))}
+    {values.mode === 'spread' && field('mean', `${input.title}, most likely`, values.mean, mean => onChange({ ...values, mean }))}
+    {values.mode === 'spread' && field('std', `${input.title}, spread (standard deviation)`, values.std, std => onChange({ ...values, std }), 0, input.max - input.min)}
+  </div>;
+}
+
+/** A value for a new version that isn't in the list yet. */
+function nextValue(input: StudyInput, taken: number[]): number {
+  for (let value = input.start; value <= input.max; value = Number((value + input.step).toFixed(6))) if (!taken.includes(value)) return value;
+  for (let value = input.start; value >= input.min; value = Number((value - input.step).toFixed(6))) if (!taken.includes(value)) return value;
+  return input.start;
+}
+
+/** A number input that saves when the student leaves it, and only a finite number. */
+function NumberField({ id, value, min, max, step, onCommit }: { id: string; value: number; min: number; max: number; step: number; onCommit: (value: number) => void }) {
+  const [text, setText] = useState(String(value));
+  useEffect(() => { setText(String(value)); }, [value]);
+  const commit = () => {
+    const parsed = Number(text);
+    if (text.trim() === '' || !Number.isFinite(parsed)) { setText(String(value)); return; }
+    if (parsed !== value) onCommit(parsed);
+  };
+  return <input id={id} className="pc-input" type="number" inputMode="decimal" value={text} min={min} max={max} step={step} onChange={event => setText(event.target.value)} onBlur={commit} onKeyDown={event => { if (event.key === 'Enter') commit(); }}/>;
 }
 
 function DownloadStep({ study, buildings }: { study: SavedStudy; buildings: Building[] }) {
