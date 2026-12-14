@@ -54,6 +54,7 @@ export function createStudioClient(options: ClientOptions = {}): StudioClient {
   function touch(project: Project) { project.updatedAt = new Date(now()).toISOString(); }
   return {
     kind: 'demo',
+    signInUrl: async () => null,
     getSession: () => transact(state => accounts.find(account => account.id === state.sessionId) ?? null),
     drafts: createStudioDrafts(options),
     getAccounts: () => transact(() => accounts),

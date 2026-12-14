@@ -28,6 +28,9 @@ def test_production_runs_with_everything_set():
             "DJANGO_SECRET_KEY": "x" * 50,
             "DJANGO_ALLOWED_HOSTS": "epsm.example.org",
             "DATABASE_URL": "postgres://u:p@db/studio",
+            "STUDIO_SAML_IDP_METADATA": "https://idp.example.org/metadata",
+            "STUDIO_SAML_SP_KEY_FILE": "/run/secrets/saml.key",
+            "STUDIO_SAML_SP_CERT_FILE": "/run/secrets/saml.crt",
         }
     )
     assert result.returncode == 0, result.stderr
@@ -36,3 +39,16 @@ def test_production_runs_with_everything_set():
 
 def test_unknown_environment_is_refused():
     assert load_settings({"STUDIO_ENV": "prod"}).returncode != 0
+
+
+def test_production_refuses_to_start_without_saml():
+    result = load_settings(
+        {
+            "STUDIO_ENV": "production",
+            "DJANGO_SECRET_KEY": "x" * 50,
+            "DJANGO_ALLOWED_HOSTS": "epsm.example.org",
+            "DATABASE_URL": "postgres://u:p@db/studio",
+        }
+    )
+    assert result.returncode != 0
+    assert "Set STUDIO_SAML_IDP_METADATA for production." in result.stderr

@@ -71,7 +71,7 @@ class AccountOut(Schema):
 
 
 def account_out(user: User) -> dict:
-    name = user.display_name or user.username
+    name = user.display_name or user.email or user.username
     initials = "".join(part[0] for part in name.split()[:2]).upper() or name[:2].upper()
     return {"id": str(user.pk), "name": name, "initials": initials, "email": user.email}
 
@@ -85,6 +85,20 @@ def csrf(request: HttpRequest):
 @api.get("/session", auth=None, response=AccountOut | None)
 def session(request: HttpRequest):
     return account_out(request.user) if request.user.is_authenticated else None
+
+
+class SignInOut(Schema):
+    saml: str | None
+    development: bool
+
+
+@api.get("/sign-in", auth=None, response=SignInOut)
+def sign_in_options(request: HttpRequest):
+    """How to sign in here: the SAML start URL when SAML is set up, and whether example accounts exist."""
+    return {
+        "saml": settings.LOGIN_URL if settings.SAML_CONFIG is not None else None,
+        "development": settings.STUDIO_ENV in {"development", "test"},
+    }
 
 
 @api.post("/session/sign-out", auth=None)

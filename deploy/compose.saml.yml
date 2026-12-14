@@ -1,0 +1,25 @@
+# Adds a local SAML test identity provider to the dev stack, so sign-in can be
+# tested end to end without Chalmers:
+#   docker compose -f deploy/compose.dev.yml -f deploy/compose.saml.yml up --build
+# Open http://localhost:8080 (localhost, not 127.0.0.1) and sign in as
+# user1 / user1pass or user2 / user2pass.
+# The test provider is SimpleSAMLphp with fixed example keys: never use it
+# outside a developer's machine.
+services:
+  saml-idp:
+    image: kristophjunge/test-saml-idp:latest
+    environment:
+      SIMPLESAMLPHP_SP_ENTITY_ID: http://localhost:8080/saml2/metadata/
+      SIMPLESAMLPHP_SP_ASSERTION_CONSUMER_SERVICE: http://localhost:8080/saml2/acs/
+      SIMPLESAMLPHP_SP_SINGLE_LOGOUT_SERVICE: http://localhost:8080/saml2/ls/
+  backend:
+    environment:
+      STUDIO_PUBLIC_URL: http://localhost:8080
+      STUDIO_SAML_IDP_METADATA: http://proxy:8081/simplesaml/saml2/idp/metadata.php
+      STUDIO_SAML_SUBJECT_ATTRIBUTE: uid
+      STUDIO_SAML_EMAIL_ATTRIBUTE: email
+    depends_on: [saml-idp]
+  proxy:
+    depends_on: [saml-idp]
+    ports:
+    - 127.0.0.1:8081:8081

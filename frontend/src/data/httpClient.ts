@@ -71,6 +71,10 @@ export function createHttpStudioClient(options: HttpOptions = {}): StudioClient 
   return {
     kind: 'server',
     drafts: accountDrafts(options.storage, getSession),
+    signInUrl: async (next = '/home') => {
+      const options = await call<{ saml: string | null; development: boolean }>('GET', '/sign-in');
+      return options.saml ? `${options.saml}?next=${encodeURIComponent(next)}` : null;
+    },
     getSession: () => { forget(); return getSession(); },
     getAccounts: () => call<Account[]>('GET', '/dev/accounts').catch(() => []),
     signInDemo: async (accountId = 'demo-alex') => { forget(); return call<Account>('POST', '/dev/sign-in', { accountId }); },

@@ -22,7 +22,11 @@ LABEL org.opencontainers.image.title="EPSM Studio backend" \
       org.opencontainers.image.version="${VERSION}" \
       org.opencontainers.image.revision="${REVISION}"
 ENV PATH=/venv/bin:$PATH PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 STUDIO_ENV=production
-RUN useradd --system --uid 10001 --home /app studio
+# xmlsec1 checks SAML signatures (djangosaml2 / pysaml2).
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends xmlsec1 \
+ && rm -rf /var/lib/apt/lists/* \
+ && useradd --system --uid 10001 --home /app studio
 COPY --from=build /venv /venv
 WORKDIR /app
 COPY backend/manage.py ./

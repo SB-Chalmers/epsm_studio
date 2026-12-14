@@ -10,6 +10,7 @@ dependencies = [
   "dj-database-url>=3,<4",
   "gunicorn>=23,<24",
   "django-ninja>=1.8,<2",
+  "djangosaml2>=1.11,<2",
 ]
 
 [project.optional-dependencies]
