@@ -9,6 +9,10 @@ class User(AbstractUser):
     """A Studio account. Studio never stores a password for IdP sign-in."""
 
     display_name = models.CharField(max_length=200, blank=True)
+    density = models.CharField(
+        max_length=20, default="comfortable", choices=[("comfortable", "comfortable"), ("compact", "compact")]
+    )
+    reduced_motion = models.BooleanField(default=False)
 
 
 class ExternalIdentity(models.Model):

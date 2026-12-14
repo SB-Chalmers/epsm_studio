@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "accounts",
     "health",
+    "workspace",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",

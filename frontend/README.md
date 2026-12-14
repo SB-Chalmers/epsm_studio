@@ -3,8 +3,19 @@
 React, TypeScript and Vite prototype for EPSM Studio. Follow the complete workflow
 with clearly labelled demonstration data: demo CID login, custom or map-selected
 projects, building preparation, and studies that end with a study bundle download.
-Projects and recoverable drafts are saved in account-scoped IndexedDB in this
-browser. This is demonstration isolation, not server authorisation.
+
+Studio builds in one of two modes, chosen when it is built:
+
+- **Demo** (the default for `npm run dev`): projects, studies and drafts are kept
+  in account-scoped IndexedDB in this browser. This is demonstration isolation,
+  not server authorisation.
+- **Server** (`VITE_STUDIO_API=server`, the default for the container image):
+  projects, studies and settings are saved by the [backend](../backend/README.md)
+  at `/api`. Unsaved form drafts stay in this browser, kept apart per account.
+
+To run server mode locally, start the backend on port 8000 and then
+`VITE_STUDIO_API=server npm run dev`. Vite forwards `/api` to
+`http://127.0.0.1:8000`, or to `STUDIO_BACKEND_URL` when set.
 
 ## Run and verify
 

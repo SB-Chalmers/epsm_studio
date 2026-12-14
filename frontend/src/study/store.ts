@@ -29,6 +29,15 @@ export interface StudyStore {
 const indexKey = (projectId: string) => `studies:${projectId}`;
 const studyKey = (projectId: string, studyId: string) => `study:${projectId}:${studyId}`;
 
+/** The starting document for a recipe: its name, question and workflow template. */
+export function recipeDocument(recipeId: RecipeId): StudyDocument {
+  const recipe = findRecipe(recipeId);
+  if (!recipe) throw new Error('Choose one of the listed kinds of study.');
+  const document = newStudyDocument({ name: recipe.name, question: recipe.question, template: recipe.template });
+  document.workflow = { ...document.workflow, ...structuredClone(recipe.workflow ?? {}) };
+  return document;
+}
+
 export function createStudyStore(storage: DraftStorage, now: () => Date = () => new Date(), newId: () => string = () => crypto.randomUUID()): StudyStore {
   async function ids(projectId: string) {
     return (await storage.get<string[]>(indexKey(projectId))) ?? [];
@@ -52,11 +61,7 @@ export function createStudyStore(storage: DraftStorage, now: () => Date = () => 
     },
     get,
     async create(projectId, recipeId) {
-      const recipe = findRecipe(recipeId);
-      if (!recipe) throw new Error('Choose one of the listed kinds of study.');
-      const document = newStudyDocument({ name: recipe.name, question: recipe.question, template: recipe.template });
-      document.workflow = { ...document.workflow, ...structuredClone(recipe.workflow ?? {}) };
-      return save({ id: newId(), projectId, recipeId, updatedAt: '', document });
+      return save({ id: newId(), projectId, recipeId, updatedAt: '', document: recipeDocument(recipeId) });
     },
     save,
     async remove(projectId, studyId) {
