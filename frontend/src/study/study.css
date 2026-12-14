@@ -28,3 +28,11 @@
   .epsm-pocket-cad .study-steps { grid-auto-flow: column; overflow-x: auto; }
   .epsm-pocket-cad .study-summary > div { grid-template-columns: 1fr; gap: 4px; }
 }
+.epsm-pocket-cad .study-options { display: grid; gap: 12px; margin: 0; padding: 0; border: 0; }
+.epsm-pocket-cad .study-option { display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px; border: 1px solid var(--epsm-color-divider); background: var(--epsm-color-surface); cursor: pointer; }
+.epsm-pocket-cad .study-option:has(input:checked) { border-color: var(--epsm-color-text); }
+.epsm-pocket-cad .study-option:has(input:disabled) { cursor: default; }
+.epsm-pocket-cad .study-option input { margin-top: 3px; }
+.epsm-pocket-cad .study-option span { display: grid; gap: 4px; }
+.epsm-pocket-cad .study-option strong { font-size: 14px; font-weight: 550; }
+.epsm-pocket-cad .study-option small { font-size: 12px; line-height: 1.6; color: var(--epsm-color-muted); }

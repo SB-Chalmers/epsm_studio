@@ -4,6 +4,7 @@ import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Download } from 'lucide-react';
 import { EmptyState, Notice, PageHeading } from '../components/UI';
 import { downloadStudyBundle, studyBundleFilename } from './bundle';
+import { engineChoices, setEngine, studyEngines } from './engines';
 import { findRecipe } from './recipes';
 import type { SavedStudy } from './store';
 import { studyStore } from './studyStore';
@@ -18,6 +19,7 @@ export interface StudyStep {
 /** The steps of a study, in the order a student works through them. */
 export const studySteps: StudyStep[] = [
   { id: 'question', title: 'Your question', instruction: 'Name your study and write the question you want it to answer.' },
+  { id: 'engines', title: 'Simulation engines', instruction: 'Choose which simulation engines calculate your study. Pick at least one. If you pick both, every case is calculated in each, so you can compare them.' },
   { id: 'download', title: 'Download', instruction: 'Download your study bundle. It is one file that you can hand in or run later.' },
 ];
 
@@ -66,6 +68,7 @@ export function StudyNotebookPage() {
         <h2 id="study-step-title">{current.title}</h2>
         <p className="study-instruction">{current.instruction}</p>
         {current.id === 'question' && <QuestionStep study={study} onChange={update}/>}
+        {current.id === 'engines' && <EnginesStep study={study} onChange={update}/>}
         {current.id === 'download' && <DownloadStep study={study}/>}
         <div className="study-step-actions">
           {previous && <Link className="pc-button" to={`${base}/${previous.id}`}><ArrowLeft size={15}/>Back</Link>}
@@ -95,6 +98,21 @@ function QuestionStep({ study, onChange }: { study: SavedStudy; onChange: (chang
   </div>;
 }
 
+function EnginesStep({ study, onChange }: { study: SavedStudy; onChange: (change: (document: SavedStudy['document']) => SavedStudy['document']) => Promise<void> }) {
+  const chosen = studyEngines(study.document);
+  return <fieldset className="study-options" aria-labelledby="study-step-title">
+    {engineChoices.map(engine => {
+      const on = chosen.includes(engine.id);
+      const last = on && chosen.length === 1;
+      return <label key={engine.id} className="study-option">
+        <input type="checkbox" checked={on} disabled={last} onChange={event => void onChange(document => setEngine(document, engine.id, event.target.checked))}/>
+        <span><strong>{engine.title}</strong><small>{engine.description}</small></span>
+      </label>;
+    })}
+    <p className="pc-help">A study needs at least one engine.</p>
+  </fieldset>;
+}
+
 function DownloadStep({ study }: { study: SavedStudy }) {
   const [error, setError] = useState('');
   const download = () => {
@@ -104,6 +122,7 @@ function DownloadStep({ study }: { study: SavedStudy }) {
     <dl className="study-summary">
       <div><dt>Name</dt><dd>{study.document.metadata.name || '—'}</dd></div>
       <div><dt>Question</dt><dd>{study.document.protocol.question || '—'}</dd></div>
+      <div><dt>Simulation engines</dt><dd>{studyEngines(study.document).map(id => engineChoices.find(engine => engine.id === id)!.title).join(', ')}</dd></div>
       <div><dt>File</dt><dd>{studyBundleFilename(study.document)}</dd></div>
     </dl>
     {error && <Notice tone="danger">{error}</Notice>}
