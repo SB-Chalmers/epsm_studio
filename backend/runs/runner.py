@@ -17,7 +17,7 @@ from django.utils import timezone
 from django.utils.module_loading import import_string
 
 from .engine import Engine, NotReady
-from .models import Run
+from .models import Run, RunCase
 
 logger = logging.getLogger(__name__)
 
@@ -59,9 +59,28 @@ def cancel_requested(run: Run) -> bool:
 
 
 def record_progress(run: Run, directory: Path) -> None:
-    progress = engine().progress(directory)
-    run.cases_total, run.cases_succeeded, run.cases_failed = progress.total, progress.succeeded, progress.failed
-    run.save(update_fields=["cases_total", "cases_succeeded", "cases_failed", "updated_at"])
+    work = engine()
+    progress = work.progress(directory)
+    records = work.cases(directory)
+    with transaction.atomic():
+        run.cases_total, run.cases_succeeded, run.cases_failed = progress.total, progress.succeeded, progress.failed
+        run.save(update_fields=["cases_total", "cases_succeeded", "cases_failed", "updated_at"])
+        RunCase.objects.filter(run=run).delete()
+        RunCase.objects.bulk_create(
+            RunCase(
+                run=run,
+                index=r.index,
+                building_id=r.building_id,
+                scenario_id=r.scenario_id,
+                engine=r.engine,
+                weather_id=r.weather_id,
+                status=r.status,
+                error=r.error,
+                energy=r.energy,
+                bundle=r.bundle,
+            )
+            for r in records
+        )
 
 
 def execute(run_id: str, *, retry_failed: bool = False) -> str | None:

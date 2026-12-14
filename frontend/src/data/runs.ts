@@ -1,0 +1,84 @@
+// SPDX-License-Identifier: MIT
+/**
+ * Study runs on the Studio server. The browser demo has no server, so there
+ * `runClient` is null and the notebook says how to run a study instead.
+ */
+import { createHttp } from './httpClient';
+import { serverMode } from './client';
+
+export type RunStatus = 'queued' | 'running' | 'completed' | 'failed' | 'cancelled';
+
+export interface Run {
+  id: string;
+  studyId: string;
+  projectId: string;
+  status: RunStatus;
+  reason: string;
+  cancelRequested: boolean;
+  attempts: number;
+  cases: { total: number; succeeded: number; failed: number };
+  versions: Record<string, string>;
+  createdAt: string;
+  startedAt: string | null;
+  finishedAt: string | null;
+}
+
+export interface RunCase {
+  index: number;
+  buildingId: string;
+  scenarioId: string;
+  engine: string;
+  weatherId: string;
+  status: 'succeeded' | 'failed' | 'unfinished';
+  error: string;
+  annualDeliveredEnergyKwh: number | null;
+  deliveredByCarrierKwh: Record<string, number>;
+  complete: boolean | null;
+  boundary: string;
+  hasFiles: boolean;
+}
+
+export interface RunClient {
+  list(projectId: string, studyId: string): Promise<Run[]>;
+  start(projectId: string, studyId: string): Promise<Run>;
+  get(runId: string): Promise<Run>;
+  cases(runId: string): Promise<RunCase[]>;
+  cancel(runId: string): Promise<Run>;
+  retry(runId: string): Promise<Run>;
+  csvUrl(runId: string): string;
+  filesUrl(runId: string): string;
+}
+
+export const ACTIVE: RunStatus[] = ['queued', 'running'];
+
+export function createRunClient(options: Parameters<typeof createHttp>[0] = {}): RunClient {
+  const call = createHttp(options);
+  const base = options.base ?? '/api';
+  const study = (projectId: string, studyId: string) => `/projects/${encodeURIComponent(projectId)}/studies/${encodeURIComponent(studyId)}/runs`;
+  const run = (runId: string) => `/runs/${encodeURIComponent(runId)}`;
+  return {
+    list: (projectId, studyId) => call<Run[]>('GET', study(projectId, studyId)),
+    start: (projectId, studyId) => call<Run>('POST', study(projectId, studyId)),
+    get: runId => call<Run>('GET', run(runId)),
+    cases: runId => call<RunCase[]>('GET', `${run(runId)}/cases`),
+    cancel: runId => call<Run>('POST', `${run(runId)}/cancel`),
+    retry: runId => call<Run>('POST', `${run(runId)}/retry`),
+    csvUrl: runId => `${base}${run(runId)}/results.csv`,
+    filesUrl: runId => `${base}${run(runId)}/files.zip`,
+  };
+}
+
+export const runClient: RunClient | null = serverMode ? createRunClient() : null;
+
+/** What a run is doing, in plain words. */
+export function describeRun(run: Run): string {
+  const { total, succeeded, failed } = run.cases;
+  const done = total ? ` ${succeeded + failed} of ${total} cases done.` : '';
+  switch (run.status) {
+    case 'queued': return 'Waiting for a free worker.';
+    case 'running': return run.cancelRequested ? `Stopping after the current case.${done}` : `Running.${done}`;
+    case 'completed': return total === 1 ? 'Finished. The case ran.' : `Finished. All ${total} cases ran.`;
+    case 'failed': return run.reason || 'The run stopped.';
+    case 'cancelled': return run.reason || 'Cancelled.';
+  }
+}

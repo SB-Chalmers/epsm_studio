@@ -19,7 +19,7 @@ const { memory, storage } = vi.hoisted(() => {
 const studio = vi.hoisted(() => ({ projects: [] as { id: string; name: string }[] }));
 vi.mock('../state/StudioContext', () => ({ useStudio: () => studio }));
 const client = vi.hoisted(() => ({ buildings: [] as unknown[] }));
-vi.mock('../data/client', () => ({ studioClient: { getProject: async (id: string) => ({ id, buildings: client.buildings, location: [11.97, 57.7] }) }, studioDrafts: {} }));
+vi.mock('../data/client', () => ({ studioClient: { getProject: async (id: string) => ({ id, buildings: client.buildings, location: [11.97, 57.7] }) }, studioDrafts: {}, serverMode: false }));
 vi.mock('../study/studyStore', async () => {
   const { createStudyStore: create } = await import('../study/store');
   let n = 0;
@@ -137,7 +137,7 @@ describe('the study steps', () => {
     await user.click(screen.getByRole('button', { name: 'Continue to download' }));
     expect(await screen.findByRole('heading', { name: 'Download' })).toBeInTheDocument();
     expect(screen.getByText('my-wall-study.study.json')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Continue/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Continue to run and results' })).toBeInTheDocument();
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
     URL.createObjectURL = vi.fn(() => 'blob:x');
     URL.revokeObjectURL = vi.fn();

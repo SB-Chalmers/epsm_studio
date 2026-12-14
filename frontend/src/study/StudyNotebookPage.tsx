@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: MIT
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Download } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Download, Play, RotateCcw, Square } from 'lucide-react';
 import { EmptyState, Notice, PageHeading } from '../components/UI';
 import { downloadStudyBundle, studyBundleFilename } from './bundle';
 import { engineChoices, setEngine, studyEngines } from './engines';
 import { findRecipe } from './recipes';
 import { studioClient } from '../data/client';
+import { ACTIVE, describeRun, runClient, type Run, type RunCase } from '../data/runs';
 import type { Building, Point } from '../domain/types';
 import { buildingChoice, setSubject, studySubjectIds, syncSubjects } from './subjects';
 import type { SavedStudy } from './store';
@@ -27,6 +28,7 @@ export const studySteps: StudyStep[] = [
   { id: 'weather', title: 'Weather', instruction: 'Choose the year of measured weather your study uses. Studio takes it from the nearest SMHI weather stations to your project.' },
   { id: 'engines', title: 'Simulation engines', instruction: 'Choose which simulation engines calculate your study. Pick at least one. If you pick both, every case is calculated in each, so you can compare them.' },
   { id: 'download', title: 'Download', instruction: 'Download your study bundle. It is one file that you can hand in or run later.' },
+  { id: 'results', title: 'Run and results', instruction: 'Run your study on the Studio server. Results appear here, one row per building, version and engine.' },
 ];
 
 export function StudyNotebookPage() {
@@ -90,6 +92,7 @@ export function StudyNotebookPage() {
         {current.id === 'weather' && <WeatherStep study={study} location={location} projectId={projectId} onChange={update}/>}
         {current.id === 'engines' && <EnginesStep study={study} onChange={update}/>}
         {current.id === 'download' && <DownloadStep study={study} buildings={buildings ?? []}/>}
+        {current.id === 'results' && <ResultsStep study={study} buildings={buildings ?? []}/>}
         <div className="study-step-actions">
           {previous && <Link className="pc-button" to={`${base}/${previous.id}`}><ArrowLeft size={15}/>Back</Link>}
           {next && <button type="button" className="pc-button pc-button--primary" onClick={() => navigate(`${base}/${next.id}`)}>Continue to {next.title.toLowerCase()}<ArrowRight size={15}/></button>}
@@ -181,6 +184,75 @@ function DownloadStep({ study, buildings }: { study: SavedStudy; buildings: Buil
     </dl>
     {error && <Notice tone="danger">{error}</Notice>}
     <div><button type="button" className="pc-button pc-button--primary" onClick={download}><Download size={15}/>Download study bundle</button></div>
-    <p className="pc-help">Studio does not run studies yet. The file opens in the EPSM Python packages.</p>
+    <p className="pc-help">The file opens in the EPSM Python packages.{runClient ? ' You can also run it here in the next step.' : ''}</p>
+  </div>;
+}
+
+const engineTitle = (id: string) => engineChoices.find(engine => engine.id === id)?.title ?? id;
+const versionTitle = (id: string) => (!id || id === 'baseline' ? 'As it is' : id);
+const kwh = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 0 });
+
+function ResultsStep({ study, buildings }: { study: SavedStudy; buildings: Building[] }) {
+  const [runs, setRuns] = useState<Run[] | null>(null);
+  const [cases, setCases] = useState<RunCase[]>([]);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const latest = runs?.[0] ?? null;
+  const active = latest ? ACTIVE.includes(latest.status) : false;
+
+  useEffect(() => {
+    if (!runClient) return;
+    const client = runClient;
+    let live = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    async function load() {
+      try {
+        const found = await client.list(study.projectId, study.id);
+        if (!live) return;
+        setRuns(found);
+        setCases(found[0] ? await client.cases(found[0].id) : []);
+        if (live && found[0] && ACTIVE.includes(found[0].status)) timer = setTimeout(() => void load(), 3000);
+      } catch (e) { if (live) setError(e instanceof Error ? e.message : 'The runs could not be loaded.'); }
+    }
+    void load();
+    return () => { live = false; if (timer) clearTimeout(timer); };
+  }, [study.projectId, study.id, latest?.id, latest?.status]);
+
+  if (!runClient) return <Notice>Running studies needs the Studio server, and this is the browser demo. Download the study bundle and run it with the EPSM Python packages.</Notice>;
+  const client = runClient;
+  async function act(action: () => Promise<Run>) {
+    setBusy(true);
+    try { const run = await action(); setRuns(current => [run, ...(current ?? []).filter(item => item.id !== run.id)]); setError(''); }
+    catch (e) { setError(e instanceof Error ? e.message : 'That did not work. Try again.'); }
+    finally { setBusy(false); }
+  }
+  const buildingName = (id: string) => buildings.find(building => building.id === id)?.name ?? id;
+  return <div className="study-fields">
+    <div className="study-run">
+      {latest ? <p role="status">{describeRun(latest)}</p> : <p>This study has not run yet.</p>}
+      <div className="study-run-actions">
+        {!active && <button type="button" className="pc-button pc-button--primary" disabled={busy || runs === null} onClick={() => void act(() => client.start(study.projectId, study.id))}><Play size={15}/>{latest ? 'Run again' : 'Run study'}</button>}
+        {active && latest && !latest.cancelRequested && <button type="button" className="pc-button" disabled={busy} onClick={() => void act(() => client.cancel(latest.id))}><Square size={15}/>Cancel run</button>}
+        {latest && (latest.status === 'failed' || latest.status === 'cancelled') && <button type="button" className="pc-button" disabled={busy} onClick={() => void act(() => client.retry(latest.id))}><RotateCcw size={15}/>Retry unfinished cases</button>}
+      </div>
+    </div>
+    {error && <Notice tone="danger">{error}</Notice>}
+    {cases.length > 0 && latest && <>
+      <p className="pc-help">Results of the latest run. Energy is delivered energy per year, for heating and fans.</p>
+      <div className="pc-table-wrap"><table className="pc-table study-results">
+        <thead><tr><th scope="col">Building</th><th scope="col">Version</th><th scope="col">Engine</th><th scope="col">Delivered energy (kWh/year)</th></tr></thead>
+        <tbody>{cases.map(item => <tr key={item.index}>
+          <td data-label="Building">{buildingName(item.buildingId)}</td>
+          <td data-label="Version">{versionTitle(item.scenarioId)}</td>
+          <td data-label="Engine">{engineTitle(item.engine)}</td>
+          <td data-label="kWh/year">{item.status === 'succeeded' ? (item.annualDeliveredEnergyKwh === null ? 'Incomplete: not a full, accepted year' : kwh.format(item.annualDeliveredEnergyKwh)) : item.status === 'failed' ? `Failed: ${item.error || 'no reason given'}` : 'Not run yet'}</td>
+        </tr>)}</tbody>
+      </table></div>
+      <div className="study-run-actions">
+        <a className="pc-button" href={client.csvUrl(latest.id)} download><Download size={15}/>Download results (CSV)</a>
+        {cases.some(item => item.hasFiles) && <a className="pc-button" href={client.filesUrl(latest.id)} download><Download size={15}/>Download result files</a>}
+      </div>
+    </>}
+    {latest && Object.keys(latest.versions).length > 0 && <p className="pc-help">Calculated with {Object.entries(latest.versions).map(([name, version]) => `${name} ${version}`).join(', ')}.</p>}
   </div>;
 }

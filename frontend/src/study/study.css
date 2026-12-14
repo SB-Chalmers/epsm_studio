@@ -24,6 +24,10 @@
 .epsm-pocket-cad .study-step-actions { display: flex; justify-content: space-between; gap: 12px; margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--epsm-color-divider); }
 .epsm-pocket-cad .study-step-actions > :only-child { margin-left: auto; }
 @media (max-width: 720px) {
+  .epsm-pocket-cad .study-results thead { display: none; }
+  .epsm-pocket-cad .study-results tr { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; padding: 10px 0; border-bottom: 1px solid var(--epsm-color-border); }
+  .epsm-pocket-cad .study-results td { border: 0; padding: 0; text-align: left !important; }
+  .epsm-pocket-cad .study-results td::before { content: attr(data-label); display: block; font-size: 10px; color: var(--epsm-color-muted); }
   .epsm-pocket-cad .study-layout { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .epsm-pocket-cad .study-steps { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
   .epsm-pocket-cad .study-layout > nav { min-width: 0; }
@@ -43,3 +47,7 @@
 .epsm-pocket-cad .study-choice--icon > strong, .epsm-pocket-cad .study-choice--icon > span { grid-column: 2; }
 .epsm-pocket-cad .study-choice--icon > img { grid-row: 1 / 3; }
 .epsm-pocket-cad .study-choice--icon > svg { grid-column: 3; }
+.epsm-pocket-cad .study-run { display: grid; gap: 12px; }
+.epsm-pocket-cad .study-run-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.epsm-pocket-cad .study-results { width: 100%; }
+.epsm-pocket-cad .study-results td:last-child, .epsm-pocket-cad .study-results th:last-child { text-align: right; }
