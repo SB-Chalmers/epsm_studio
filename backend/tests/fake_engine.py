@@ -1,0 +1,50 @@
+# SPDX-License-Identifier: MIT
+"""An engine for tests: each case's outcome comes from the study document."""
+
+from pathlib import Path
+
+from runs.engine import CaseOutcome, NotReady, Progress
+
+
+class FakeEngine:
+    """``document["test"]["cases"]`` lists "ok", "fail" or "slow" per case."""
+
+    calls: list[tuple] = []
+    before_case = None
+
+    def __init__(self):
+        self.state: dict[Path, dict] = {}
+
+    def prepare(self, document, directory):
+        plan = document.get("test", {})
+        if plan.get("not_ready"):
+            raise NotReady(plan["not_ready"])
+        self.state.setdefault(directory, {"cases": list(plan.get("cases", ["ok"])), "results": {}})
+        return len(self.state[directory]["cases"])
+
+    def pending(self, directory, *, retry_failed):
+        results = self.state[directory]["results"]
+        return [
+            i
+            for i in range(len(self.state[directory]["cases"]))
+            if i not in results or (retry_failed and results[i] == "failed")
+        ]
+
+    def run_case(self, directory, index, *, timeout, retry_failed):
+        FakeEngine.calls.append((directory.name, index, retry_failed))
+        if FakeEngine.before_case:
+            FakeEngine.before_case(index)
+        kind = self.state[directory]["cases"][index]
+        if kind == "slow":
+            return CaseOutcome(False, f"Case {index + 1} took longer than {timeout:.0f} seconds and was stopped.")
+        self.state[directory]["results"][index] = "failed" if kind == "fail" else "succeeded"
+        if kind == "fail":
+            self.state[directory]["cases"][index] = "ok"  # a retry succeeds
+        return CaseOutcome(True)
+
+    def progress(self, directory):
+        values = list(self.state[directory]["results"].values())
+        return Progress(len(self.state[directory]["cases"]), values.count("succeeded"), values.count("failed"))
+
+    def versions(self):
+        return {"epsm_workflows": "test"}

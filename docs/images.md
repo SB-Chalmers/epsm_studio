@@ -1,12 +1,12 @@
 # Container images
 
 Studio is delivered as container images on the GitHub Container Registry.
-The worker image is added to the same workflow with #89.
 
 | Image | What it is |
 | --- | --- |
 | `ghcr.io/sb-chalmers/epsm-studio-frontend` | The built Studio app, served by unprivileged nginx on port 8080 |
 | `ghcr.io/sb-chalmers/epsm-studio-backend` | The Django service on gunicorn, port 8000, as a non-root user. Run `python manage.py migrate` as a release step |
+| `ghcr.io/sb-chalmers/epsm-studio-worker` | The backend code plus the pinned EPSM packages, running Procrastinate workers that carry out study runs |
 
 ## When images are published
 
@@ -25,7 +25,13 @@ gh attestation verify oci://ghcr.io/sb-chalmers/epsm-studio-frontend@sha256:<dig
 ```
 
 New packages on ghcr.io start private. Set the package's visibility in the
-organization's package settings once, after the first publish.
+organization's package settings once, after the first publish. Keep the worker
+package private while it contains packages from private repositories, such as
+epsm_rc.
+
+The worker build installs EPSM packages from private repositories, so the
+repository needs an `EPSM_PACKAGES_TOKEN` secret: a fine-grained token with
+read access to their contents.
 
 ## Build and run locally
 
