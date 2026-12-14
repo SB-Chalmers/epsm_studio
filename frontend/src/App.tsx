@@ -10,9 +10,7 @@ import { LoginPage } from './pages/LoginPage';
 import { AboutPage, HomePage, MaterialsPage, ProjectOverview, ProjectsPage, SettingsPage } from './pages/WorkspacePages';
 const NewProjectPage = lazy(() => import('./pages/NewProjectPage').then(module => ({default:module.NewProjectPage})));
 const BuildingsPage = lazy(() => import('./pages/BuildingsPage').then(module => ({default:module.BuildingsPage})));
-const BaselinePage = lazy(() => import('./pages/BaselinePage').then(module => ({default:module.BaselinePage})));
-const StudiesPage = lazy(() => import('./pages/StudiesPage').then(module => ({default:module.StudiesPage})));
-const ResultsPage = lazy(() => import('./pages/ResultsPage').then(module => ({default:module.ResultsPage})));
+const ProjectStudiesPage = lazy(() => import('./study/ProjectStudiesPage').then(module => ({default:module.ProjectStudiesPage})));
 const StartStudyPage = lazy(() => import('./study/StartStudyPage').then(module => ({default:module.StartStudyPage})));
 const StudyNotebookPage = lazy(() => import('./study/StudyNotebookPage').then(module => ({default:module.StudyNotebookPage})));
 import mark from '../../design/pocket-cad/icons/svg/epsm_studio.svg';
@@ -36,12 +34,10 @@ function ProjectWorkspace() {
  const {id}=useParams();const {account,refresh}=useStudio();const location=useLocation();const [project,setProject]=useState<Project|null>(null);const [error,setError]=useState('');
  const reload=useCallback(async()=>{if(!id)return;try{const p=await studioClient.getProject(id);setProject(p);setError('');await refresh();}catch(e){setProject(null);setError(e instanceof Error?e.message:'Project could not be opened.');}},[id,refresh]);
  useEffect(()=>{setProject(null);setError('');void reload();},[reload,account?.id]);
- const pending=project?.baselines.some(r=>r.status==='queued'||r.status==='running')||project?.studies.some(s=>s.status==='queued'||s.status==='running');
- useEffect(()=>{if(!pending)return;const timer=setInterval(()=>void reload(),700);return()=>clearInterval(timer);},[pending,reload]);
  if(error)return <EmptyState title="Project unavailable" action={<Link to="/projects" className="pc-button">Return to your projects</Link>}>{error}</EmptyState>;
  if(!project)return <p role="status">Opening project…</p>;
  const base=`/projects/${project.id}`;const section=location.pathname.slice(base.length).split('/')[1]||'';
  const shared={project,onRefresh:reload};
- return <><nav className="project-tabs" aria-label="Project navigation">{[['','Overview'],['buildings','Buildings'],['baseline','Baseline'],['studies','Studies'],['results','Results']].map(([path,name])=><Link key={path} to={`${base}${path?'/'+path:''}`} aria-current={section===path?'page':undefined}>{name}{path==='studies'&&<span>{project.studies.length}</span>}</Link>)}<span className="project-revision"><Building2 size={13}/>Revision {project.revision}</span></nav>{section==='buildings'?<BuildingsPage {...shared}/>:section==='baseline'?<BaselinePage {...shared}/>:section==='studies'?<StudiesPage {...shared}/>:section==='results'?<ResultsPage {...shared}/>:section===''?<ProjectOverview {...shared}/>:<EmptyState title="Page not found" action={<Link to={base}>Project overview</Link>}/>}</>;
+ return <><nav className="project-tabs" aria-label="Project navigation">{[['','Overview'],['buildings','Buildings'],['studies','Studies']].map(([path,name])=><Link key={path} to={`${base}${path?'/'+path:''}`} aria-current={section===path?'page':undefined}>{name}</Link>)}<span className="project-revision"><Building2 size={13}/>Revision {project.revision}</span></nav>{section==='buildings'?<BuildingsPage {...shared}/>:section==='studies'?<ProjectStudiesPage {...shared}/>:section===''?<ProjectOverview {...shared}/>:<EmptyState title="Page not found" action={<Link to={base}>Project overview</Link>}/>}</>;
 }
 export default function App(){return <BrowserRouter><StudioProvider><Suspense fallback={<div className="loading-screen" role="status">Opening page…</div>}><Routes><Route path="/login" element={<LoginPage/>}/><Route element={<Layout/>}><Route path="/home" element={<HomePage/>}/><Route path="/projects" element={<ProjectsPage/>}/><Route path="/projects/new" element={<NewProjectPage/>}/><Route path="/studies/new" element={<StartStudyPage/>}/><Route path="/projects/:id/studies/:studyId/:step?" element={<StudyNotebookPage/>}/><Route path="/projects/:id/*" element={<ProjectWorkspace/>}/><Route path="/materials" element={<MaterialsPage/>}/><Route path="/about" element={<AboutPage/>}/><Route path="/settings" element={<SettingsPage/>}/></Route><Route path="/" element={<Navigate to="/home" replace/>}/><Route path="*" element={<Navigate to="/home" replace/>}/></Routes></Suspense></StudioProvider></BrowserRouter>;}

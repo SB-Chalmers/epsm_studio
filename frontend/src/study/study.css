@@ -36,3 +36,9 @@
 .epsm-pocket-cad .study-option span { display: grid; gap: 4px; }
 .epsm-pocket-cad .study-option strong { font-size: 14px; font-weight: 550; }
 .epsm-pocket-cad .study-option small { font-size: 12px; line-height: 1.6; color: var(--epsm-color-muted); }
+.epsm-pocket-cad .study-row-actions { display: flex; gap: 12px; justify-content: flex-end; align-items: center; }
+.epsm-pocket-cad .study-choice > img { grid-column: 1; width: 32px; height: 32px; image-rendering: pixelated; }
+.epsm-pocket-cad .study-choice--icon { grid-template-columns: 32px 1fr auto; }
+.epsm-pocket-cad .study-choice--icon > strong, .epsm-pocket-cad .study-choice--icon > span { grid-column: 2; }
+.epsm-pocket-cad .study-choice--icon > img { grid-row: 1 / 3; }
+.epsm-pocket-cad .study-choice--icon > svg { grid-column: 3; }
