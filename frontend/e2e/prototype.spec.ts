@@ -204,7 +204,7 @@ test('catalogue search, construction layers and the mobile inspector support key
   expect(size.scrollWidth).toBeLessThanOrEqual(size.width);
 });
 
-test('start a study from Home, choose engines and download the study bundle', async ({ page }) => {
+test('start a study from Home, pick buildings and engines, and download the study bundle', async ({ page }) => {
   await login(page);
   await page.getByRole('link', { name: /Compare/ }).click();
   await expect(page.getByRole('heading', { name: 'Choose how to set up your study' })).toBeVisible();
@@ -212,6 +212,8 @@ test('start a study from Home, choose engines and download the study bundle', as
   await expect(page.getByRole('heading', { name: 'Your question' })).toBeVisible();
   await page.getByLabel('Study name').fill('Window comparison');
   await page.getByLabel('Study name').blur();
+  await page.getByRole('button', { name: 'Continue to buildings' }).click();
+  await page.getByRole('checkbox', { name: /Landala 01/ }).check();
   await page.getByRole('button', { name: 'Continue to simulation engines' }).click();
   await page.getByRole('checkbox', { name: /EnergyPlus/ }).check();
   await page.getByRole('button', { name: 'Continue to download' }).click();
@@ -222,6 +224,7 @@ test('start a study from Home, choose engines and download the study bundle', as
   expect(file.suggestedFilename()).toBe('window-comparison.study.json');
   const bundle = JSON.parse(await readFile(await file.path(), 'utf8'));
   expect(bundle.workflow).toMatchObject({ format: 'epsm-workflow/1', template: 'comparative', engines: ['epsm_rc', 'energyplus'] });
+  expect(bundle.workflow.subjects).toEqual([expect.objectContaining({ id: 'gbg-1', building: null, source: expect.objectContaining({ kind: 'drawn' }) })]);
   await page.goto('/home');
   await expect(page.getByRole('row', { name: /Window comparison/ })).toBeVisible();
 });

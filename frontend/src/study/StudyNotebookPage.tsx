@@ -6,6 +6,9 @@ import { EmptyState, Notice, PageHeading } from '../components/UI';
 import { downloadStudyBundle, studyBundleFilename } from './bundle';
 import { engineChoices, setEngine, studyEngines } from './engines';
 import { findRecipe } from './recipes';
+import { studioClient } from '../data/client';
+import type { Building } from '../domain/types';
+import { buildingChoice, setSubject, studySubjectIds, syncSubjects } from './subjects';
 import type { SavedStudy } from './store';
 import { studyStore } from './studyStore';
 import './study.css';
@@ -19,6 +22,7 @@ export interface StudyStep {
 /** The steps of a study, in the order a student works through them. */
 export const studySteps: StudyStep[] = [
   { id: 'question', title: 'Your question', instruction: 'Name your study and write the question you want it to answer.' },
+  { id: 'buildings', title: 'Buildings', instruction: 'Pick the buildings your study covers. Each one is studied on its own.' },
   { id: 'engines', title: 'Simulation engines', instruction: 'Choose which simulation engines calculate your study. Pick at least one. If you pick both, every case is calculated in each, so you can compare them.' },
   { id: 'download', title: 'Download', instruction: 'Download your study bundle. It is one file that you can hand in or run later.' },
 ];
@@ -27,11 +31,21 @@ export function StudyNotebookPage() {
   const { id: projectId = '', studyId = '', step = '' } = useParams();
   const navigate = useNavigate();
   const [study, setStudy] = useState<SavedStudy | null>(null);
+  const [buildings, setBuildings] = useState<Building[] | null>(null);
   const [error, setError] = useState('');
   useEffect(() => {
     let live = true;
-    setStudy(null); setError('');
-    studyStore.get(projectId, studyId).then(found => { if (live) setStudy(found); }, (e: unknown) => { if (live) setError(e instanceof Error ? e.message : 'The study could not be opened.'); });
+    setStudy(null); setBuildings(null); setError('');
+    async function open() {
+      const found = await studyStore.get(projectId, studyId);
+      const project = await studioClient.getProject(projectId).catch(() => null);
+      if (!live) return;
+      const current = project?.buildings ?? [];
+      setBuildings(current);
+      const synced = syncSubjects(found.document, current);
+      setStudy(synced === found.document ? found : await studyStore.save({ ...found, document: synced }));
+    }
+    open().catch((e: unknown) => { if (live) setError(e instanceof Error ? e.message : 'The study could not be opened.'); });
     return () => { live = false; };
   }, [projectId, studyId]);
 
@@ -68,8 +82,9 @@ export function StudyNotebookPage() {
         <h2 id="study-step-title">{current.title}</h2>
         <p className="study-instruction">{current.instruction}</p>
         {current.id === 'question' && <QuestionStep study={study} onChange={update}/>}
+        {current.id === 'buildings' && <BuildingsStep study={study} buildings={buildings ?? []} projectId={projectId} onChange={update}/>}
         {current.id === 'engines' && <EnginesStep study={study} onChange={update}/>}
-        {current.id === 'download' && <DownloadStep study={study}/>}
+        {current.id === 'download' && <DownloadStep study={study} buildings={buildings ?? []}/>}
         <div className="study-step-actions">
           {previous && <Link className="pc-button" to={`${base}/${previous.id}`}><ArrowLeft size={15}/>Back</Link>}
           {next && <button type="button" className="pc-button pc-button--primary" onClick={() => navigate(`${base}/${next.id}`)}>Continue to {next.title.toLowerCase()}<ArrowRight size={15}/></button>}
@@ -98,6 +113,22 @@ function QuestionStep({ study, onChange }: { study: SavedStudy; onChange: (chang
   </div>;
 }
 
+function BuildingsStep({ study, buildings, projectId, onChange }: { study: SavedStudy; buildings: Building[]; projectId: string; onChange: (change: (document: SavedStudy['document']) => SavedStudy['document']) => Promise<void> }) {
+  const chosen = studySubjectIds(study.document);
+  const included = buildings.filter(building => building.included);
+  if (!included.length) return <Notice>This project has no buildings to study yet. <Link to={`/projects/${projectId}/buildings`}>Add or include buildings on the Buildings page.</Link></Notice>;
+  return <fieldset className="study-options" aria-labelledby="study-step-title">
+    {included.map(building => {
+      const { problem } = buildingChoice(building);
+      return <label key={building.id} className="study-option">
+        <input type="checkbox" checked={chosen.includes(building.id)} disabled={Boolean(problem)} onChange={event => void onChange(document => setSubject(document, building, event.target.checked))}/>
+        <span><strong>{building.name}</strong><small>{problem ?? `${building.fields.storeys.value} storeys, ${building.fields.height.value} m high`}</small></span>
+      </label>;
+    })}
+    <p className="pc-help">To change a building, use the <Link to={`/projects/${projectId}/buildings`}>Buildings page</Link>. Your study picks up the change.</p>
+  </fieldset>;
+}
+
 function EnginesStep({ study, onChange }: { study: SavedStudy; onChange: (change: (document: SavedStudy['document']) => SavedStudy['document']) => Promise<void> }) {
   const chosen = studyEngines(study.document);
   return <fieldset className="study-options" aria-labelledby="study-step-title">
@@ -113,7 +144,7 @@ function EnginesStep({ study, onChange }: { study: SavedStudy; onChange: (change
   </fieldset>;
 }
 
-function DownloadStep({ study }: { study: SavedStudy }) {
+function DownloadStep({ study, buildings }: { study: SavedStudy; buildings: Building[] }) {
   const [error, setError] = useState('');
   const download = () => {
     try { downloadStudyBundle(study.document); setError(''); } catch (e) { setError(e instanceof Error ? e.message : 'The study could not be downloaded.'); }
@@ -122,6 +153,7 @@ function DownloadStep({ study }: { study: SavedStudy }) {
     <dl className="study-summary">
       <div><dt>Name</dt><dd>{study.document.metadata.name || '—'}</dd></div>
       <div><dt>Question</dt><dd>{study.document.protocol.question || '—'}</dd></div>
+      <div><dt>Buildings</dt><dd>{studySubjectIds(study.document).map(id => buildings.find(building => building.id === id)?.name ?? id).join(', ') || 'None yet'}</dd></div>
       <div><dt>Simulation engines</dt><dd>{studyEngines(study.document).map(id => engineChoices.find(engine => engine.id === id)!.title).join(', ')}</dd></div>
       <div><dt>File</dt><dd>{studyBundleFilename(study.document)}</dd></div>
     </dl>
