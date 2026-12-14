@@ -22,6 +22,7 @@ export default defineConfig({
       for (const [name, source] of Object.entries(notices)) this.emitFile({ type: 'asset', fileName: `licenses/${name}`, source: readFileSync(new URL(source, import.meta.url), 'utf8') });
     },
   }],
-  // `npm run dev` with VITE_STUDIO_API=server talks to a local backend on port 8000.
-  server: { proxy: { '/api': { target: process.env.STUDIO_BACKEND_URL ?? 'http://127.0.0.1:8000', changeOrigin: false } }, fs: { allow: [fileURLToPath(new URL('..', import.meta.url))] } },
+  // `npm run dev` with VITE_STUDIO_API=server talks to a local backend on port 8000
+  // (the API and the SAML sign-in pages).
+  server: { proxy: Object.fromEntries(['/api', '/saml2'].map(path => [path, { target: process.env.STUDIO_BACKEND_URL ?? 'http://127.0.0.1:8000', changeOrigin: false }])), fs: { allow: [fileURLToPath(new URL('..', import.meta.url))] } },
 });

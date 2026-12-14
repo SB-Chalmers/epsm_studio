@@ -59,6 +59,13 @@ describe('server Studio client', () => {
     expect(await client.drafts.get('new-project')).toBeNull();
   });
 
+  it('sends the browser to SAML sign-in when the server offers it', async () => {
+    const saml = createHttpStudioClient({ fetch: fakeServer({ 'GET /api/sign-in': () => [200, { saml: '/saml2/login/', development: false }] }).fetch });
+    expect(await saml.signInUrl('/home')).toBe('/saml2/login/?next=%2Fhome');
+    const dev = createHttpStudioClient({ fetch: fakeServer({ 'GET /api/sign-in': () => [200, { saml: null, development: true }] }).fetch });
+    expect(await dev.signInUrl()).toBeNull();
+  });
+
   it('refuses to reset a server workspace', async () => {
     await expect(createHttpStudioClient({ fetch: fakeServer({}).fetch }).resetWorkspace()).rejects.toBeInstanceOf(StudioError);
   });

@@ -12,6 +12,8 @@ from pathlib import Path
 import dj_database_url
 from django.core.exceptions import ImproperlyConfigured
 
+from accounts.saml_config import saml_config
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 ENVIRONMENTS = {"development", "test", "staging", "production"}
 STUDIO_ENV = os.environ.get("STUDIO_ENV", "development")
@@ -44,10 +46,12 @@ INSTALLED_APPS = [
     "accounts",
     "health",
     "workspace",
+    "djangosaml2",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
+    "djangosaml2.middleware.SamlSessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -55,7 +59,8 @@ MIDDLEWARE = [
 ]
 ROOT_URLCONF = "studio.urls"
 WSGI_APPLICATION = "studio.wsgi.application"
-TEMPLATES = []
+# djangosaml2 renders its own pages for the POST binding and sign-in errors.
+TEMPLATES = [{"BACKEND": "django.template.backends.django.DjangoTemplates", "APP_DIRS": True}]
 
 DATABASES = {
     "default": dj_database_url.parse(
@@ -66,6 +71,35 @@ DATABASES = {
 }
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 AUTH_USER_MODEL = "accounts.User"
+
+# ---------------------------------------------------------------- sign-in
+# SAML 2.0 (accounts/saml.py). Set STUDIO_SAML_IDP_METADATA to turn it on; it is
+# required on staging and production. Development and test can also use the
+# example accounts at /api/dev/sign-in.
+try:
+    SAML_CONFIG = saml_config(os.environ, deployed=DEPLOYED, debug=DEBUG)
+except ValueError as error:
+    raise ImproperlyConfigured(str(error)) from error
+if DEPLOYED and SAML_CONFIG is None:
+    raise ImproperlyConfigured(f"Set STUDIO_SAML_IDP_METADATA for {STUDIO_ENV}.")
+STUDIO_SAML_SUBJECT = os.environ.get("STUDIO_SAML_SUBJECT_ATTRIBUTE", "eduPersonPrincipalName")
+STUDIO_SAML_EMAIL = os.environ.get("STUDIO_SAML_EMAIL_ATTRIBUTE", "mail")
+STUDIO_SAML_NAME = os.environ.get("STUDIO_SAML_NAME_ATTRIBUTE", "displayName")
+AUTHENTICATION_BACKENDS = ["django.contrib.auth.backends.ModelBackend"]
+if SAML_CONFIG is not None:
+    AUTHENTICATION_BACKENDS.append("accounts.saml.StudioSaml2Backend")
+SAML_ATTRIBUTE_MAPPING: dict[str, tuple[str, ...]] = {}
+SAML_DEFAULT_BINDING = "urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect"
+SAML_SESSION_COOKIE_NAME = "saml_session"
+# The provider posts back from another site, so the SAML session cookie must be
+# SameSite=None (which needs HTTPS) when deployed. Locally both run on localhost.
+SAML_SESSION_COOKIE_SAMESITE = "None" if DEPLOYED else "Lax"
+# The HTTPS proxy sets the Content-Security-Policy for every response.
+SAML_CSP_HANDLER = ""
+LOGIN_URL = "/saml2/login/"
+LOGIN_REDIRECT_URL = "/home"
+ACS_DEFAULT_REDIRECT_URL = "/home"
+LOGOUT_REDIRECT_URL = "/login"
 
 LANGUAGE_CODE = "en-gb"
 TIME_ZONE = "Europe/Stockholm"

@@ -14,6 +14,8 @@ export type DraftPatch = Partial<Pick<Project, 'name' | 'description' | 'locatio
 export interface StudioClient {
  kind: 'demo' | 'server';
  drafts: { get<T>(key: string): Promise<T | null>; set<T>(key: string, value: T): Promise<void>; remove(key: string): Promise<void> };
+ /** Where to send the browser to sign in, or null to sign in here with signInDemo. */
+ signInUrl(next?: string): Promise<string | null>;
  getSession(): Promise<Account | null>; getAccounts(): Promise<Account[]>; signInDemo(accountId?: string): Promise<Account>; signOut(): Promise<void>;
  getSettings(): Promise<Settings>; updateSettings(patch: Partial<Settings>): Promise<Settings>; resetWorkspace(): Promise<void>;
  listProjects(): Promise<Project[]>; getProject(id: string): Promise<Project>; createProject(input: ProjectInput): Promise<Project>; updateProject(id: string, patch: DraftPatch, expectedRevision: number): Promise<Project>; deleteProject(id: string): Promise<void>;
