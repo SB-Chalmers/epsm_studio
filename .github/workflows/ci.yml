@@ -17,7 +17,6 @@ jobs:
     timeout-minutes: 15
     steps:
     - uses: actions/checkout@v4
-    - uses: SB-Chalmers/epsm/.github/actions/agent-artefact-check@dev
     - uses: actions/setup-node@v4
       with:
         node-version: '22'
@@ -36,3 +35,7 @@ jobs:
       run: |
         python design/pocket-cad/scripts/check_assets.py
         python design/pocket-cad/scripts/sync_readme_assets.py --repos epsm_studio --check
+  artefacts:
+    uses: SB-Chalmers/epsm_development/.github/workflows/artefact-check.yml@dev
+    with:
+      handbook-ref: dev
