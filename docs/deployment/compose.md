@@ -42,6 +42,9 @@ or 443, though, so on one host staging needs a certificate from Chalmers IT,
 its own IP address, or a shared front proxy. This is decided on Studio day
 (#61).
 
+To replace the old deployment on epsm.chalmers.se, follow the
+[cutover runbook](cutover.md).
+
 ## Releasing a version
 
 1. Put the new image digests in the env file.
