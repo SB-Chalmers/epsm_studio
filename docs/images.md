@@ -1,12 +1,12 @@
 # Container images
 
 Studio is delivered as container images on the GitHub Container Registry.
-Today there is one image, the frontend. The backend and worker images are added
-to the same workflow when those services exist.
+The worker image is added to the same workflow with #89.
 
 | Image | What it is |
 | --- | --- |
 | `ghcr.io/sb-chalmers/epsm-studio-frontend` | The built Studio app, served by unprivileged nginx on port 8080 |
+| `ghcr.io/sb-chalmers/epsm-studio-backend` | The Django service on gunicorn, port 8000, as a non-root user. Run `python manage.py migrate` as a release step |
 
 ## When images are published
 
@@ -16,7 +16,7 @@ release tag such as `v0.1.0` is pushed. Pull requests and merges into `dev` or
 
 Each run publishes three tags: the version (`0.1.0`), the minor line (`0.1`) and
 the full commit (`sha-…`). It also records the image digest in the job summary
-and in a `digest-frontend` workflow artifact, and attaches a build provenance
+and in a `digest-<image>` workflow artifact, and attaches a build provenance
 attestation to the image. Deploy by digest, not by tag:
 
 ```sh

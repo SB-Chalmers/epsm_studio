@@ -23,10 +23,12 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        # The backend and worker images join this list when those services exist.
+        # The worker image joins this list with #89.
         include:
         - image: frontend
           dockerfile: frontend/Dockerfile
+        - image: backend
+          dockerfile: backend/Dockerfile
     steps:
     - uses: actions/checkout@v4
     - uses: docker/setup-buildx-action@v3
