@@ -52,3 +52,6 @@ Thumbs.db
 *.swp
 *.swo
 backend/var/
+
+# Server env files hold secrets; only the .example files are committed
+deploy/env/*.env
