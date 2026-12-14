@@ -3,8 +3,8 @@
 Run commands from the repository root unless stated otherwise.
 
 This branch contains the fresh Studio rebuild: an interactive frontend prototype
-from demo login through project authoring, baseline evaluation, scenario studies,
-results and export. It applies the Pocket CAD light theme, supports geographic
+from demo login through project authoring to setting up a study and downloading
+its study bundle. It applies the Pocket CAD light theme, supports geographic
 drawing and the EPSM Viewer, and saves account-scoped work in this browser.
 Authentication, evidence, weather and calculations are clearly labelled
 illustrations. There is no backend, real SSO or scientific execution yet.

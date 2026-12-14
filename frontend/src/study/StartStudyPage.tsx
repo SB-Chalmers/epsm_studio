@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { useStudio } from '../state/StudioContext';
 import { EmptyState, Notice, PageHeading } from '../components/UI';
 import { isStudyIntent, recipesFor, studyIntents, type StudyRecipe } from './recipes';
+import { intentIcons } from './intentIcons';
 import { studyStore } from './studyStore';
 import './study.css';
 
@@ -43,8 +44,8 @@ export function StartStudyPage() {
       <PageHeading eyebrow="NEW STUDY" title="What do you want to find out?" description="Pick one. You can change the details of your study later."/>
       <ul className="study-choices">
         {studyIntents.map(item => <li key={item.id}>
-          <Link className="study-choice" to={`/studies/new?intent=${item.id}${requestedProject ? `&project=${requestedProject}` : ''}`}>
-            <strong>{item.title}</strong><span>{item.description}</span><ArrowRight size={16} aria-hidden="true"/>
+          <Link className="study-choice study-choice--icon" to={`/studies/new?intent=${item.id}${requestedProject ? `&project=${requestedProject}` : ''}`}>
+            <img src={intentIcons[item.id]} alt=""/><strong>{item.title}</strong><span>{item.description}</span><ArrowRight size={16} aria-hidden="true"/>
           </Link>
         </li>)}
       </ul>

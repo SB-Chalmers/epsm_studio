@@ -2,7 +2,7 @@
 
 React, TypeScript and Vite prototype for EPSM Studio. Follow the complete workflow
 with clearly labelled demonstration data: demo CID login, custom or map-selected
-projects, building preparation, baseline, scenario studies, results and export.
+projects, building preparation, and studies that end with a study bundle download.
 Projects and recoverable drafts are saved in account-scoped IndexedDB in this
 browser. This is demonstration isolation, not server authorisation.
 

@@ -6,8 +6,7 @@ the complete research workflow reviewable before adding production services.
 ## What works
 
 The Pocket CAD light theme, bundled canonical fonts/icons and responsive shell
-cover login, home, aggregate system status, projects, materials, settings and
-about. CID login enters a demonstration account without an identity-provider
+cover login, home, projects, materials, settings and about. CID login enters a demonstration account without an identity-provider
 request. The footer identifies illustrative data and browser storage throughout.
 
 Project setup supports hypothetical metre-grid drawing, actual-site geographic
@@ -26,24 +25,16 @@ conflicting EPC evidence, individual assignments, fill-missing group edits,
 explicit replacement summaries and override reset. Construction layers are
 read-only. An EPC observation is comparison evidence, not modelled energy.
 
-Baseline and study jobs deterministically play queued/running/completed/failed/
-cancelled states. RC requires explicit acknowledgement that context and self
-shading are omitted. EnergyPlus is an alternative demonstration selection.
-Weather includes TMY, AMY and labelled illustrative future choices. Defaults come
-from the active account, with a 50-year carbon period initially.
-
-Weather, renovation, robust and custom templates expose an inspectable finite
-scenario grid. Catalogue measures can form named packages. Scenario combinations,
-building cases, compatible baseline reuse, new executions and retry attempts are
-reported separately. Robust packages rank by worst total carbon across weather;
-their chart shows the corresponding worst-weather point and a Pareto frontier.
-Missing carbon remains incomplete. Failed/cancelled rows remain inspectable.
-
-Annual/monthly energy, a **168-hour illustrative sample**, carbon, portfolio and
-building filters, scenario tables and case inspectors link to the retained run.
-JSON, summary CSV, hourly-sample CSV and HTML report exports carry units,
-illustrative labels, assumptions and revision identities. The hourly sample is
-not a full annual series.
+Studies start from one question on Home or a project: Assess, Compare or
+Explore. Each leads to its recipes, and each recipe starts an epsm_studies
+`epsm-study-spec/1` document whose workflow is written the way
+`WorkflowSpec.template()` writes it. The study notebook walks through numbered
+steps, one control per value, and ends with **Download study bundle**: one JSON
+file that `StudySpec.from_dict()` reads. A project's **Studies** tab lists its
+saved studies. The prototype's made-up baseline runs, job queue, results pages
+and server telemetry are removed. Running studies from Studio comes with the
+backend and workers (see the [plan](plan.md)), and will start from the same
+study document.
 
 ## Storage and evaluation identities
 
@@ -56,11 +47,8 @@ current account's workspace. Browser storage can be cleared by the browser and
 does not establish a security boundary or a server save.
 
 Authoring recovery is separate from committing an input revision. Saving changed
-inputs increments the project revision. Baselines retain building snapshots;
-studies retain their baseline revision, complete scenario membership, package
-choices and attempts. Later edits mark results as older without rewriting them
-or changing their historical reuse ledger. Retries are attempts, not extra
-scenario cases.
+inputs increments the project revision. Study drafts are saved per account and
+project, one record per study.
 
 Studio consumes the built `epsm_viewer` artifact pinned under
 [`frontend/vendor/`](../../frontend/vendor/README.md), including source revision,
@@ -73,15 +61,14 @@ API remains future Viewer work.
 ## Verification and integration boundary
 
 Unit/component checks cover ownership, recovery, revisions, geometry/readiness,
-EPC/bulk edits, counting/reuse, Pareto and robust comparisons, exports and study
-drafting. Playwright journeys cover custom/map setup, reload, account switching,
-preferences, baseline/study submission, retry/cancellation and export. Responsive
-screenshots and keyboard/reduced-motion checks supplement these journeys. CI also
-builds the frontend and checks the existing canonical design assets.
+EPC/bulk edits, the study document and bundle, and the study entry points.
+Playwright journeys cover custom/map setup, reload, account switching, the
+catalogue, and starting a study through to downloading its bundle. CI builds the
+frontend and checks the canonical design assets.
 
 There are no live Python calculations, building-data requests, SAML handoffs,
 weather generation, production queue or server-resource inspection. All evidence,
-catalogue entries, job outcomes and resource readings are illustrative. The
+and catalogue entries are illustrative. The
 OpenFreeMap basemap is the only public data service used by the prototype;
 attribution remains visible.
 
