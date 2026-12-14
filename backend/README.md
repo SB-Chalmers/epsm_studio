@@ -64,6 +64,10 @@ directory, then each case runs in its own process with a time limit.
 - **Limits:** runs waiting or running per person, cases per run, and time per
   case, all set below.
 - Each run records the EPSM package versions that carried it out.
+- **Weather:** a study names a year of SMHI measured weather at the project's
+  location. The worker fetches it with smhi2epw when the run starts, so worker
+  containers need outbound HTTPS to `opendata-download-metobs.smhi.se`,
+  `opendata-download-metanalys.smhi.se` and, for gaps, `archive-api.open-meteo.com`.
 
 The worker image installs the EPSM packages pinned in
 `worker/epsm-packages.json`, the revisions epsm's `compatibility.json` tested

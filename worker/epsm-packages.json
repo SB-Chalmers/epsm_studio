@@ -6,6 +6,7 @@
     "epsm_core": "8a260726e354b049e7459aeb7c167aeca4e6ef5d",
     "epsm_rc": "59102e13e3eeb3bd6ea461ceab6e8b492aeade99",
     "epsm_lca": "0c996ac87e6d818136f119e861b08ad9f048fafc",
-    "epsm_workflows": "7249101c9ac8a3500da86ab94ca4f97d71dd1d53"
+    "epsm_workflows": "7249101c9ac8a3500da86ab94ca4f97d71dd1d53",
+    "smhi2epw": "6792b2a4d1bc6a7bdcd1bd77b35dd0ff704f2b29"
   }
 }

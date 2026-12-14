@@ -25,7 +25,7 @@
 .epsm-pocket-cad .study-step-actions > :only-child { margin-left: auto; }
 @media (max-width: 720px) {
   .epsm-pocket-cad .study-layout { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  .epsm-pocket-cad .study-steps { grid-auto-flow: column; overflow-x: auto; }
+  .epsm-pocket-cad .study-steps { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
   .epsm-pocket-cad .study-layout > nav { min-width: 0; }
   .epsm-pocket-cad .study-summary > div { grid-template-columns: 1fr; gap: 4px; }
 }
