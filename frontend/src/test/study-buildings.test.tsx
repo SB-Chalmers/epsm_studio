@@ -36,11 +36,26 @@ beforeEach(() => { memory.clear(); client.buildings = []; });
 afterEach(cleanup);
 
 describe('the buildings a study covers', () => {
-  it('writes a drawn source with the footprint in metres, storeys and storey height', () => {
+  it('writes a drawn source with the footprint in metres, storeys, storey height and what the building is', () => {
     expect(subjectFor(drawn())).toEqual({
       id: 'b-drawn', building: null,
-      source: { kind: 'drawn', footprint: { exterior: [[0, 0], [20, 0], [20, 12], [0, 12]], holes: [] }, geometry: { storeys: 3, storey_height_m: 3 } },
+      source: {
+        kind: 'drawn', footprint: { exterior: [[0, 0], [20, 0], [20, 12], [0, 12]], holes: [] }, geometry: { storeys: 3, storey_height_m: 3 },
+        model: { type: 'multi_family', construction_year: 1980, heating: 'district_heat', ventilation: 'F' },
+      },
     });
+  });
+
+  it('maps the heating and fabric the Buildings page holds', () => {
+    const edited = (changes: Partial<Record<'heating' | 'fabric' | 'ventilation', string | null>>): Building => {
+      const building = drawn();
+      for (const [key, value] of Object.entries(changes)) building.fields[key as 'heating'] = { value: value ?? null, origin: 'override', source: '' };
+      return building;
+    };
+    const model = (building: Building) => (subjectFor(building).source as { model: Record<string, unknown> }).model;
+    expect(model(edited({ heating: 'Heat pump', fabric: 'advanced', ventilation: 'ftx' }))).toEqual({ type: 'multi_family', construction_year: 1980, heating: 'heat_pump', ventilation: 'FTX', renovation_state: 'advanced' });
+    expect(model(edited({ heating: 'fuel', ventilation: 'Natural' }))).toEqual({ type: 'multi_family', construction_year: 1980, heating: 'fuel' });
+    expect(buildingChoice(edited({ heating: 'Solar panels' })).problem).toBe('Add its heating on the Buildings page first.');
   });
 
   it('measures map buildings in metres from their own centre, north up', () => {
@@ -55,6 +70,8 @@ describe('the buildings a study covers', () => {
     expect(buildingChoice(demoBuilding(3)).problem).toBe('Add its height and number of storeys on the Buildings page first.');
     expect(buildingChoice(demoBuilding(8)).problem).toMatch(/different heights/);
     expect(buildingChoice(demoBuilding(0)).problem).toBeNull();
+    const generic = { ...drawn(), fields: { ...drawn().fields, function: { value: 'generic', origin: 'override' as const, source: '' }, year: { value: null, origin: 'missing' as const, source: '' } } };
+    expect(buildingChoice(generic).problem).toBe('Add its function (single-family, multi-family, office or school) and construction year on the Buildings page first.');
   });
 
   it('adds and removes buildings, and drops the field when none are left', () => {

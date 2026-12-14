@@ -61,7 +61,7 @@ class FakeEngine:
                     "requirements": [],
                     "annual_delivered_energy_kwh": 1000.0 + index,
                     "delivered_by_carrier": {"district_heating": 1000.0 + index},
-                    "scalars": {},
+                    "scalars": {"space_heating_demand_kwh": 1200.0},
                     "units": {},
                 }
             records.append(

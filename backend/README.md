@@ -80,8 +80,8 @@ directory, then each case runs in its own process with a time limit.
   `opendata-download-metanalys.smhi.se` and, for gaps, `archive-api.open-meteo.com`.
 
 The worker image installs the EPSM packages pinned in
-`worker/epsm-packages.json`, the revisions epsm's `compatibility.json` tested
-together. Some of those repositories are private, so building the image needs a
+`worker/epsm-packages.json`: dev revisions tested together for Studio's drawn
+buildings (the file's comment says which). Some of those repositories are private, so building the image needs a
 token that can read them (`EPSM_PACKAGES_TOKEN` in CI, `GITHUB_TOKEN` for
 compose).
 

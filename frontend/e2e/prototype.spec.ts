@@ -215,9 +215,9 @@ test('start a study from Home, pick buildings and engines, and download the stud
   await page.getByRole('button', { name: 'Continue to buildings' }).click();
   await page.getByRole('checkbox', { name: /Landala 01/ }).check();
   await page.getByRole('button', { name: 'Continue to versions' }).click();
-  await page.getByRole('checkbox', { name: /Window U-value/ }).check();
-  await page.getByLabel('Window U-value, version 1').fill('0.8');
-  await page.getByLabel('Window U-value, version 1').blur();
+  await page.getByRole('checkbox', { name: /Air leakage/ }).check();
+  await page.getByLabel('Air leakage, version 1').fill('0.8');
+  await page.getByLabel('Air leakage, version 1').blur();
   await page.getByRole('button', { name: 'Add a value' }).click();
   await expect(page.getByRole('status').filter({ hasText: '3 versions of each building' })).toBeVisible();
   await captureBoth(page, 'study-versions');
@@ -234,8 +234,8 @@ test('start a study from Home, pick buildings and engines, and download the stud
   const bundle = JSON.parse(await readFile(await file.path(), 'utf8'));
   expect(bundle.workflow).toMatchObject({ format: 'epsm-workflow/1', template: 'comparative', engines: ['epsm_rc', 'energyplus'] });
   expect(bundle.workflow.weather).toEqual([expect.objectContaining({ request: expect.objectContaining({ kind: 'amy_batch', provider: 'smhi', years: [new Date().getFullYear() - 1] }) })]);
-  expect(bundle.workflow.parameters).toEqual([{ binding: 'facade.glazing.u_value_w_m2k', kind: 'categorical', choices: [0.8, 0.9] }]);
-  expect(bundle.workflow.subjects).toEqual([expect.objectContaining({ id: 'gbg-1', building: null, source: expect.objectContaining({ kind: 'drawn' }) })]);
+  expect(bundle.workflow.parameters).toEqual([{ binding: 'hvac.airflow.envelope_infiltration_l_s_m2', kind: 'categorical', choices: [0.8, 0.3] }]);
+  expect(bundle.workflow.subjects).toEqual([expect.objectContaining({ id: 'gbg-1', building: null, source: expect.objectContaining({ kind: 'drawn', model: expect.objectContaining({ type: 'multi_family', heating: 'district_heat' }) }) })]);
   await page.goto('/home');
   await expect(page.getByRole('row', { name: /Window comparison/ })).toBeVisible();
 });

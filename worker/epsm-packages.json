@@ -1,12 +1,13 @@
 {
-  "comment": "EPSM packages in the worker image, at the revisions epsm's compatibility.json tested together (epsm dev, 14 Dec 2026). Update all of them together from that file.",
+  "comment": "EPSM packages in the worker image: the dev revisions that run Studio's drawn buildings through epsm's ubem_v1 assembly (epsm#140, epsm_workflows#65), tested together locally on 14 Dec 2026 with EnergyPlus 24.2. epsm_rc is the compatibility-candidate head. Update all of them together.",
   "packages": {
-    "epsm": "d957da7ee380a3d63bfbe79ea70578f80e18a736",
-    "epsm_data": "fc782815d4031364e392d9874d5ed892f4be1221",
-    "epsm_core": "8a260726e354b049e7459aeb7c167aeca4e6ef5d",
-    "epsm_rc": "59102e13e3eeb3bd6ea461ceab6e8b492aeade99",
-    "epsm_lca": "0c996ac87e6d818136f119e861b08ad9f048fafc",
-    "epsm_workflows": "7249101c9ac8a3500da86ab94ca4f97d71dd1d53",
-    "smhi2epw": "6792b2a4d1bc6a7bdcd1bd77b35dd0ff704f2b29"
+    "epsm": "26bb58ed305372003e80c150318ad4576037a574",
+    "epsm_data": "2d45eba1d4b8e019c574a5b537f016ca4e7a411e",
+    "epsm_core": "3c50b2bc8919e03459b60429570174e3a451184b",
+    "epsm_rc": "dcb47ba9e8a5ce8919e84017822d7f2d7e55af00",
+    "epsm_lca": "6e2c2e1265e52672a16e251df44684b1973fb23a",
+    "epsm_db": "25798791ea49f9d0063beb6b4482abfa7375b535",
+    "epsm_workflows": "d2022ae90da6640c6adf5e009731cd7caea5b21f",
+    "smhi2epw": "02ed701d33b1463721c4437cfe1f1888ed95d71f"
   }
 }

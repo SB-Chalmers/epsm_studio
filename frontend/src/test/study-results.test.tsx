@@ -57,14 +57,16 @@ describe('the run and results step', () => {
   it('shows one row per case with its energy or why it failed, and the downloads', async () => {
     server.runs = [run('failed', { reason: '1 of 2 cases failed.' })];
     server.cases = [
-      { index: 0, buildingId: 'b1', scenarioId: 'baseline', engine: 'epsm_rc', weatherId: 'smhi-2024', status: 'succeeded', error: '', annualDeliveredEnergyKwh: 12345.6, deliveredByCarrierKwh: {}, complete: true, boundary: 'space_heating_and_fans', hasFiles: true },
-      { index: 1, buildingId: 'b1', scenarioId: 'baseline', engine: 'energyplus', weatherId: 'smhi-2024', status: 'failed', error: 'EnergyPlus is not installed', annualDeliveredEnergyKwh: null, deliveredByCarrierKwh: {}, complete: null, boundary: '', hasFiles: false },
+      { index: 0, buildingId: 'b1', scenarioId: 'baseline', engine: 'epsm_rc', weatherId: 'smhi-2024', status: 'succeeded', error: '', heatingDemandKwh: 15000, annualDeliveredEnergyKwh: 12345.6, missing: [], deliveredByCarrierKwh: {}, complete: true, boundary: 'space_heating_and_fans', hasFiles: true },
+      { index: 1, buildingId: 'b1', scenarioId: 'baseline', engine: 'energyplus', weatherId: 'smhi-2024', status: 'failed', error: 'EnergyPlus is not installed', heatingDemandKwh: null, annualDeliveredEnergyKwh: null, missing: [], deliveredByCarrierKwh: {}, complete: null, boundary: '', hasFiles: false },
+      { index: 2, buildingId: 'b1', scenarioId: 'sample-000000', engine: 'energyplus', weatherId: 'smhi-2024', status: 'succeeded', error: '', heatingDemandKwh: 82100, annualDeliveredEnergyKwh: null, missing: ['Ventilation fan electricity is missing or invalid'], deliveredByCarrierKwh: {}, complete: false, boundary: 'space_heating', hasFiles: true },
     ];
     renderResults();
     expect(await screen.findByText('1 of 2 cases failed.')).toBeInTheDocument();
     const rows = await screen.findAllByRole('row');
-    expect(rows[1]).toHaveTextContent('Landala 01As it isEPSM RC12,346');
+    expect(rows[1]).toHaveTextContent('Landala 01As it isEPSM RC15,00012,346');
     expect(rows[2]).toHaveTextContent('Failed: EnergyPlus is not installed');
+    expect(rows[3]).toHaveTextContent('82,100Not available: Ventilation fan electricity is missing or invalid');
     expect(screen.getByRole('link', { name: 'Download results (CSV)' })).toHaveAttribute('href', '/api/runs/r1/results.csv');
     expect(screen.getByRole('link', { name: 'Download result files' })).toHaveAttribute('href', '/api/runs/r1/files.zip');
     expect(screen.getByText('Calculated with epsm_rc 0.12.0.')).toBeInTheDocument();

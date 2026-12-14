@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { createStudyStore } from '../study/store';
+import { STUDY_OUTPUTS } from '../study/document';
 import { recipesFor, studyRecipes } from '../study/recipes';
 
 const { memory, storage } = vi.hoisted(() => {
@@ -47,9 +48,9 @@ describe('study store', () => {
     let n = 0;
     const store = createStudyStore(storage, () => new Date(`2026-11-30T08:0${n}:00Z`), () => `id${++n}`);
     const first = await store.create('p1', 'compare');
-    expect(first.document.workflow).toEqual({ format: 'epsm-workflow/1', template: 'comparative', baseline: true, sampling: { method: 'grid' } });
+    expect(first.document.workflow).toEqual({ format: 'epsm-workflow/1', template: 'comparative', baseline: true, sampling: { method: 'grid' }, outputs: STUDY_OUTPUTS });
     const assess = await store.create('p1', 'assess');
-    expect(assess.document.workflow).toEqual({ format: 'epsm-workflow/1', template: 'lhs', sampling: { method: 'explicit' } });
+    expect(assess.document.workflow).toEqual({ format: 'epsm-workflow/1', template: 'lhs', sampling: { method: 'explicit' }, outputs: STUDY_OUTPUTS });
     expect((await store.list('p1')).map(s => s.id)).toEqual(['id2', 'id1']);
     expect(await store.list('p2')).toEqual([]);
     await store.save({ ...first, document: { ...first.document, metadata: { name: 'Renamed' } } });
@@ -129,20 +130,20 @@ describe('the study steps', () => {
     expect(await screen.findByRole('heading', { name: 'Buildings' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Continue to inputs' }));
     expect(await screen.findByRole('heading', { name: 'Inputs' })).toBeInTheDocument();
-    await user.click(screen.getByRole('checkbox', { name: /Window U-value/ }));
-    const highest = await screen.findByLabelText('Window U-value, highest');
+    await user.click(screen.getByRole('checkbox', { name: /Air leakage/ }));
+    const highest = await screen.findByLabelText('Air leakage, highest');
     await user.clear(highest);
     await user.type(highest, '2');
     await user.tab();
     await waitFor(async () => expect((await studyStore.get('p1', study.id)).document.workflow).toMatchObject({
-      parameters: [{ binding: 'facade.glazing.u_value_w_m2k', min: 0.5, max: 2 }],
+      parameters: [{ binding: 'hvac.airflow.envelope_infiltration_l_s_m2', min: 0.1, max: 2 }],
       sampling: { samples: 20 },
     }));
-    const lowest = screen.getByLabelText('Window U-value, lowest');
+    const lowest = screen.getByLabelText('Air leakage, lowest');
     await user.clear(lowest);
-    await user.type(lowest, '0.3');
+    await user.type(lowest, '-1');
     await user.tab();
-    expect(await screen.findByRole('alert')).toHaveTextContent('Window U-value: keep the range between 0.5 and 6.');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Air leakage: keep the range between 0 and 2.');
     await user.click(screen.getByRole('button', { name: 'Continue to weather' }));
     expect(await screen.findByRole('heading', { name: 'Weather' })).toBeInTheDocument();
     const year = new Date().getFullYear() - 1;

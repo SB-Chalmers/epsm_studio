@@ -31,7 +31,11 @@ export interface RunCase {
   weatherId: string;
   status: 'succeeded' | 'failed' | 'unfinished';
   error: string;
+  /** Annual space-heating demand, when the result covers a whole year. */
+  heatingDemandKwh: number | null;
   annualDeliveredEnergyKwh: number | null;
+  /** What the model still lacks for complete delivered energy, in the packages' words. */
+  missing: string[];
   deliveredByCarrierKwh: Record<string, number>;
   complete: boolean | null;
   boundary: string;
