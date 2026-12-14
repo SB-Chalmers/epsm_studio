@@ -1,19 +1,52 @@
-# Planned Studio backend
+# Studio backend
 
-No backend service is implemented in this baseline. This directory reserves the
-location for the new Django application; it contains no legacy server code.
+The Django service behind Studio: accounts, and next private projects and
+studies (#87), sign-in (#88) and simulation jobs (#89). It follows the
+[architecture](../docs/rebuild/architecture.md).
 
-Follow the [delivery plan](../docs/rebuild/plan.md). The next backend increment
-introduces PostgreSQL, the initial user/identity model, sessions, migrations and a
-health endpoint. SAML login, private projects, a versioned Data catalogue and
-central simulation dispatch follow as separately checked increments.
+What it does today:
 
-Studio owns authentication, account permissions, application records and job
-scheduling. The future worker calls installed EPSM packages through public APIs;
-it does not reimplement their calculations. Add queue and worker code only at the
-simulation milestones. Credentials, private keys and runtime files stay outside
-source and images.
+- Accounts, each linked to one or more external identities (IdP issuer plus a
+  stable subject). The first validated sign-in creates the account, and later
+  ones reuse it (`accounts/identity.py`).
+- `GET /api/health` answers when the process is up. `GET /api/ready` answers
+  200 only when PostgreSQL is reachable and every migration is applied.
 
-There is no server command, Python dependency environment or database migration
-to run yet. The frontend prototype runs independently with browser storage and
-clearly labelled demonstration data.
+## Configuration
+
+All settings come from environment variables (`studio/settings.py`):
+
+| Variable | Needed on | Meaning |
+| --- | --- | --- |
+| `STUDIO_ENV` | all | `development`, `test`, `staging` or `production` |
+| `DJANGO_SECRET_KEY` | staging, production | Session signing key |
+| `DJANGO_ALLOWED_HOSTS` | staging, production | Comma-separated host names |
+| `DATABASE_URL` | staging, production | `postgres://user:password@host:5432/name` |
+| `DJANGO_CSRF_TRUSTED_ORIGINS` | when served over HTTPS | For example `https://epsm.chalmers.se` |
+
+Staging and production refuse to start when a required variable is missing.
+Secrets never go in Git or in images.
+
+## Run and test
+
+Use Python 3.13 and a local PostgreSQL, for example from the dev compose file:
+
+```sh
+docker compose -f deploy/compose.dev.yml up -d db
+cd backend
+python -m venv .venv && . .venv/bin/activate
+pip install -e '.[dev]'
+python manage.py migrate
+python -m pytest
+```
+
+To run everything in containers:
+
+```sh
+docker compose -f deploy/compose.dev.yml up --build
+docker compose -f deploy/compose.dev.yml run --rm backend python manage.py migrate
+```
+
+Migrations never run when a container starts. Run them as a deliberate release
+step. Pull requests that change `backend/` run the **Backend checks** workflow:
+ruff, a missing-migration check and the tests against PostgreSQL.
