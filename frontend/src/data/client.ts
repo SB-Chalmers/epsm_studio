@@ -2,10 +2,10 @@
 import { openDB } from 'idb';
 import type { Account, DraftPatch, Project, Settings, StudioClient } from '../domain/types';
 import { accounts, catalogue, defaultSettings, sample, seedProjects } from './fixtures';
+import { createHttpStudioClient } from './httpClient';
 
-export class StudioError extends Error {
-  constructor(public code: 'AUTH_REQUIRED' | 'NOT_FOUND' | 'REVISION_CONFLICT' | 'INVALID_INPUT', message: string) { super(message); this.name = 'StudioError'; }
-}
+export { StudioError } from './errors';
+import { StudioError } from './errors';
 interface Workspace { version: 1; sessionId: string | null; projects: Project[]; settings: Record<string, Settings>; drafts: Record<string, Record<string, unknown>>; }
 interface ClientOptions { databaseName?: string; now?: () => number; }
 const copy = <T,>(value: T): T => structuredClone(value);
@@ -53,6 +53,7 @@ export function createStudioClient(options: ClientOptions = {}): StudioClient {
   function projectFor(state: Workspace, id: string): Project { const account = owner(state); const project = state.projects.find(item => item.id === id && item.ownerId === account.id); if (!project) throw new StudioError('NOT_FOUND', 'Project not found in your workspace.'); return project; }
   function touch(project: Project) { project.updatedAt = new Date(now()).toISOString(); }
   return {
+    kind: 'demo',
     getSession: () => transact(state => accounts.find(account => account.id === state.sessionId) ?? null),
     drafts: createStudioDrafts(options),
     getAccounts: () => transact(() => accounts),
@@ -70,7 +71,9 @@ export function createStudioClient(options: ClientOptions = {}): StudioClient {
     getSampleBuildings: () => transact(() => sample),
   };
 }
-export const studioClient = createStudioClient();
+/** Server builds set VITE_STUDIO_API=server; every other build is the browser demo. */
+export const serverMode = import.meta.env.VITE_STUDIO_API === 'server';
+export const studioClient: StudioClient = serverMode ? createHttpStudioClient() : createStudioClient();
 
 
 export interface StudioDrafts {

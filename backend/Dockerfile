@@ -10,6 +10,7 @@ COPY backend/pyproject.toml ./
 COPY backend/studio ./studio
 COPY backend/accounts ./accounts
 COPY backend/health ./health
+COPY backend/workspace ./workspace
 RUN python -m venv /venv && /venv/bin/pip install .
 
 FROM python:3.13-slim

@@ -12,6 +12,7 @@ export interface Project { id: string; ownerId: string; name: string; descriptio
 export type ProjectInput = Pick<Project, 'name' | 'route' | 'siteType'> & Partial<Pick<Project, 'description' | 'location' | 'contextPreset' | 'targetBoundary' | 'contextBoundary' | 'buildings' | 'contextBuildings'>>;
 export type DraftPatch = Partial<Pick<Project, 'name' | 'description' | 'location' | 'contextPreset' | 'targetBoundary' | 'contextBoundary' | 'buildings' | 'contextBuildings'>>;
 export interface StudioClient {
+ kind: 'demo' | 'server';
  drafts: { get<T>(key: string): Promise<T | null>; set<T>(key: string, value: T): Promise<void>; remove(key: string): Promise<void> };
  getSession(): Promise<Account | null>; getAccounts(): Promise<Account[]>; signInDemo(accountId?: string): Promise<Account>; signOut(): Promise<void>;
  getSettings(): Promise<Settings>; updateSettings(patch: Partial<Settings>): Promise<Settings>; resetWorkspace(): Promise<void>;

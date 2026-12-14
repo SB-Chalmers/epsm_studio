@@ -11,7 +11,10 @@ RUN npm ci --no-audit --no-fund
 COPY LICENSE.md /src/LICENSE.md
 COPY design /src/design
 COPY frontend ./
-RUN npm run build
+# server: talk to the Studio backend at /api (the reverse proxy routes it).
+# demo: the browser-only demonstration that keeps everything in IndexedDB.
+ARG STUDIO_API=server
+RUN VITE_STUDIO_API="${STUDIO_API}" npm run build
 
 FROM nginxinc/nginx-unprivileged:1.29-alpine
 ARG VERSION=dev
