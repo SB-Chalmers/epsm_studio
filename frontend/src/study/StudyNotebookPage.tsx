@@ -1,0 +1,113 @@
+// SPDX-License-Identifier: MIT
+import { useEffect, useState } from 'react';
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
+import { ArrowLeft, ArrowRight, Download } from 'lucide-react';
+import { EmptyState, Notice, PageHeading } from '../components/UI';
+import { downloadStudyBundle, studyBundleFilename } from './bundle';
+import { findRecipe } from './recipes';
+import type { SavedStudy } from './store';
+import { studyStore } from './studyStore';
+import './study.css';
+
+export interface StudyStep {
+  id: string;
+  title: string;
+  instruction: string;
+}
+
+/** The steps of a study, in the order a student works through them. */
+export const studySteps: StudyStep[] = [
+  { id: 'question', title: 'Your question', instruction: 'Name your study and write the question you want it to answer.' },
+  { id: 'download', title: 'Download', instruction: 'Download your study bundle. It is one file that you can hand in or run later.' },
+];
+
+export function StudyNotebookPage() {
+  const { id: projectId = '', studyId = '', step = '' } = useParams();
+  const navigate = useNavigate();
+  const [study, setStudy] = useState<SavedStudy | null>(null);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    let live = true;
+    setStudy(null); setError('');
+    studyStore.get(projectId, studyId).then(found => { if (live) setStudy(found); }, (e: unknown) => { if (live) setError(e instanceof Error ? e.message : 'The study could not be opened.'); });
+    return () => { live = false; };
+  }, [projectId, studyId]);
+
+  const index = studySteps.findIndex(item => item.id === step);
+  if (index < 0) return <Navigate to={`/projects/${projectId}/studies/${studyId}/${studySteps[0].id}`} replace/>;
+  if (error) return <EmptyState title="Study not found" action={<Link className="pc-button" to={`/projects/${projectId}`}>Back to the project</Link>}>{error}</EmptyState>;
+  if (!study) return <p role="status">Opening your study…</p>;
+
+  const current = studySteps[index];
+  const next = studySteps[index + 1];
+  const previous = studySteps[index - 1];
+  const base = `/projects/${projectId}/studies/${studyId}`;
+  const recipe = findRecipe(study.recipeId);
+  async function update(change: (document: SavedStudy['document']) => SavedStudy['document']) {
+    if (!study) return;
+    const changed = { ...study, document: change(study.document) };
+    setStudy(changed);
+    try { setStudy(await studyStore.save(changed)); setError(''); } catch (e) { setError(e instanceof Error ? e.message : 'Your change could not be saved.'); }
+  }
+
+  return <div className="study-notebook">
+    <Link className="text-link" to={`/projects/${projectId}`}><ArrowLeft size={14}/>Back to the project</Link>
+    <PageHeading eyebrow={recipe?.title.toUpperCase() ?? 'STUDY'} title={study.document.metadata.name || 'Untitled study'}/>
+    <div className="study-layout">
+      <nav aria-label="Study steps">
+        <ol className="study-steps">
+          {studySteps.map((item, position) => <li key={item.id}>
+            <Link to={`${base}/${item.id}`} aria-current={item.id === current.id ? 'step' : undefined}><span>{position + 1}</span>{item.title}</Link>
+          </li>)}
+        </ol>
+      </nav>
+      <section className="study-step" aria-labelledby="study-step-title">
+        <p className="eyebrow">STEP {index + 1} OF {studySteps.length}</p>
+        <h2 id="study-step-title">{current.title}</h2>
+        <p className="study-instruction">{current.instruction}</p>
+        {current.id === 'question' && <QuestionStep study={study} onChange={update}/>}
+        {current.id === 'download' && <DownloadStep study={study}/>}
+        <div className="study-step-actions">
+          {previous && <Link className="pc-button" to={`${base}/${previous.id}`}><ArrowLeft size={15}/>Back</Link>}
+          {next && <button type="button" className="pc-button pc-button--primary" onClick={() => navigate(`${base}/${next.id}`)}>Continue to {next.title.toLowerCase()}<ArrowRight size={15}/></button>}
+        </div>
+      </section>
+    </div>
+  </div>;
+}
+
+function QuestionStep({ study, onChange }: { study: SavedStudy; onChange: (change: (document: SavedStudy['document']) => SavedStudy['document']) => Promise<void> }) {
+  const [name, setName] = useState(study.document.metadata.name);
+  const [question, setQuestion] = useState(study.document.protocol.question);
+  const commitName = () => { if (name !== study.document.metadata.name) void onChange(document => ({ ...document, metadata: { ...document.metadata, name } })); };
+  const commitQuestion = () => { if (question !== study.document.protocol.question) void onChange(document => ({ ...document, protocol: { ...document.protocol, question } })); };
+  return <div className="study-fields">
+    <div className="pc-field">
+      <label htmlFor="study-name">Study name</label>
+      <input id="study-name" className="pc-input" value={name} onChange={event => setName(event.target.value)} onBlur={commitName}/>
+      {!name.trim() && <p className="pc-help" role="alert">Give your study a name.</p>}
+    </div>
+    <div className="pc-field">
+      <label htmlFor="study-question">Question</label>
+      <textarea id="study-question" className="pc-input" rows={3} value={question} onChange={event => setQuestion(event.target.value)} onBlur={commitQuestion}/>
+      <p className="pc-help">One clear question makes the next steps easier.</p>
+    </div>
+  </div>;
+}
+
+function DownloadStep({ study }: { study: SavedStudy }) {
+  const [error, setError] = useState('');
+  const download = () => {
+    try { downloadStudyBundle(study.document); setError(''); } catch (e) { setError(e instanceof Error ? e.message : 'The study could not be downloaded.'); }
+  };
+  return <div className="study-fields">
+    <dl className="study-summary">
+      <div><dt>Name</dt><dd>{study.document.metadata.name || '—'}</dd></div>
+      <div><dt>Question</dt><dd>{study.document.protocol.question || '—'}</dd></div>
+      <div><dt>File</dt><dd>{studyBundleFilename(study.document)}</dd></div>
+    </dl>
+    {error && <Notice tone="danger">{error}</Notice>}
+    <div><button type="button" className="pc-button pc-button--primary" onClick={download}><Download size={15}/>Download study bundle</button></div>
+    <p className="pc-help">Studio does not run studies yet. The file opens in the EPSM Python packages.</p>
+  </div>;
+}
