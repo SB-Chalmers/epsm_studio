@@ -129,20 +129,20 @@ describe('the study steps', () => {
     expect(await screen.findByRole('heading', { name: 'Buildings' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Continue to inputs' }));
     expect(await screen.findByRole('heading', { name: 'Inputs' })).toBeInTheDocument();
-    await user.click(screen.getByRole('checkbox', { name: /Window U-value/ }));
-    const highest = await screen.findByLabelText('Window U-value, highest');
+    await user.click(screen.getByRole('checkbox', { name: /Air leakage/ }));
+    const highest = await screen.findByLabelText('Air leakage, highest');
     await user.clear(highest);
     await user.type(highest, '2');
     await user.tab();
     await waitFor(async () => expect((await studyStore.get('p1', study.id)).document.workflow).toMatchObject({
-      parameters: [{ binding: 'facade.glazing.u_value_w_m2k', min: 0.5, max: 2 }],
+      parameters: [{ binding: 'hvac.airflow.envelope_infiltration_l_s_m2', min: 0.1, max: 2 }],
       sampling: { samples: 20 },
     }));
-    const lowest = screen.getByLabelText('Window U-value, lowest');
+    const lowest = screen.getByLabelText('Air leakage, lowest');
     await user.clear(lowest);
-    await user.type(lowest, '0.3');
+    await user.type(lowest, '-1');
     await user.tab();
-    expect(await screen.findByRole('alert')).toHaveTextContent('Window U-value: keep the range between 0.5 and 6.');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Air leakage: keep the range between 0 and 2.');
     await user.click(screen.getByRole('button', { name: 'Continue to weather' }));
     expect(await screen.findByRole('heading', { name: 'Weather' })).toBeInTheDocument();
     const year = new Date().getFullYear() - 1;

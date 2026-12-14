@@ -30,28 +30,22 @@ export interface StudyInput {
   start: number;
 }
 
+/**
+ * Only inputs that change a building assembled with epsm's ubem_v1 policy are
+ * offered. Window U-value and window-to-wall ratio come back when epsm_workflows
+ * applies them to record-assembled buildings (epsm_workflows#66): today they
+ * change the document but not the model.
+ */
 export const studyInputChoices: StudyInput[] = [
   {
-    binding: 'facade.glazing.u_value_w_m2k', title: 'Window U-value', unit: 'W/(m²·K)',
-    description: 'Heat loss through the windows. Lower is better insulated.', min: 0.5, max: 6, step: 0.1, start: 0.9,
-  },
-  {
-    binding: 'facade.default_wwr', title: 'Window-to-wall ratio', unit: 'fraction of wall',
-    description: 'How much of each wall is window, from 0 (none) to 0.9.', min: 0, max: 0.9, step: 0.05, start: 0.3,
-  },
-  {
-    binding: 'hvac.airflow.envelope_infiltration_ach', title: 'Air leakage', unit: 'air changes per hour',
-    description: 'Outdoor air leaking in through the building envelope.', min: 0, max: 3, step: 0.05, start: 0.3,
-  },
-  {
-    binding: 'hvac.airflow.sensible_recovery_effectiveness', title: 'Ventilation heat recovery', unit: 'fraction recovered',
-    description: 'Share of the exhaust air heat the ventilation recovers, from 0 to 1.', min: 0, max: 1, step: 0.05, start: 0.8,
+    binding: 'hvac.airflow.envelope_infiltration_l_s_m2', title: 'Air leakage', unit: 'L/(s·m²) of envelope',
+    description: 'Outdoor air leaking in through the building envelope, per square metre of envelope.', min: 0, max: 2, step: 0.05, start: 0.3,
   },
   {
     binding: 'geometry.orientation_deg', title: 'Orientation', unit: 'degrees',
     description: 'Rotation of the building clockwise from its drawn position.', min: 0, max: 360, step: 15, start: 90,
   },
-];
+]
 
 /** What Studio writes when an Explore study does not set a sample count. */
 export const DEFAULT_SAMPLES: Record<'ranges' | 'spread', number> = { ranges: 20, spread: 50 };
