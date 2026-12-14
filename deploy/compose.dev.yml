@@ -3,7 +3,7 @@
 #   docker compose -f deploy/compose.dev.yml run --rm backend python manage.py migrate
 # Open http://127.0.0.1:8080. The proxy sends /api to the backend and the rest
 # to the frontend, as the staging and production proxy will.
-# Staging and production use deploy/compose.yml (#91), not this file.
+# Staging and production use deploy/compose.yml (docs/deployment/compose.md), not this file.
 name: epsm-studio-dev
 services:
   db:

@@ -49,3 +49,5 @@ The nginx settings are in [`deploy/frontend/nginx.conf`](../deploy/frontend/ngin
 
 The server set-up for epsm.chalmers.se (compose file, TLS, sign-in and the
 cutover from the old deployment) is separate work.
+
+To run the images on a server, see [deployment/compose.md](deployment/compose.md).
