@@ -1,13 +1,12 @@
 # Contributing to EPSM Studio
 
-This checkout is the fresh Studio rebuild. Read the [delivery plan](docs/rebuild/plan.md)
+Studio is being rebuilt from scratch. Read the [delivery plan](docs/rebuild/plan.md)
 and [architecture](docs/rebuild/architecture.md) before extending the application.
 Keep planned capabilities distinct from implemented behaviour.
 
-The existing `codex/studio-rebuild` scaffold started from `main`. For subsequent
-ordinary work, follow the [EPSM branch and release policy](https://github.com/SB-Chalmers/epsm_development/blob/main/docs/branches-and-releases.md):
-use a focused feature or `codex/` branch from `dev`, review into `dev`, then promote
-a checked release to `main`. Preserve unrelated local changes.
+Follow the [EPSM branch and release policy](https://github.com/SB-Chalmers/epsm_development/blob/main/docs/branches-and-releases.md):
+work on a descriptive `feature/<what-it-does>` branch from `dev`, review into
+`dev`, then promote a checked release to `main`.
 
 ## Scope and ownership
 
@@ -19,8 +18,9 @@ a checked release to `main`. Preserve unrelated local changes.
 - Keep credentials and private keys outside source and images. Do not restore
   legacy application code, example passwords or deployment scripts to satisfy a
   missing feature. Build the relevant milestone and its checks explicitly.
-- Retain the current design kit, manuals, author attribution and third-party
-  licences. Regenerate derived assets from their sources rather than editing them.
+- Retain the current design kit (`design/`), the design manual (`docs/design/`),
+  author attribution and third-party licences. Regenerate derived assets from
+  their sources rather than editing them.
 
 ## Checks
 

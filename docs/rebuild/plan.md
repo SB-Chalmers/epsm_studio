@@ -27,12 +27,8 @@ building equivalent controls, with source provenance and licence decisions state
 
 ## Scope and starting point
 
-- Continue the existing `codex/studio-rebuild` scaffold, originally based on
-  Studio `main` at `9c72a53`. It now lives directly in `frontend/`, with `backend/`
-  reserved for the future Django service. The temporary `apps/studio/` separation
-  is no longer needed after legacy source removal. The main-only source instruction
-  was specific to the original scaffold; this cleanup does not change branches,
-  promote a release or deploy an application.
+- The rebuild started from Studio `main` at `9c72a53`. It lives directly in
+  `frontend/`, with `backend/` reserved for the future Django service.
 - Deliver a fresh application without importing legacy users, sessions, material
   catalogues, simulations or results. Build replacement deployment assets in
   Studio. Legacy source and local artifacts are removed from the rebuild checkout;
