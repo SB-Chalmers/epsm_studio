@@ -30,7 +30,7 @@ export function buildPreviewScene(buildings: Building[], context: Building[] = [
       });
     }
   }
-  return { schema: 'epsm.scene/1', units: 'm', up_axis: 'Z', objects, report: { geometry_only: true, studio_preview: true, coordinate_method: 'Local equirectangular drafting approximation', geographic_reference: reference }, diagnostics: { notice: 'Illustrative Studio massing only; not Core-generated geometry or simulation readiness.' }, preparation: null, internal_mass: {} };
+  return { schema: 'epsm.scene/1', units: 'm', up_axis: 'Z', objects, report: { geometry_only: true, studio_preview: true, coordinate_method: 'Local equirectangular drafting approximation', geographic_reference: reference }, diagnostics: { notice: 'A simple 3D sketch. The model used in a study comes from EPSM Core.' }, preparation: null, internal_mass: {} };
 }
 
 export function ScenePreview({ buildings, context = [], selectedId, onSelect }: ScenePreviewProps) {
@@ -54,7 +54,7 @@ export function ScenePreview({ buildings, context = [], selectedId, onSelect }: 
     try { viewer.current?.setSelection(object?.id ?? null); } catch { /* A replacement scene may have removed the selection. */ }
   }, [selectedId, scene]);
   return <section className="spatial-preview" aria-label="Interactive building massing preview">
-    <p className="pc-notice">Illustrative massing · metres · EPSM Viewer. This preview is separate from the scientific model and does not establish shading or engine readiness.</p>
+    <p className="pc-notice">A simple 3D sketch in metres. It is not the model a study uses, and doesn't show shading.</p>
     {error && <p className="pc-notice" role="status">3D preview unavailable: {error}. The building table and map remain available.</p>}
     <div ref={host} className="spatial-viewer-host" />
   </section>;

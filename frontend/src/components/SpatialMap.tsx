@@ -98,14 +98,14 @@ export function SpatialMap(props: SpatialMapProps) {
   const boundaryArea = (ring: Point[] | null | undefined) => ring?.length ? `${polygonArea(ring.map(p => toLocal(p, centre(ring)))).toLocaleString(undefined, { maximumFractionDigits: 0 })} m²` : 'Not drawn';
   return <section className="spatial-map-panel" aria-label="Site map and area selection">
     {props.editable && <div className="spatial-toolbar">
-      <label>Editing boundary<select className="pc-input" value={activeRole} onChange={event => { startTool('pan'); setActiveRole(event.target.value as BoundaryRole); }}>{(!props.editableRoles || props.editableRoles.includes('target')) && <option value="target">Simulation targets</option>}{(!props.editableRoles || props.editableRoles.includes('context')) && <option value="context">Context area</option>}</select></label>
+      <label>Editing boundary<select className="pc-input" value={activeRole} onChange={event => { startTool('pan'); setActiveRole(event.target.value as BoundaryRole); }}>{(!props.editableRoles || props.editableRoles.includes('target')) && <option value="target">Buildings to study</option>}{(!props.editableRoles || props.editableRoles.includes('context')) && <option value="context">Surrounding area</option>}</select></label>
       {(['pan', 'rectangle', 'polygon', 'edit'] as const).map(tool => <button key={tool} type="button" className="pc-button" disabled={!ready} aria-pressed={mode === tool} onClick={() => startTool(tool)}>{tool === 'pan' ? 'Pan' : tool === 'edit' ? 'Edit vertices' : `Draw ${tool}`}</button>)}
       <button type="button" className="pc-button" onClick={() => { startTool('pan'); props.onBoundaryChange?.(activeRole, null); }}>Clear {activeRole === 'target' ? 'targets' : 'context'}</button>
     </div>}
     <div className="spatial-map" ref={host} />
     {warning && <p className="pc-notice" role="status">{warning}</p>}
-    <div className="spatial-map-legend"><span><i className="spatial-legend-target" />Simulation targets · {boundaryArea(props.targetBoundary)}</span><span><i className="spatial-legend-context" />Context area · {boundaryArea(props.contextBoundary)}</span><span><i className="spatial-legend-selection" />Selected building</span><button type="button" className="pc-button" onClick={fit}>Show bounds</button></div>
-    {props.editable && <p className="spatial-hint">Draw the context area around all simulation targets. Rectangle: drag two corners. Polygon: click vertices and finish on the first vertex. Edit mode exposes draggable vertices. Basemap © OpenFreeMap / OpenMapTiles / OpenStreetMap contributors.</p>}
+    <div className="spatial-map-legend"><span><i className="spatial-legend-target" />Buildings to study · {boundaryArea(props.targetBoundary)}</span><span><i className="spatial-legend-context" />Surrounding area · {boundaryArea(props.contextBoundary)}</span><span><i className="spatial-legend-selection" />Selected building</span><button type="button" className="pc-button" onClick={fit}>Show bounds</button></div>
+    {props.editable && <p className="spatial-hint">Draw the surrounding area around all the buildings you are studying. Rectangle: drag two corners. Polygon: click vertices and finish on the first vertex. Edit mode exposes draggable vertices. Basemap © OpenFreeMap / OpenMapTiles / OpenStreetMap contributors.</p>}
   </section>;
 }
 export default SpatialMap;

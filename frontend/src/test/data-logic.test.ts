@@ -8,7 +8,7 @@ const result = (patch: Partial<CaseResult> = {}): CaseResult => ({ id: 'a', buil
 describe('readiness and transparent comparisons', () => {
   it('keeps missing building evidence and RC shading limitations explicit', () => {
     const [project] = seedProjects('demo-alex', Date.now());
-    expect(getReadiness(project, 'rc', false)).toContain('RC omits context and self-shading. Acknowledge this limitation or select EnergyPlus.');
+    expect(getReadiness(project, 'rc', false)).toContain('EPSM RC leaves out shading from nearby buildings. Accept this or choose EnergyPlus.');
     expect(getReadiness(project, 'rc', true)).toEqual([]);
     project.buildings[0].fields.year.value = null;
     expect(getReadiness(project, 'energyplus', false)).toContain('Landala 01: resolve year.');
@@ -20,8 +20,8 @@ describe('readiness and transparent comparisons', () => {
     project.targetBoundary = [[0, 0], [1, 0], [2, 0]];
     const issues = getReadiness(project, 'energyplus', false);
     expect(issues.some(issue => issue.startsWith('Landala 01: The outline crosses'))).toBe(true);
-    expect(issues.some(issue => issue.startsWith('Context boundary: The outline crosses'))).toBe(true);
-    expect(issues.some(issue => issue.startsWith('Simulation-target boundary:'))).toBe(true);
+    expect(issues.some(issue => issue.startsWith('Surrounding area: The outline crosses'))).toBe(true);
+    expect(issues.some(issue => issue.startsWith('Study area:'))).toBe(true);
   });
   it('rejects fractional storeys, impossible years, nonfinite component heights and invalid site containment', () => {
     const [project] = seedProjects('demo-alex', Date.now());
@@ -32,7 +32,7 @@ describe('readiness and transparent comparisons', () => {
     expect(issues).toContain('Landala 01: storeys must be a positive whole number.');
     expect(issues).toContain('Landala 01: construction year must be a whole year between 1 and 2100.');
     expect(issues).toContain('Landala 01 / Main volume: provide a finite positive component height.');
-    expect(issues).toContain('The context boundary must contain the entire simulation-target boundary.');
+    expect(issues).toContain('The surrounding area must hold the whole study area.');
     expect(issues).toContain('Landala 01: expand context to contain the full building footprint.');
   });
   it('does not turn failed or missing carbon results into zero or a Pareto point', () => {

@@ -88,7 +88,7 @@ describe('installed EPSM Viewer handoff', () => {
     expect(roof.vertices.every(point => point[2] === 9)).toBe(true);
     expect(Math.max(...roof.vertices.map(point => point[0])) - Math.min(...roof.vertices.map(point => point[0]))).toBeCloseTo(20, 3);
     expect(building).toEqual(original);
-    expect(scene.diagnostics.notice).toContain('not Core-generated');
+    expect(scene.diagnostics.notice).toContain('comes from EPSM Core');
   });
   it('keeps complete context roof caps and empty drafts valid', () => {
     const building = draftBuilding('Target', rectangle, 'local', 9, 3), context = syntheticPreviewContext(building, 'urban_lowrise_dense');
