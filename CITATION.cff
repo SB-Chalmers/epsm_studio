@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use EPSM Studio in your research, please cite it as below, with the version you used."
+title: "EPSM Studio: web workspace for the EPSM platform"
+type: software
+authors:
+  - family-names: Somanath
+    given-names: Sanjay
+    affiliation: Chalmers University of Technology
+  - family-names: Hollberg
+    given-names: Alexander
+    affiliation: Chalmers University of Technology
+repository-code: "https://github.com/SB-Chalmers/epsm_studio"
+license: MIT
+abstract: "A web workspace for EPSM: explore buildings, author renovation studies and compare results."
+keywords:
+  - urban building energy modelling
+  - web application
+  - renovation
+  - building energy simulation
