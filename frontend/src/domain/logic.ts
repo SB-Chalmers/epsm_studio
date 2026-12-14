@@ -9,12 +9,12 @@ export function getReadiness(project: Project, engine: Engine, contextOmission: 
   const buildings = selectedBuildings(project);
   if (!buildings.length) messages.push('Include at least one building.');
   if (project.location.length !== 2 || !project.location.every(Number.isFinite) || Math.abs(project.location[0]) > 180 || Math.abs(project.location[1]) >= 90) messages.push('Choose a valid longitude and latitude away from the poles.');
-  for (const [label, boundary] of [['Simulation-target boundary', project.targetBoundary], ['Context boundary', project.contextBoundary]] as const) {
+  for (const [label, boundary] of [['Study area', project.targetBoundary], ['Surrounding area', project.contextBoundary]] as const) {
     if (boundary) { const error = polygonError(boundary); if (error) messages.push(`${label}: ${error}`); }
     else if (project.siteType === 'actual') messages.push(`${label}: draw the required boundary for this actual site.`);
   }
   const validContext = project.contextBoundary && !polygonError(project.contextBoundary) ? project.contextBoundary : null;
-  if (validContext && project.targetBoundary && !polygonError(project.targetBoundary) && !containsPolygon(validContext, project.targetBoundary)) messages.push('The context boundary must contain the entire simulation-target boundary.');
+  if (validContext && project.targetBoundary && !polygonError(project.targetBoundary) && !containsPolygon(validContext, project.targetBoundary)) messages.push('The surrounding area must hold the whole study area.');
   function validateGeometry(building: Building, isContext = false) {
     const error = polygonError(building.footprint);
     if (error) messages.push(`${building.name}: ${error}`);
@@ -42,7 +42,7 @@ export function getReadiness(project: Project, engine: Engine, contextOmission: 
     if (present(storeys) && (!Number.isInteger(Number(storeys)) || Number(storeys) < 1)) messages.push(`${building.name}: storeys must be a positive whole number.`);
   }
   project.contextBuildings.forEach(building => validateGeometry(building, true));
-  if (engine === 'rc' && !contextOmission && (project.contextPreset !== 'none' || project.contextBuildings.length > 0 || buildings.some(b => b.components.length > 1 || isConcave(b.footprint)))) messages.push('RC omits context and self-shading. Acknowledge this limitation or select EnergyPlus.');
+  if (engine === 'rc' && !contextOmission && (project.contextPreset !== 'none' || project.contextBuildings.length > 0 || buildings.some(b => b.components.length > 1 || isConcave(b.footprint)))) messages.push('EPSM RC leaves out shading from nearby buildings. Accept this or choose EnergyPlus.');
   return messages;
 }
 function isConcave(points: [number, number][]): boolean {
