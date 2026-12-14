@@ -7,10 +7,11 @@ import { downloadStudyBundle, studyBundleFilename } from './bundle';
 import { engineChoices, setEngine, studyEngines } from './engines';
 import { findRecipe } from './recipes';
 import { studioClient } from '../data/client';
-import type { Building } from '../domain/types';
+import type { Building, Point } from '../domain/types';
 import { buildingChoice, setSubject, studySubjectIds, syncSubjects } from './subjects';
 import type { SavedStudy } from './store';
 import { studyStore } from './studyStore';
+import { describeLocation, setWeather, studyWeather, syncWeather, weatherYears } from './weather';
 import './study.css';
 
 export interface StudyStep {
@@ -23,6 +24,7 @@ export interface StudyStep {
 export const studySteps: StudyStep[] = [
   { id: 'question', title: 'Your question', instruction: 'Name your study and write the question you want it to answer.' },
   { id: 'buildings', title: 'Buildings', instruction: 'Pick the buildings your study covers. Each one is studied on its own.' },
+  { id: 'weather', title: 'Weather', instruction: 'Choose the year of measured weather your study uses. Studio takes it from the nearest SMHI weather stations to your project.' },
   { id: 'engines', title: 'Simulation engines', instruction: 'Choose which simulation engines calculate your study. Pick at least one. If you pick both, every case is calculated in each, so you can compare them.' },
   { id: 'download', title: 'Download', instruction: 'Download your study bundle. It is one file that you can hand in or run later.' },
 ];
@@ -32,17 +34,19 @@ export function StudyNotebookPage() {
   const navigate = useNavigate();
   const [study, setStudy] = useState<SavedStudy | null>(null);
   const [buildings, setBuildings] = useState<Building[] | null>(null);
+  const [location, setLocation] = useState<Point | null>(null);
   const [error, setError] = useState('');
   useEffect(() => {
     let live = true;
-    setStudy(null); setBuildings(null); setError('');
+    setStudy(null); setBuildings(null); setLocation(null); setError('');
     async function open() {
       const found = await studyStore.get(projectId, studyId);
       const project = await studioClient.getProject(projectId).catch(() => null);
       if (!live) return;
       const current = project?.buildings ?? [];
       setBuildings(current);
-      const synced = syncSubjects(found.document, current);
+      setLocation(project?.location ?? null);
+      const synced = syncWeather(syncSubjects(found.document, current), project?.location);
       setStudy(synced === found.document ? found : await studyStore.save({ ...found, document: synced }));
     }
     open().catch((e: unknown) => { if (live) setError(e instanceof Error ? e.message : 'The study could not be opened.'); });
@@ -83,6 +87,7 @@ export function StudyNotebookPage() {
         <p className="study-instruction">{current.instruction}</p>
         {current.id === 'question' && <QuestionStep study={study} onChange={update}/>}
         {current.id === 'buildings' && <BuildingsStep study={study} buildings={buildings ?? []} projectId={projectId} onChange={update}/>}
+        {current.id === 'weather' && <WeatherStep study={study} location={location} projectId={projectId} onChange={update}/>}
         {current.id === 'engines' && <EnginesStep study={study} onChange={update}/>}
         {current.id === 'download' && <DownloadStep study={study} buildings={buildings ?? []}/>}
         <div className="study-step-actions">
@@ -129,6 +134,22 @@ function BuildingsStep({ study, buildings, projectId, onChange }: { study: Saved
   </fieldset>;
 }
 
+function WeatherStep({ study, location, projectId, onChange }: { study: SavedStudy; location: Point | null; projectId: string; onChange: (change: (document: SavedStudy['document']) => SavedStudy['document']) => Promise<void> }) {
+  const chosen = studyWeather(study.document);
+  if (!location) return <Notice>This project has no location yet. <Link to={`/projects/${projectId}`}>Set it on the project first.</Link></Notice>;
+  return <div className="study-fields">
+    <div className="pc-field">
+      <label htmlFor="study-weather-year">Weather year</label>
+      <select id="study-weather-year" className="pc-input" value={chosen?.year ?? ''} onChange={event => void onChange(document => setWeather(document, Number(event.target.value), location))}>
+        <option value="" disabled>Choose a year</option>
+        {weatherYears().map(year => <option key={year} value={year}>{year}</option>)}
+      </select>
+      <p className="pc-help">Measured hourly weather for the whole year, near {describeLocation(location)}. A recent year shows how the buildings do in today's climate.</p>
+    </div>
+    {!chosen && <p className="pc-help" role="alert">Choose a year. A study can't run without weather.</p>}
+  </div>;
+}
+
 function EnginesStep({ study, onChange }: { study: SavedStudy; onChange: (change: (document: SavedStudy['document']) => SavedStudy['document']) => Promise<void> }) {
   const chosen = studyEngines(study.document);
   return <fieldset className="study-options" aria-labelledby="study-step-title">
@@ -154,6 +175,7 @@ function DownloadStep({ study, buildings }: { study: SavedStudy; buildings: Buil
       <div><dt>Name</dt><dd>{study.document.metadata.name || '—'}</dd></div>
       <div><dt>Question</dt><dd>{study.document.protocol.question || '—'}</dd></div>
       <div><dt>Buildings</dt><dd>{studySubjectIds(study.document).map(id => buildings.find(building => building.id === id)?.name ?? id).join(', ') || 'None yet'}</dd></div>
+      <div><dt>Weather</dt><dd>{(() => { const weather = studyWeather(study.document); return weather ? `SMHI measured weather, ${weather.year}` : 'None yet'; })()}</dd></div>
       <div><dt>Simulation engines</dt><dd>{studyEngines(study.document).map(id => engineChoices.find(engine => engine.id === id)!.title).join(', ')}</dd></div>
       <div><dt>File</dt><dd>{studyBundleFilename(study.document)}</dd></div>
     </dl>

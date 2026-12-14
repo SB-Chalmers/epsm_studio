@@ -214,6 +214,8 @@ test('start a study from Home, pick buildings and engines, and download the stud
   await page.getByLabel('Study name').blur();
   await page.getByRole('button', { name: 'Continue to buildings' }).click();
   await page.getByRole('checkbox', { name: /Landala 01/ }).check();
+  await page.getByRole('button', { name: 'Continue to weather' }).click();
+  await page.getByLabel('Weather year').selectOption(String(new Date().getFullYear() - 1));
   await page.getByRole('button', { name: 'Continue to simulation engines' }).click();
   await page.getByRole('checkbox', { name: /EnergyPlus/ }).check();
   await page.getByRole('button', { name: 'Continue to download' }).click();
@@ -224,6 +226,7 @@ test('start a study from Home, pick buildings and engines, and download the stud
   expect(file.suggestedFilename()).toBe('window-comparison.study.json');
   const bundle = JSON.parse(await readFile(await file.path(), 'utf8'));
   expect(bundle.workflow).toMatchObject({ format: 'epsm-workflow/1', template: 'comparative', engines: ['epsm_rc', 'energyplus'] });
+  expect(bundle.workflow.weather).toEqual([expect.objectContaining({ request: expect.objectContaining({ kind: 'amy_batch', provider: 'smhi', years: [new Date().getFullYear() - 1] }) })]);
   expect(bundle.workflow.subjects).toEqual([expect.objectContaining({ id: 'gbg-1', building: null, source: expect.objectContaining({ kind: 'drawn' }) })]);
   await page.goto('/home');
   await expect(page.getByRole('row', { name: /Window comparison/ })).toBeVisible();
