@@ -31,8 +31,10 @@ Explore. Each leads to its recipes, and each recipe starts an epsm_studies
 `WorkflowSpec.template()` writes it. The study notebook walks through numbered
 steps, one control per value, and ends with **Download study bundle**: one JSON
 file that `StudySpec.from_dict()` reads. A project's **Studies** tab lists its
-saved studies. Studio doesn't run studies in this phase, so there are no
-baseline runs, job queues, results pages or server telemetry.
+saved studies. The prototype's made-up baseline runs, job queue, results pages
+and server telemetry are removed. Running studies from Studio comes with the
+backend and workers (see the [plan](plan.md)), and will start from the same
+study document.
 
 ## Storage and evaluation identities
 
