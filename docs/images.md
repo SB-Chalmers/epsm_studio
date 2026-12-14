@@ -1,0 +1,45 @@
+# Container images
+
+Studio is delivered as container images on the GitHub Container Registry.
+Today there is one image, the frontend. The backend and worker images are added
+to the same workflow when those services exist.
+
+| Image | What it is |
+| --- | --- |
+| `ghcr.io/sb-chalmers/epsm-studio-frontend` | The built Studio app, served by unprivileged nginx on port 8080 |
+
+## When images are published
+
+[`.github/workflows/images.yml`](../.github/workflows/images.yml) runs only when a
+release tag such as `v0.1.0` is pushed. Pull requests and merges into `dev` or
+`main` never build or publish images, which saves Actions minutes.
+
+Each run publishes three tags: the version (`0.1.0`), the minor line (`0.1`) and
+the full commit (`sha-…`). It also records the image digest in the job summary
+and in a `digest-frontend` workflow artifact, and attaches a build provenance
+attestation to the image. Deploy by digest, not by tag:
+
+```sh
+docker pull ghcr.io/sb-chalmers/epsm-studio-frontend@sha256:<digest>
+gh attestation verify oci://ghcr.io/sb-chalmers/epsm-studio-frontend@sha256:<digest> --owner SB-Chalmers
+```
+
+New packages on ghcr.io start private. Set the package's visibility in the
+organization's package settings once, after the first publish.
+
+## Build and run locally
+
+Build from the repository root, because the build reads `design/` and
+`LICENSE.md`:
+
+```sh
+docker build -f frontend/Dockerfile -t epsm-studio-frontend .
+docker run --rm -p 8080:8080 epsm-studio-frontend
+```
+
+Open <http://localhost:8080>. `GET /healthz` answers `ok`. Unknown paths fall
+back to `index.html`, so links such as `/projects/<id>/studies` work on reload.
+The nginx settings are in [`deploy/frontend/nginx.conf`](../deploy/frontend/nginx.conf).
+
+The server set-up for epsm.chalmers.se (compose file, TLS, sign-in and the
+cutover from the old deployment) is separate work.
