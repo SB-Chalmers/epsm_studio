@@ -3,7 +3,7 @@
 
 from pathlib import Path
 
-from runs.engine import CaseOutcome, NotReady, Progress
+from runs.engine import CaseOutcome, CaseRecord, NotReady, Progress
 
 
 class FakeEngine:
@@ -45,6 +45,39 @@ class FakeEngine:
     def progress(self, directory):
         values = list(self.state[directory]["results"].values())
         return Progress(len(self.state[directory]["cases"]), values.count("succeeded"), values.count("failed"))
+
+    def cases(self, directory):
+        results = self.state[directory]["results"]
+        records = []
+        for index, _ in enumerate(self.state[directory]["cases"]):
+            status = results.get(index, "unfinished")
+            energy = None
+            if status == "succeeded":
+                energy = {
+                    "engine": "epsm_rc",
+                    "complete": True,
+                    "annual": True,
+                    "boundary": "space_heating_and_fans",
+                    "requirements": [],
+                    "annual_delivered_energy_kwh": 1000.0 + index,
+                    "delivered_by_carrier": {"district_heating": 1000.0 + index},
+                    "scalars": {},
+                    "units": {},
+                }
+            records.append(
+                CaseRecord(
+                    index=index,
+                    building_id="b1",
+                    scenario_id="baseline",
+                    engine="epsm_rc",
+                    weather_id="smhi-2024",
+                    status=status,
+                    error="Engine stopped: no heating system" if status == "failed" else "",
+                    energy=energy,
+                    bundle=f"plan/artifacts/{index}/bundle" if energy else "",
+                )
+            )
+        return records
 
     def versions(self):
         return {"epsm_workflows": "test"}

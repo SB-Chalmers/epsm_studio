@@ -151,3 +151,40 @@ def test_a_server_error_fails_the_run_with_a_plain_reason(django_capture_on_comm
     run = start(client, new_study(client), django_capture_on_commit_callbacks)
     assert run["status"] == "failed"
     assert "error on the server" in run["reason"]
+
+
+def test_cases_and_csv_show_each_case_and_its_energy(django_capture_on_commit_callbacks):
+    client = signed_in()
+    run = start(client, new_study(client, cases=["ok", "fail"]), django_capture_on_commit_callbacks)
+    cases = client.get(f"/api/runs/{run['id']}/cases").json()
+    assert [c["status"] for c in cases] == ["succeeded", "failed"]
+    assert cases[0]["annualDeliveredEnergyKwh"] == 1000.0
+    assert cases[0]["deliveredByCarrierKwh"] == {"district_heating": 1000.0}
+    assert cases[1]["annualDeliveredEnergyKwh"] is None and cases[1]["error"] == "Engine stopped: no heating system"
+    response = client.get(f"/api/runs/{run['id']}/results.csv")
+    assert response["Content-Type"].startswith("text/csv")
+    rows = response.content.decode().splitlines()
+    assert rows[0].startswith("case,building,version,engine,weather,status,annual_delivered_energy_kwh")
+    assert rows[1].startswith("1,b1,baseline,epsm_rc,smhi-2024,succeeded,1000.0")
+    assert "Engine stopped" in rows[2]
+    sam = signed_in("demo-sam")
+    assert sam.get(f"/api/runs/{run['id']}/cases").status_code == 404
+    assert sam.get(f"/api/runs/{run['id']}/results.csv").status_code == 404
+    assert sam.get(f"/api/runs/{run['id']}/files.zip").status_code == 404
+
+
+def test_files_zip_holds_only_the_case_bundles(django_capture_on_commit_callbacks, tmp_path):
+    import io
+    import zipfile
+
+    client = signed_in()
+    run = start(client, new_study(client, cases=["ok"]), django_capture_on_commit_callbacks)
+    assert client.get(f"/api/runs/{run['id']}/files.zip").status_code == 404  # no files written yet
+    bundle = tmp_path / run["id"] / "plan" / "artifacts" / "0" / "bundle"
+    bundle.mkdir(parents=True)
+    (bundle / "manifest.json").write_text("{}")
+    (tmp_path / run["id"] / "secret.txt").write_text("not part of the results")
+    response = client.get(f"/api/runs/{run['id']}/files.zip")
+    assert response.status_code == 200
+    names = zipfile.ZipFile(io.BytesIO(b"".join(response.streaming_content))).namelist()
+    assert names == ["plan/artifacts/0/bundle/manifest.json"]

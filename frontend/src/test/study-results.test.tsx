@@ -1,0 +1,73 @@
+// SPDX-License-Identifier: MIT
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Run, RunCase } from '../data/runs';
+
+const server = vi.hoisted(() => ({ runs: [] as Run[], cases: [] as RunCase[], started: 0, cancelled: 0 }));
+const study = vi.hoisted(() => ({
+  id: 's1', projectId: 'p1', recipeId: 'assess', updatedAt: '',
+  document: { format: 'epsm-study-spec/1', metadata: { name: 'Heating' }, protocol: { question: '' }, workflow: { format: 'epsm-workflow/1', template: 'lhs' }, reporting: {} },
+}));
+
+function run(status: Run['status'], extra: Partial<Run> = {}): Run {
+  return { id: 'r1', studyId: 's1', projectId: 'p1', status, reason: '', cancelRequested: false, attempts: 1, cases: { total: 2, succeeded: 1, failed: 1 }, versions: { epsm_rc: '0.12.0' }, createdAt: '', startedAt: null, finishedAt: null, ...extra };
+}
+
+vi.mock('../data/client', () => ({ studioClient: { getProject: async (id: string) => ({ id, buildings: [{ id: 'b1', name: 'Landala 01' }], location: [11.97, 57.7] }) }, studioDrafts: {}, serverMode: true }));
+vi.mock('../study/studyStore', () => ({ studyStore: { get: async () => study, save: async (value: unknown) => value } }));
+vi.mock('../data/runs', async importOriginal => {
+  const original = await importOriginal<typeof import('../data/runs')>();
+  return {
+    ...original,
+    runClient: {
+      list: async () => server.runs,
+      start: async () => { server.started += 1; server.runs = [run('queued', { cases: { total: 0, succeeded: 0, failed: 0 } })]; return server.runs[0]; },
+      get: async () => server.runs[0],
+      cases: async () => server.cases,
+      cancel: async () => { server.cancelled += 1; server.runs = [run('cancelled', { reason: 'Cancelled before it started.' })]; return server.runs[0]; },
+      retry: async () => server.runs[0],
+      csvUrl: (id: string) => `/api/runs/${id}/results.csv`,
+      filesUrl: (id: string) => `/api/runs/${id}/files.zip`,
+    },
+  };
+});
+
+const { StudyNotebookPage } = await import('../study/StudyNotebookPage');
+
+const renderResults = () => render(<MemoryRouter initialEntries={['/projects/p1/studies/s1/results']}><Routes><Route path="/projects/:id/studies/:studyId/:step" element={<StudyNotebookPage/>}/></Routes></MemoryRouter>);
+
+describe('the run and results step', () => {
+  afterEach(cleanup);
+  beforeEach(() => { server.runs = []; server.cases = []; server.started = 0; server.cancelled = 0; });
+
+  it('starts a run and lets the student cancel it while it waits', async () => {
+    const user = userEvent.setup();
+    renderResults();
+    expect(await screen.findByText('This study has not run yet.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Run study' }));
+    expect(await screen.findByText('Waiting for a free worker.')).toBeInTheDocument();
+    expect(server.started).toBe(1);
+    await user.click(screen.getByRole('button', { name: 'Cancel run' }));
+    expect(await screen.findByText('Cancelled before it started.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Retry unfinished cases' })).toBeInTheDocument();
+  });
+
+  it('shows one row per case with its energy or why it failed, and the downloads', async () => {
+    server.runs = [run('failed', { reason: '1 of 2 cases failed.' })];
+    server.cases = [
+      { index: 0, buildingId: 'b1', scenarioId: 'baseline', engine: 'epsm_rc', weatherId: 'smhi-2024', status: 'succeeded', error: '', annualDeliveredEnergyKwh: 12345.6, deliveredByCarrierKwh: {}, complete: true, boundary: 'space_heating_and_fans', hasFiles: true },
+      { index: 1, buildingId: 'b1', scenarioId: 'baseline', engine: 'energyplus', weatherId: 'smhi-2024', status: 'failed', error: 'EnergyPlus is not installed', annualDeliveredEnergyKwh: null, deliveredByCarrierKwh: {}, complete: null, boundary: '', hasFiles: false },
+    ];
+    renderResults();
+    expect(await screen.findByText('1 of 2 cases failed.')).toBeInTheDocument();
+    const rows = await screen.findAllByRole('row');
+    expect(rows[1]).toHaveTextContent('Landala 01As it isEPSM RC12,346');
+    expect(rows[2]).toHaveTextContent('Failed: EnergyPlus is not installed');
+    expect(screen.getByRole('link', { name: 'Download results (CSV)' })).toHaveAttribute('href', '/api/runs/r1/results.csv');
+    expect(screen.getByRole('link', { name: 'Download result files' })).toHaveAttribute('href', '/api/runs/r1/files.zip');
+    expect(screen.getByText('Calculated with epsm_rc 0.12.0.')).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Run again' })).toBeEnabled());
+  });
+});

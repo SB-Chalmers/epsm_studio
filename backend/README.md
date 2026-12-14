@@ -37,6 +37,9 @@ to the user.
 | `GET /api/projects/{id}/studies/{studyId}/runs` | The study's runs, newest first |
 | `GET /api/runs/{runId}` | One run: status, reason, cases done, package versions |
 | `POST /api/runs/{runId}/cancel`, `POST /api/runs/{runId}/retry` | Cancel a run; run its failed and unfinished cases again |
+| `GET /api/runs/{runId}/cases` | One row per case: building, version, engine, status or reason, delivered energy |
+| `GET /api/runs/{runId}/results.csv` | The same as CSV, energy in kWh per year |
+| `GET /api/runs/{runId}/files.zip` | The saved evaluation bundles of the finished cases |
 | `GET /api/dev/accounts`, `POST /api/dev/sign-in` | Example accounts, development and test only |
 
 A study document is checked for its shape (`epsm-study-spec/1`, a name, an
@@ -64,6 +67,13 @@ directory, then each case runs in its own process with a time limit.
 - **Limits:** runs waiting or running per person, cases per run, and time per
   case, all set below.
 - Each run records the EPSM package versions that carried it out.
+- **Results:** after each case the worker stores one `RunCase` row per case:
+  its building, version, engine and weather, how it went, and the energy
+  summary read from the case's saved evaluation bundle (delivered energy per
+  carrier and the annual total, which follows `epsm.EnergyResult` and is empty
+  for incomplete or part-year results). The bundles stay in the run's
+  directory. The backend serves them as a zip only to the run's owner, so it
+  mounts the runs volume read-only. They are never public static files.
 - **Weather:** a study names a year of SMHI measured weather at the project's
   location. The worker fetches it with smhi2epw when the run starts, so worker
   containers need outbound HTTPS to `opendata-download-metobs.smhi.se`,

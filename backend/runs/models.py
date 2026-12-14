@@ -50,3 +50,29 @@ class Run(models.Model):
 
     def __str__(self) -> str:
         return f"Run {self.id} ({self.status})"
+
+
+class RunCase(models.Model):
+    """One case of a run as the worker last saw it: which building, version and engine, and its energy."""
+
+    SUCCEEDED = "succeeded"
+    FAILED = "failed"
+    UNFINISHED = "unfinished"
+
+    run = models.ForeignKey(Run, on_delete=models.CASCADE, related_name="cases")
+    index = models.PositiveIntegerField()
+    building_id = models.CharField(max_length=200)
+    scenario_id = models.CharField(max_length=200, blank=True)
+    engine = models.CharField(max_length=40)
+    weather_id = models.CharField(max_length=200, blank=True)
+    status = models.CharField(max_length=20)
+    error = models.TextField(blank=True)
+    # The engine's energy summary: delivered energy per carrier, the annual total,
+    # boundary and completeness, and named scalars with their units.
+    energy = models.JSONField(null=True)
+    # The case's saved evaluation bundle, relative to the run's directory.
+    bundle = models.CharField(max_length=500, blank=True)
+
+    class Meta:
+        ordering = ["run", "index"]
+        constraints = [models.UniqueConstraint(fields=["run", "index"], name="one_row_per_case")]

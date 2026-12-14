@@ -27,6 +27,9 @@ services:
       DATABASE_URL: postgres://studio:studio@db:5432/studio
       DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,backend
       DJANGO_CSRF_TRUSTED_ORIGINS: http://127.0.0.1:8080,http://localhost:8080
+    volumes:
+    # Read-only, to serve result files; only workers write runs.
+    - runs:/data/runs:ro
     depends_on:
       db:
         condition: service_healthy

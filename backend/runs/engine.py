@@ -30,6 +30,21 @@ class CaseOutcome:
 
 
 @dataclass(frozen=True)
+class CaseRecord:
+    """One case: what it calculates, how it went and, when it succeeded, its energy."""
+
+    index: int
+    building_id: str
+    scenario_id: str
+    engine: str
+    weather_id: str
+    status: str
+    error: str = ""
+    energy: dict[str, Any] | None = None
+    bundle: str = ""
+
+
+@dataclass(frozen=True)
 class Progress:
     total: int
     succeeded: int
@@ -49,6 +64,9 @@ class Engine(Protocol):
     def progress(self, directory: Path) -> Progress: ...
 
     def versions(self) -> dict[str, str]: ...
+
+    def cases(self, directory: Path) -> list[CaseRecord]:
+        """Every case of the run in plan order, with results where they exist."""
 
 
 class EpsmWorkflowsEngine:
@@ -106,6 +124,40 @@ class EpsmWorkflowsEngine:
         counts = execution.status(directory / "plan")
         return Progress(counts["total"], counts["succeeded"], counts["failed"])
 
+    def cases(self, directory: Path) -> list[CaseRecord]:
+        import json
+
+        from epsm_workflows import execution
+
+        plan = directory / "plan"
+        results = execution.read_results(plan, require_success=False)
+        records = []
+        for index, result in enumerate(results):
+            case = json.loads((plan / "cases" / f"{index:06d}.json").read_text())
+            axes = case.get("inputs", {}).get("axes", {})
+            status, error, energy, bundle = "unfinished", "", None, ""
+            if result is not None:
+                status = result["status"]
+                error = (result.get("error") or {}).get("message", "")
+                reference = result.get("result")
+                if status == "succeeded" and isinstance(reference, dict) and reference.get("path"):
+                    bundle = f"plan/{reference['path']}"
+                    energy = energy_summary(directory / bundle)
+            records.append(
+                CaseRecord(
+                    index=index,
+                    building_id=str(axes.get("building_id", "")),
+                    scenario_id=str(axes.get("scenario_id") or ""),
+                    engine=str(axes.get("engine", "")),
+                    weather_id=str(axes.get("weather_id") or ""),
+                    status=status,
+                    error=error,
+                    energy=energy,
+                    bundle=bundle,
+                )
+            )
+        return records
+
     def versions(self) -> dict[str, str]:
         found = {}
         for name in EPSM_PACKAGES:
@@ -114,3 +166,29 @@ class EpsmWorkflowsEngine:
             except metadata.PackageNotFoundError:
                 continue
         return found
+
+
+def energy_summary(bundle: Path) -> dict[str, Any]:
+    """The energy part of a saved evaluation bundle, without its hourly arrays.
+
+    Completeness and the annual total follow ``epsm.EnergyResult``: a total is
+    given only for complete, whole-year results, and is otherwise None.
+    """
+    from epsm import load_bundle_metadata
+
+    data = load_bundle_metadata(bundle)["energy"]
+    delivered = data.get("delivered_by_carrier") or {}
+    requirements = data.get("requirements") or []
+    complete = not requirements and (data.get("diagnostics") or {}).get("accepted", True)
+    annual = data.get("annual", True)
+    return {
+        "engine": data.get("engine", ""),
+        "complete": complete,
+        "annual": annual,
+        "boundary": data.get("boundary", ""),
+        "requirements": requirements,
+        "annual_delivered_energy_kwh": sum(delivered.values()) if complete and annual else None,
+        "delivered_by_carrier": delivered,
+        "scalars": data.get("scalars") or {},
+        "units": data.get("units") or {},
+    }

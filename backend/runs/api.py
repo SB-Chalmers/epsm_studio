@@ -3,14 +3,19 @@
 
 from __future__ import annotations
 
+import csv
+import tempfile
+import zipfile
+from pathlib import Path
+
 from django.conf import settings
 from django.db import transaction
-from django.http import HttpRequest
+from django.http import FileResponse, HttpRequest, HttpResponse
 from ninja import Router, Status
 
 from workspace.api import StudioHttpError, own_study
 
-from .models import Run
+from .models import Run, RunCase
 from .queues import run_queue
 
 router = Router(tags=["runs"])
@@ -104,3 +109,89 @@ def retry_run(request: HttpRequest, run_id: str):
         run_queue().enqueue(run, retry_failed=True)
     run.refresh_from_db()
     return run_out(run)
+
+
+def case_out(case: RunCase) -> dict:
+    energy = case.energy or {}
+    return {
+        "index": case.index,
+        "buildingId": case.building_id,
+        "scenarioId": case.scenario_id,
+        "engine": case.engine,
+        "weatherId": case.weather_id,
+        "status": case.status,
+        "error": case.error,
+        "annualDeliveredEnergyKwh": energy.get("annual_delivered_energy_kwh"),
+        "deliveredByCarrierKwh": energy.get("delivered_by_carrier", {}),
+        "complete": energy.get("complete"),
+        "boundary": energy.get("boundary", ""),
+        "hasFiles": bool(case.bundle),
+    }
+
+
+@router.get("/runs/{run_id}/cases")
+def list_cases(request: HttpRequest, run_id: str):
+    """Every case of a run: what it calculated, how it went and its energy."""
+    return [case_out(c) for c in own_run(request, run_id).cases.all()]
+
+
+CSV_COLUMNS = [
+    "case",
+    "building",
+    "version",
+    "engine",
+    "weather",
+    "status",
+    "annual_delivered_energy_kwh",
+    "boundary",
+    "complete",
+    "error",
+]
+
+
+@router.get("/runs/{run_id}/results.csv")
+def results_csv(request: HttpRequest, run_id: str):
+    """The run's cases as CSV, one row per case. Energy is in kWh per year."""
+    run = own_run(request, run_id)
+    response = HttpResponse(content_type="text/csv; charset=utf-8")
+    response["Content-Disposition"] = f'attachment; filename="run-{run.id[:8]}-results.csv"'
+    writer = csv.writer(response)
+    writer.writerow(CSV_COLUMNS)
+    for case in run.cases.all():
+        energy = case.energy or {}
+        writer.writerow(
+            [
+                case.index + 1,
+                case.building_id,
+                case.scenario_id,
+                case.engine,
+                case.weather_id,
+                case.status,
+                energy.get("annual_delivered_energy_kwh", ""),
+                energy.get("boundary", ""),
+                energy.get("complete", ""),
+                case.error,
+            ]
+        )
+    return response
+
+
+@router.get("/runs/{run_id}/files.zip")
+def results_files(request: HttpRequest, run_id: str):
+    """The saved evaluation bundles of the run's finished cases, as one zip file."""
+    run = own_run(request, run_id)
+    root = (Path(settings.STUDIO_RUNS_DIR) / run.id).resolve()
+    bundles = [c.bundle for c in run.cases.exclude(bundle="")]
+    if not bundles or not root.is_dir():
+        raise StudioHttpError(404, "NOT_FOUND", "This run has no result files yet.")
+    archive = tempfile.SpooledTemporaryFile(max_size=50 * 1024 * 1024)
+    with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as bundle_zip:
+        for relative in bundles:
+            folder = (root / relative).resolve()
+            if not folder.is_relative_to(root) or not folder.is_dir():
+                continue
+            for path in sorted(folder.rglob("*")):
+                if path.is_file() and not path.is_symlink():
+                    bundle_zip.write(path, path.relative_to(root).as_posix())
+    archive.seek(0)
+    return FileResponse(archive, as_attachment=True, filename=f"run-{run.id[:8]}-files.zip")
