@@ -1,7 +1,7 @@
 # Studio backend
 
 The Django service behind Studio: accounts and SAML sign-in, private projects
-and studies, and next simulation jobs (#89). It follows the
+and studies, and study runs carried out by workers. It follows the
 [architecture](../docs/rebuild/architecture.md).
 
 What it does today:
@@ -33,11 +33,43 @@ to the user.
 | `GET`, `PATCH`, `DELETE /api/projects/{id}` | One project (`PATCH` needs `expectedRevision`) |
 | `GET`, `POST /api/projects/{id}/studies` | List and create studies (`recipeId`, `document`) |
 | `GET`, `PUT`, `DELETE /api/projects/{id}/studies/{studyId}` | One study |
+| `POST /api/projects/{id}/studies/{studyId}/runs` | Start a run of the study as it is now |
+| `GET /api/projects/{id}/studies/{studyId}/runs` | The study's runs, newest first |
+| `GET /api/runs/{runId}` | One run: status, reason, cases done, package versions |
+| `POST /api/runs/{runId}/cancel`, `POST /api/runs/{runId}/retry` | Cancel a run; run its failed and unfinished cases again |
 | `GET /api/dev/accounts`, `POST /api/dev/sign-in` | Example accounts, development and test only |
 
 A study document is checked for its shape (`epsm-study-spec/1`, a name, an
-`epsm-workflow/1` workflow, at most 2 MB) before it is saved. Checking it
-against the EPSM packages comes with the job queue (#89).
+`epsm-workflow/1` workflow, at most 2 MB) before it is saved. The worker
+checks it against the EPSM packages when the run starts, and a study that isn't
+ready fails with the reason epsm_workflows gives.
+
+## Runs and workers
+
+Starting a run copies the study document into a `Run` row and queues it in the
+same transaction (`runs/`). Workers in the worker image (`worker/Dockerfile`)
+pick runs up with `python manage.py procrastinate worker --queues runs`, and
+carry them out through epsm_workflows: the study is prepared into a plan
+directory, then each case runs in its own process with a time limit.
+
+- **Queue:** [Procrastinate](https://procrastinate.readthedocs.io/), which keeps
+  jobs in PostgreSQL, so there is no Redis to run. The rest of the backend uses
+  only `runs.queues.run_queue()`, so changing queue means one new class and the
+  `STUDIO_RUN_QUEUE` setting.
+- **A worker dies:** finished cases stay in the plan directory. Every two
+  minutes a periodic job requeues runs whose worker stopped sending heartbeats,
+  and the next worker carries on from the first unfinished case.
+- **Cancel:** a waiting run stops at once; a running one stops after its current
+  case. **Retry** reruns only failed and unfinished cases.
+- **Limits:** runs waiting or running per person, cases per run, and time per
+  case, all set below.
+- Each run records the EPSM package versions that carried it out.
+
+The worker image installs the EPSM packages pinned in
+`worker/epsm-packages.json`, the revisions epsm's `compatibility.json` tested
+together. Some of those repositories are private, so building the image needs a
+token that can read them (`EPSM_PACKAGES_TOKEN` in CI, `GITHUB_TOKEN` for
+compose).
 
 ## Configuration
 
@@ -50,6 +82,11 @@ All settings come from environment variables (`studio/settings.py`):
 | `DJANGO_ALLOWED_HOSTS` | staging, production | Comma-separated host names |
 | `DATABASE_URL` | staging, production | `postgres://user:password@host:5432/name` |
 | `DJANGO_CSRF_TRUSTED_ORIGINS` | when served over HTTPS | For example `https://epsm.chalmers.se` |
+| `STUDIO_RUNS_DIR` | worker | Where plan directories are kept (`/data/runs` in the images) |
+| `STUDIO_MAX_ACTIVE_RUNS` | optional | Runs one person can have waiting or running (default 2) |
+| `STUDIO_MAX_CASES_PER_RUN` | optional | Default 500 |
+| `STUDIO_CASE_TIMEOUT_SECONDS` | optional | Time limit per case (default 3600) |
+| `STUDIO_WORKER_CONCURRENCY` | worker | Runs one worker container carries out at once (default 2) |
 | `STUDIO_PUBLIC_URL` | with SAML | The address people open, for example `https://epsm.chalmers.se` (default `http://localhost:8080`) |
 | `STUDIO_SAML_IDP_METADATA` | staging, production | The identity provider's metadata, as a URL or a file path. Turns SAML on |
 | `STUDIO_SAML_SP_KEY_FILE`, `STUDIO_SAML_SP_CERT_FILE` | staging, production | Studio's SAML signing key and certificate (mounted secrets) |

@@ -1,0 +1,11 @@
+{
+  "comment": "EPSM packages in the worker image, at the revisions epsm's compatibility.json tested together (epsm dev, 14 Dec 2026). Update all of them together from that file.",
+  "packages": {
+    "epsm": "d957da7ee380a3d63bfbe79ea70578f80e18a736",
+    "epsm_data": "fc782815d4031364e392d9874d5ed892f4be1221",
+    "epsm_core": "8a260726e354b049e7459aeb7c167aeca4e6ef5d",
+    "epsm_rc": "59102e13e3eeb3bd6ea461ceab6e8b492aeade99",
+    "epsm_lca": "0c996ac87e6d818136f119e861b08ad9f048fafc",
+    "epsm_workflows": "7249101c9ac8a3500da86ab94ca4f97d71dd1d53"
+  }
+}

@@ -46,6 +46,8 @@ INSTALLED_APPS = [
     "accounts",
     "health",
     "workspace",
+    "runs",
+    "procrastinate.contrib.django",
     "djangosaml2",
 ]
 MIDDLEWARE = [
@@ -71,6 +73,17 @@ DATABASES = {
 }
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 AUTH_USER_MODEL = "accounts.User"
+
+# ---------------------------------------------------------------- runs
+# Runs go through a queue (runs/queues.py) to workers that run
+# `python manage.py procrastinate worker`. Limits keep one person from filling it.
+STUDIO_RUN_QUEUE = os.environ.get("STUDIO_RUN_QUEUE", "runs.queues.ProcrastinateQueue")
+STUDIO_RUN_ENGINE = os.environ.get("STUDIO_RUN_ENGINE", "runs.engine.EpsmWorkflowsEngine")
+STUDIO_RUNS_DIR = os.environ.get("STUDIO_RUNS_DIR", str(BASE_DIR / "var" / "runs"))
+STUDIO_MAX_ACTIVE_RUNS = int(os.environ.get("STUDIO_MAX_ACTIVE_RUNS", "2"))
+STUDIO_MAX_CASES_PER_RUN = int(os.environ.get("STUDIO_MAX_CASES_PER_RUN", "500"))
+STUDIO_CASE_TIMEOUT_SECONDS = float(os.environ.get("STUDIO_CASE_TIMEOUT_SECONDS", "3600"))
+STUDIO_STALLED_AFTER_SECONDS = float(os.environ.get("STUDIO_STALLED_AFTER_SECONDS", "60"))
 
 # ---------------------------------------------------------------- sign-in
 # SAML 2.0 (accounts/saml.py). Set STUDIO_SAML_IDP_METADATA to turn it on; it is

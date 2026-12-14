@@ -337,6 +337,11 @@ def delete_study(request: HttpRequest, project_id: str, study_id: str):
 
 api.add_router("/projects", projects)
 
+# Runs live in their own app; imported here, after the helpers they use exist.
+from runs.api import router as runs_router  # noqa: E402
+
+api.add_router("/", runs_router)
+
 # ---------------------------------------------------------------- development sign-in
 
 DEVELOPMENT_ISSUER = "studio-development"

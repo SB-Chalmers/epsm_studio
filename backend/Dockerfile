@@ -11,6 +11,7 @@ COPY backend/studio ./studio
 COPY backend/accounts ./accounts
 COPY backend/health ./health
 COPY backend/workspace ./workspace
+COPY backend/runs ./runs
 RUN python -m venv /venv && /venv/bin/pip install .
 
 FROM python:3.13-slim
@@ -21,12 +22,13 @@ LABEL org.opencontainers.image.title="EPSM Studio backend" \
       org.opencontainers.image.licenses="MIT" \
       org.opencontainers.image.version="${VERSION}" \
       org.opencontainers.image.revision="${REVISION}"
-ENV PATH=/venv/bin:$PATH PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 STUDIO_ENV=production
+ENV PATH=/venv/bin:$PATH PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 STUDIO_ENV=production STUDIO_RUNS_DIR=/data/runs
 # xmlsec1 checks SAML signatures (djangosaml2 / pysaml2).
 RUN apt-get update \
  && apt-get install -y --no-install-recommends xmlsec1 \
  && rm -rf /var/lib/apt/lists/* \
- && useradd --system --uid 10001 --home /app studio
+ && useradd --system --uid 10001 --home /app studio \
+ && mkdir -p /data/runs && chown studio /data/runs
 COPY --from=build /venv /venv
 WORKDIR /app
 COPY backend/manage.py ./

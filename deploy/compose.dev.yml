@@ -30,6 +30,21 @@ services:
     depends_on:
       db:
         condition: service_healthy
+  # Carries out study runs. Building it needs GITHUB_TOKEN set to a token that
+  # can read the private EPSM repositories.
+  worker:
+    build:
+      context: ..
+      dockerfile: worker/Dockerfile
+      secrets: [github_token]
+    environment:
+      STUDIO_ENV: development
+      DATABASE_URL: postgres://studio:studio@db:5432/studio
+    volumes:
+    - runs:/data/runs
+    depends_on:
+      db:
+        condition: service_healthy
   frontend:
     build:
       context: ..
@@ -43,3 +58,7 @@ services:
     - 127.0.0.1:8080:8080
 volumes:
   db:
+  runs:
+secrets:
+  github_token:
+    environment: GITHUB_TOKEN
