@@ -18,6 +18,8 @@ const { memory, storage } = vi.hoisted(() => {
 });
 const studio = vi.hoisted(() => ({ projects: [] as { id: string; name: string }[] }));
 vi.mock('../state/StudioContext', () => ({ useStudio: () => studio }));
+const client = vi.hoisted(() => ({ buildings: [] as unknown[] }));
+vi.mock('../data/client', () => ({ studioClient: { getProject: async (id: string) => ({ id, buildings: client.buildings }) }, studioDrafts: {} }));
 vi.mock('../study/studyStore', async () => {
   const { createStudyStore: create } = await import('../study/store');
   let n = 0;
@@ -37,7 +39,7 @@ function renderAt(path: string) {
   </Routes><Where/></MemoryRouter>);
 }
 
-beforeEach(() => { memory.clear(); studio.projects = [{ id: 'p1', name: 'Landala' }]; });
+beforeEach(() => { memory.clear(); client.buildings = []; studio.projects = [{ id: 'p1', name: 'Landala' }]; });
 afterEach(cleanup);
 
 describe('study store', () => {
@@ -123,6 +125,8 @@ describe('the study steps', () => {
     await user.tab();
     await waitFor(async () => expect((await studyStore.get('p1', study.id)).document.metadata.name).toBe('My wall study'));
     expect(screen.getAllByRole('button')).toHaveLength(1);
+    await user.click(screen.getByRole('button', { name: 'Continue to buildings' }));
+    expect(await screen.findByRole('heading', { name: 'Buildings' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Continue to simulation engines' }));
     expect(await screen.findByRole('heading', { name: 'Simulation engines' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Continue to download' }));

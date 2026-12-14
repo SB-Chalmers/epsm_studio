@@ -1,0 +1,94 @@
+// SPDX-License-Identifier: MIT
+/**
+ * The buildings a study covers, written as epsm_workflows `subjects`. Studio
+ * writes each one as a drawn source: its footprint in metres plus storeys and
+ * storey height. epsm_workflows turns that into a Core building with
+ * `WorkflowSpec.resolve_inputs()`, so Studio builds no model itself.
+ */
+import type { Building, Point } from '../domain/types';
+import { centre, toLocal } from '../components/spatial';
+import type { JsonRecord, StudyDocument } from './document';
+
+export interface BuildingChoice {
+  id: string;
+  name: string;
+  /** Why the building can't be studied yet, in plain words, or null when it can. */
+  problem: string | null;
+}
+
+const round = (value: number) => Math.round(value * 1000) / 1000;
+
+function storeysAndHeight(building: Building): { storeys: number; height: number } | null {
+  const storeys = building.fields.storeys.value;
+  const height = building.fields.height.value;
+  if (typeof storeys !== 'number' || !Number.isInteger(storeys) || storeys < 1) return null;
+  if (typeof height !== 'number' || !Number.isFinite(height) || height <= 0) return null;
+  return { storeys, height };
+}
+
+/** Whether each building can be added to a study, and why not. */
+export function buildingChoice(building: Building): BuildingChoice {
+  const heights = new Set(building.components.map(component => component.height));
+  const problem = !storeysAndHeight(building) ? 'Add its height and number of storeys on the Buildings page first.'
+    : heights.size > 1 ? 'Its parts have different heights. Studies can only take buildings of one height for now.'
+    : null;
+  return { id: building.id, name: building.name, problem };
+}
+
+/** The footprint ring in metres, north up. Map buildings are measured from their own centre. */
+export function footprintInMetres(building: Building): Point[] {
+  const ring = building.coordinateSpace === 'geographic'
+    ? building.footprint.map(point => toLocal(point, centre(building.footprint)))
+    : building.footprint;
+  return ring.map(([x, y]) => [round(x), round(y)]);
+}
+
+/** One `epsm-workflow/1` subject for a building, as a drawn source Workflows resolves. */
+export function subjectFor(building: Building): JsonRecord {
+  const size = storeysAndHeight(building);
+  if (!size || buildingChoice(building).problem) throw new Error(`${building.name} can't be added to a study yet.`);
+  return {
+    id: building.id,
+    building: null,
+    source: {
+      kind: 'drawn',
+      footprint: { exterior: footprintInMetres(building), holes: [] },
+      geometry: { storeys: size.storeys, storey_height_m: round(size.height / size.storeys) },
+    },
+  };
+}
+
+/** The ids of the buildings a study covers. */
+export function studySubjectIds(document: StudyDocument): string[] {
+  const subjects = document.workflow.subjects;
+  if (!Array.isArray(subjects)) return [];
+  return subjects.flatMap(subject => subject && typeof subject === 'object' && !Array.isArray(subject) && typeof subject.id === 'string' ? [subject.id] : []);
+}
+
+/** Add a building to a study, or take it out. The study's other buildings stay as they are. */
+export function setSubject(document: StudyDocument, building: Building, on: boolean): StudyDocument {
+  const current = Array.isArray(document.workflow.subjects) ? document.workflow.subjects : [];
+  const others = current.filter(subject => !(subject && typeof subject === 'object' && !Array.isArray(subject) && subject.id === building.id));
+  const subjects = on ? [...others, subjectFor(building)] : others;
+  const workflow = { ...document.workflow, subjects };
+  if (!subjects.length) delete (workflow as JsonRecord).subjects;
+  return { ...document, workflow };
+}
+
+/**
+ * Rewrite the study's buildings from the project's current buildings, so a
+ * change on the Buildings page reaches the study. Buildings that were deleted
+ * or can't be studied any more are taken out.
+ */
+export function syncSubjects(document: StudyDocument, buildings: Building[]): StudyDocument {
+  const chosen = studySubjectIds(document);
+  if (!chosen.length) return document;
+  const subjects = chosen.flatMap(id => {
+    const building = buildings.find(item => item.id === id && item.included);
+    return building && !buildingChoice(building).problem ? [subjectFor(building)] : [];
+  });
+  if (JSON.stringify(subjects) === JSON.stringify(document.workflow.subjects)) return document;
+  const workflow = { ...document.workflow, subjects };
+  if (!subjects.length) delete (workflow as JsonRecord).subjects;
+  return { ...document, workflow };
+}
