@@ -127,6 +127,22 @@ describe('the study steps', () => {
     expect(screen.getAllByRole('button')).toHaveLength(1);
     await user.click(screen.getByRole('button', { name: 'Continue to buildings' }));
     expect(await screen.findByRole('heading', { name: 'Buildings' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Continue to inputs' }));
+    expect(await screen.findByRole('heading', { name: 'Inputs' })).toBeInTheDocument();
+    await user.click(screen.getByRole('checkbox', { name: /Window U-value/ }));
+    const highest = await screen.findByLabelText('Window U-value, highest');
+    await user.clear(highest);
+    await user.type(highest, '2');
+    await user.tab();
+    await waitFor(async () => expect((await studyStore.get('p1', study.id)).document.workflow).toMatchObject({
+      parameters: [{ binding: 'facade.glazing.u_value_w_m2k', min: 0.5, max: 2 }],
+      sampling: { samples: 20 },
+    }));
+    const lowest = screen.getByLabelText('Window U-value, lowest');
+    await user.clear(lowest);
+    await user.type(lowest, '0.3');
+    await user.tab();
+    expect(await screen.findByRole('alert')).toHaveTextContent('Window U-value: keep the range between 0.5 and 6.');
     await user.click(screen.getByRole('button', { name: 'Continue to weather' }));
     expect(await screen.findByRole('heading', { name: 'Weather' })).toBeInTheDocument();
     const year = new Date().getFullYear() - 1;
@@ -143,6 +159,14 @@ describe('the study steps', () => {
     URL.revokeObjectURL = vi.fn();
     await user.click(screen.getByRole('button', { name: 'Download study bundle' }));
     expect(click).toHaveBeenCalledOnce();
+  });
+
+  it('leaves the inputs step out of an assessment', async () => {
+    const study = await studyStore.create('p1', 'assess');
+    renderAt(`/projects/p1/studies/${study.id}/buildings`);
+    expect(await screen.findByRole('heading', { name: 'Buildings' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Inputs/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Continue to weather' })).toBeInTheDocument();
   });
 
   it('says plainly when a study is missing', async () => {

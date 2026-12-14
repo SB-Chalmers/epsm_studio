@@ -41,6 +41,12 @@
 .epsm-pocket-cad .study-option span { display: grid; gap: 4px; }
 .epsm-pocket-cad .study-option strong { font-size: 14px; font-weight: 550; }
 .epsm-pocket-cad .study-option small { font-size: 12px; line-height: 1.6; color: var(--epsm-color-muted); }
+.epsm-pocket-cad .study-input { flex-direction: column; gap: 12px; cursor: default; }
+.epsm-pocket-cad .study-input > label { display: flex; gap: 14px; align-items: flex-start; cursor: pointer; }
+.epsm-pocket-cad .study-input-values { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; align-items: end; width: 100%; }
+.epsm-pocket-cad .study-input-value { display: flex; gap: 8px; align-items: flex-end; }
+.epsm-pocket-cad .study-input-value .pc-field { flex: 1; }
+.epsm-pocket-cad .study-input-values input { margin-top: 0; }
 .epsm-pocket-cad .study-row-actions { display: flex; gap: 12px; justify-content: flex-end; align-items: center; }
 .epsm-pocket-cad .study-choice > img { grid-column: 1; width: 32px; height: 32px; image-rendering: pixelated; }
 .epsm-pocket-cad .study-choice--icon { grid-template-columns: 32px 1fr auto; }
