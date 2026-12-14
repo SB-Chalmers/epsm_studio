@@ -1,11 +1,9 @@
 // SPDX-License-Identifier: MIT
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import type { RunStatus } from '../domain/types';
 export function PageHeading({ eyebrow, title, description, actions }: { eyebrow?: string; title: string; description?: string; actions?: ReactNode }) {
  return <div className="page-heading"><div>{eyebrow && <p className="eyebrow">{eyebrow}</p>}<h1>{title}</h1>{description && <p className="page-description">{description}</p>}</div>{actions && <div className="page-actions">{actions}</div>}</div>;
 }
 export function Notice({ children, tone = 'info' }: { children: ReactNode; tone?: 'info' | 'warning' | 'danger' | 'success' }) { return <div className={`pc-notice pc-status--${tone}`} role={tone === 'danger' ? 'alert' : 'status'}>{children}</div>; }
-export function StatusBadge({ status }: { status: RunStatus | 'draft' | string }) { return <span className={`status-badge status-${status}`}><span aria-hidden="true" />{status === 'completed' ? 'Completed' : status.charAt(0).toUpperCase() + status.slice(1)}</span>; }
 export function EmptyState({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) { return <div className="empty-state"><span className="empty-symbol" aria-hidden="true">◇</span><h2>{title}</h2><p>{children}</p>{action}</div>; }
 export function ResponsiveInspector({ children, label, className, onClose, defaultOpen = true }: { children: ReactNode; label: string; className: string; onClose: () => void; defaultOpen?: boolean }) {
  const [mobile,setMobile]=useState(()=>window.matchMedia('(max-width: 640px)').matches);
