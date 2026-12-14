@@ -159,13 +159,16 @@ def test_cases_and_csv_show_each_case_and_its_energy(django_capture_on_commit_ca
     cases = client.get(f"/api/runs/{run['id']}/cases").json()
     assert [c["status"] for c in cases] == ["succeeded", "failed"]
     assert cases[0]["annualDeliveredEnergyKwh"] == 1000.0
+    assert cases[0]["heatingDemandKwh"] == 1200.0 and cases[0]["missing"] == []
     assert cases[0]["deliveredByCarrierKwh"] == {"district_heating": 1000.0}
     assert cases[1]["annualDeliveredEnergyKwh"] is None and cases[1]["error"] == "Engine stopped: no heating system"
     response = client.get(f"/api/runs/{run['id']}/results.csv")
     assert response["Content-Type"].startswith("text/csv")
     rows = response.content.decode().splitlines()
-    assert rows[0].startswith("case,building,version,engine,weather,status,annual_delivered_energy_kwh")
-    assert rows[1].startswith("1,b1,baseline,epsm_rc,smhi-2024,succeeded,1000.0")
+    assert rows[0].startswith(
+        "case,building,version,engine,weather,status,space_heating_demand_kwh,annual_delivered_energy_kwh"
+    )
+    assert rows[1].startswith("1,b1,baseline,epsm_rc,smhi-2024,succeeded,1200.0,1000.0")
     assert "Engine stopped" in rows[2]
     sam = signed_in("demo-sam")
     assert sam.get(f"/api/runs/{run['id']}/cases").status_code == 404

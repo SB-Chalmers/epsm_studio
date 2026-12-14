@@ -339,14 +339,17 @@ function ResultsStep({ study, buildings }: { study: SavedStudy; buildings: Build
     </div>
     {error && <Notice tone="danger">{error}</Notice>}
     {cases.length > 0 && latest && <>
-      <p className="pc-help">Results of the latest run. Energy is delivered energy per year, for heating and fans.</p>
+      <p className="pc-help">Results of the latest run, per year. Heating demand is the heat the building needs. Delivered energy is what the heating system and fans buy to supply it.</p>
       <div className="pc-table-wrap"><table className="pc-table study-results">
-        <thead><tr><th scope="col">Building</th><th scope="col">Version</th><th scope="col">Engine</th><th scope="col">Delivered energy (kWh/year)</th></tr></thead>
+        <thead><tr><th scope="col">Building</th><th scope="col">Version</th><th scope="col">Engine</th><th scope="col">Heating demand (kWh/year)</th><th scope="col">Delivered energy (kWh/year)</th></tr></thead>
         <tbody>{cases.map(item => <tr key={item.index}>
           <td data-label="Building">{buildingName(item.buildingId)}</td>
           <td data-label="Version">{versionTitle(item.scenarioId)}</td>
           <td data-label="Engine">{engineTitle(item.engine)}</td>
-          <td data-label="kWh/year">{item.status === 'succeeded' ? (item.annualDeliveredEnergyKwh === null ? 'Incomplete: not a full, accepted year' : kwh.format(item.annualDeliveredEnergyKwh)) : item.status === 'failed' ? `Failed: ${item.error || 'no reason given'}` : 'Not run yet'}</td>
+          {item.status === 'succeeded' ? <>
+            <td data-label="Heating demand">{item.heatingDemandKwh === null ? 'Not a full year' : kwh.format(item.heatingDemandKwh)}</td>
+            <td data-label="Delivered energy">{item.annualDeliveredEnergyKwh !== null ? kwh.format(item.annualDeliveredEnergyKwh) : `Not available${item.missing.length ? `: ${item.missing.join('; ')}` : ''}`}</td>
+          </> : <td data-label="Result" colSpan={2}>{item.status === 'failed' ? `Failed: ${item.error || 'no reason given'}` : 'Not run yet'}</td>}
         </tr>)}</tbody>
       </table></div>
       <div className="study-run-actions">

@@ -111,6 +111,12 @@ def retry_run(request: HttpRequest, run_id: str):
     return run_out(run)
 
 
+def heating_demand_kwh(energy: dict) -> float | None:
+    """Annual space-heating demand, when the result covers a whole year."""
+    value = (energy.get("scalars") or {}).get("space_heating_demand_kwh")
+    return value if energy.get("annual", True) and isinstance(value, (int, float)) else None
+
+
 def case_out(case: RunCase) -> dict:
     energy = case.energy or {}
     return {
@@ -121,7 +127,9 @@ def case_out(case: RunCase) -> dict:
         "weatherId": case.weather_id,
         "status": case.status,
         "error": case.error,
+        "heatingDemandKwh": heating_demand_kwh(energy),
         "annualDeliveredEnergyKwh": energy.get("annual_delivered_energy_kwh"),
+        "missing": energy.get("requirements") or [],
         "deliveredByCarrierKwh": energy.get("delivered_by_carrier", {}),
         "complete": energy.get("complete"),
         "boundary": energy.get("boundary", ""),
@@ -142,6 +150,7 @@ CSV_COLUMNS = [
     "engine",
     "weather",
     "status",
+    "space_heating_demand_kwh",
     "annual_delivered_energy_kwh",
     "boundary",
     "complete",
@@ -167,6 +176,7 @@ def results_csv(request: HttpRequest, run_id: str):
                 case.engine,
                 case.weather_id,
                 case.status,
+                "" if heating_demand_kwh(energy) is None else heating_demand_kwh(energy),
                 energy.get("annual_delivered_energy_kwh", ""),
                 energy.get("boundary", ""),
                 energy.get("complete", ""),

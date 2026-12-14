@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { createStudyStore } from '../study/store';
+import { STUDY_OUTPUTS } from '../study/document';
 import { recipesFor, studyRecipes } from '../study/recipes';
 
 const { memory, storage } = vi.hoisted(() => {
@@ -47,9 +48,9 @@ describe('study store', () => {
     let n = 0;
     const store = createStudyStore(storage, () => new Date(`2026-11-30T08:0${n}:00Z`), () => `id${++n}`);
     const first = await store.create('p1', 'compare');
-    expect(first.document.workflow).toEqual({ format: 'epsm-workflow/1', template: 'comparative', baseline: true, sampling: { method: 'grid' } });
+    expect(first.document.workflow).toEqual({ format: 'epsm-workflow/1', template: 'comparative', baseline: true, sampling: { method: 'grid' }, outputs: STUDY_OUTPUTS });
     const assess = await store.create('p1', 'assess');
-    expect(assess.document.workflow).toEqual({ format: 'epsm-workflow/1', template: 'lhs', sampling: { method: 'explicit' } });
+    expect(assess.document.workflow).toEqual({ format: 'epsm-workflow/1', template: 'lhs', sampling: { method: 'explicit' }, outputs: STUDY_OUTPUTS });
     expect((await store.list('p1')).map(s => s.id)).toEqual(['id2', 'id1']);
     expect(await store.list('p2')).toEqual([]);
     await store.save({ ...first, document: { ...first.document, metadata: { name: 'Renamed' } } });

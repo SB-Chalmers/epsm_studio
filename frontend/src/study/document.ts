@@ -39,13 +39,23 @@ const TEMPLATE_START: Record<WorkflowTemplate, JsonRecord> = {
   monte_carlo: { sampling: { method: 'monte_carlo' } },
 };
 
+/**
+ * What every study records: hourly heating demand, and delivered energy when
+ * the model can give it. Delivered energy is not required, because record
+ * models have no fan power yet (epsm#142) and would otherwise be refused.
+ */
+export const STUDY_OUTPUTS: JsonRecord[] = [
+  { name: 'space_heating_demand_kwh', resolution: 'hourly', unit: 'kWh' },
+  { name: 'delivered_energy', resolution: 'annual', required: false },
+];
+
 /** Start a study with only the student's choices; everything else stays package defaults. */
 export function newStudyDocument({ name, question = '', template }: NewStudy): StudyDocument {
   return {
     format: 'epsm-study-spec/1',
     metadata: { name },
     protocol: { question },
-    workflow: { format: 'epsm-workflow/1', template, ...structuredClone(TEMPLATE_START[template]) },
+    workflow: { format: 'epsm-workflow/1', template, ...structuredClone(TEMPLATE_START[template]), outputs: structuredClone(STUDY_OUTPUTS) },
     reporting: {},
   };
 }
