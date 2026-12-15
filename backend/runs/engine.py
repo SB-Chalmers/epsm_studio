@@ -171,10 +171,10 @@ class EpsmWorkflowsEngine:
 def energy_summary(bundle: Path) -> dict[str, Any]:
     """The energy part of a saved evaluation bundle, without its hourly arrays.
 
-    Completeness and the annual total follow ``epsm.EnergyResult``: a total is
+    Completeness and the annual total follow ``epsm.results.EnergyResult``: a total is
     given only for complete, whole-year results, and is otherwise None.
     """
-    from epsm import load_bundle_metadata
+    from epsm.io import load_bundle_metadata
 
     data = load_bundle_metadata(bundle)["energy"]
     delivered = data.get("delivered_by_carrier") or {}
