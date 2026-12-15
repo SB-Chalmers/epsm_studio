@@ -2,7 +2,7 @@
 /** The Material Database tab with the constructions a student made, to rename or delete. */
 import { useEffect, useState } from 'react';
 import { ArrowLeft, Pencil, Trash2 } from 'lucide-react';
-import { EmptyState, Notice, ResponsiveInspector } from '../components/UI';
+import { EmptyState, Loading, Notice, ResponsiveInspector } from '../components/UI';
 import { AUTHORING_UNAVAILABLE, constructionClient, type SavedConstruction } from '../data/constructions';
 import { BUILDING_PARTS, STATES } from '../data/epsmData';
 import { describeBuildingType } from '../domain/catalogueLabels';
@@ -21,7 +21,7 @@ export function OwnConstructions({ selectedId, onSelect }: { selectedId: string 
   useEffect(() => { setName(selected?.name ?? ''); }, [selected]);
 
   if (!constructionClient) return <Notice>{AUTHORING_UNAVAILABLE}</Notice>;
-  if (!saved) return problem ? <Notice tone="danger">{problem}</Notice> : <p role="status">Loading your constructions…</p>;
+  if (!saved) return problem ? <Notice tone="danger">{problem}</Notice> : <Loading label="Loading your constructions…"/>;
 
   async function rename(item: SavedConstruction) {
     try {
