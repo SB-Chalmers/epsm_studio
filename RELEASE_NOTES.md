@@ -20,6 +20,10 @@ Studio now saves work on a server and runs studies with the EPSM packages.
   the construction's name or the input value) instead of an internal ID. An
   automated accessibility check runs on every journey page, and a full-journey
   test runs after each deploy (#128, #135, #136, #137).
+- **Footprint check.** On the Buildings page, EPSM Core checks the footprint
+  you draw as you edit it and shows its footprint area, floor area and volume,
+  or Core's reason for refusing the outline. An outline Core accepts is one a
+  study can run (#55).
 - **Worker image.** EnergyPlus 24.2 is now part of the worker image (#129).
 - **Demo mode.** The frontend still runs on its own with example data saved in
   the browser. It no longer simulates runs (#77, #85).

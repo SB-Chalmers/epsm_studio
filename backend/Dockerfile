@@ -16,10 +16,12 @@ COPY backend/health ./health
 COPY backend/workspace ./workspace
 COPY backend/runs ./runs
 COPY backend/constructions ./constructions
+COPY backend/footprints ./footprints
 RUN python -m venv /venv && /venv/bin/pip install .
-# EPSM Data, at the worker's pin, checks the constructions students make.
+# EPSM Data and Core, at the worker's pins, check the constructions and
+# footprints students make (Core needs smhi2epw, which isn't on PyPI at its floor).
 COPY worker/epsm-packages.json worker/install_epsm.py ./
-RUN /venv/bin/python install_epsm.py epsm-packages.json epsm_data
+RUN /venv/bin/python install_epsm.py epsm-packages.json epsm_data epsm_core smhi2epw
 
 FROM python:3.13-slim
 ARG VERSION=dev

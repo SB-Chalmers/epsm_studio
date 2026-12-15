@@ -7,7 +7,7 @@ the EPSM packages. It has three parts, each shipped as a container image
 | Part | Code | What it does |
 | --- | --- | --- |
 | Frontend | [frontend/](../frontend/README.md) | React app: projects, buildings, the study journey, runs and results |
-| Backend | [backend/](../backend/README.md) | Django API under `/api`: accounts and SAML sign-in, private projects and studies, runs, and the constructions students make (with epsm_data) |
+| Backend | [backend/](../backend/README.md) | Django API under `/api`: accounts and SAML sign-in, private projects and studies, runs, the constructions students make (with epsm_data) and checks of the footprints they draw (with epsm_core) |
 | Worker | [worker/](../worker/Dockerfile) | The backend code plus the pinned EPSM packages, carrying out study runs |
 
 A Caddy proxy serves the frontend and forwards `/api` to the backend. PostgreSQL
@@ -57,7 +57,14 @@ types and building-type codes (`frontend/src/data/epsmData.ts`). After changing
 the epsm_data pin, run `scripts/update_data_catalogue.py`; CI checks that the
 file matches the pin.
 
-Students can also make their own constructions there. On a construction,
+On the Buildings page, the footprint editor sends the outline, storeys and
+storey height to the backend, where EPSM Core reads and extrudes it
+(`backend/footprints/`) the same way Workflows does for a drawn building. The
+page shows Core's footprint and floor areas, or Core's own reason for refusing
+the outline. The browser demo, without a server, checks only that the outline
+is a simple polygon.
+
+Students can also make their own constructions in the Material Database. On a construction,
 "Copy and edit" starts from the constructions EPSM Data gives one building type
 and state (the same ones a drawn building of that type and age is assembled
 with) and changes the layers of that building part: thickness, the material of
