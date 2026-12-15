@@ -6,16 +6,24 @@
  * into the records the Database tab lists. Studio keeps EPSM Data's own IDs
  * and values and adds only plain names for its codes.
  */
-import type { CatalogueItem } from '../domain/types';
+import type { CatalogueBuildingPart, CatalogueClimateRecord, CatalogueItem } from '../domain/types';
 import { describeBuildingType } from '../domain/catalogueLabels';
+import uValueTable from './epsm-data-u-values.json';
 
 type Json = Record<string, unknown>;
 
-interface ExportMaterial { kind: 'opaque' | 'window'; name: string; material_family?: string; notes?: string[]; properties: Record<string, number | string> }
+interface ExportMaterial { kind: 'opaque' | 'window'; name: string; material_family?: string; notes?: string[]; properties: Record<string, number | string>; boverket_id?: string | null; non_product?: boolean; carbon_reference_id?: string | null; carbon_assessment?: { reason?: string } }
 interface ExportLayer { name: string; thickness: number; layer_function?: string; materials: { material_id: string; thickness: number }[] }
 interface ExportComponent { name: string; application: string; layers: ({ layer_id: string; position: number } | string)[] }
-interface ExportElement { name: string; role: string; components: string[] }
-interface ExportArchetype { name: string; states: Record<string, { construction_set_id: string }> }
+interface ExportElement { name: string; role: string; components?: string[]; window_material_id?: string }
+interface ExportArchetypeState { construction_set_id: string; construction_year?: number; roof_topology?: string; envelope_performance?: { infiltration_l_s_m2?: number | null; infiltration_reference_basis?: string } }
+interface ExportArchetype { name: string; category?: string; era?: string; states: Record<string, ExportArchetypeState> }
+interface ExportPackage { package_id: string; name: string; description?: string; steps: { measure_type: string; candidates: string[] }[] }
+interface BoverketRecord {
+  Name: string; Version?: string; RefServiceLifeNormal?: string;
+  Categories?: { ClassificationType: string; Text: string }[];
+  DataItems?: { PropertyCode: string; PropertyUnitCode: string; DataValueItems: { DataModuleCode: string; Value: number }[] }[];
+}
 interface ExportCandidate { candidate_id: string; name: string; measure_type: string; description?: string; notes?: string[]; service_life_years?: number; performance?: Record<string, number> }
 
 export interface DataCatalogueExport {
@@ -29,9 +37,13 @@ export interface DataCatalogueExport {
     elements: Record<string, ExportElement>;
     construction_sets: Record<string, { elements: Record<string, string> }>;
     archetypes: Record<string, ExportArchetype>;
+    boverket?: Record<string, BoverketRecord>;
+    carbon_references?: Record<string, { name: string; identifier: string; values_withheld?: string }>;
   };
   renovation: {
     candidates: Record<string, ExportCandidate>;
+    packages?: Record<string, ExportPackage>;
+    packages_basis?: string;
     layers: Record<string, ExportLayer>;
     components: Record<string, ExportComponent>;
     materials: Record<string, Json>;
@@ -64,7 +76,22 @@ const MEASURE_TYPES: Record<string, string> = {
   seal_envelope: 'Air sealing',
 };
 
-export const STATES: Record<string, string> = { existing: 'as built', standard: 'standard renovation', advanced: 'advanced renovation' };
+export const STATES: Record<string, string> = { existing: 'as built', standard: 'standard renovation', advanced: 'advanced renovation', default: 'as built' };
+
+const CATEGORIES: Record<string, string> = { multi_family: 'Multi-family building', single_family: 'Single-family house', office: 'Office building', school: 'School' };
+
+const ROOFS: Record<string, string> = { cold_attic: 'cold attic', compact: 'compact roof' };
+
+/** Boverket's life-cycle modules, in words. */
+const MODULES: Record<string, string> = {
+  'A1-A3 Typical': 'Production (A1–A3), typical',
+  'A1-A3 Conservative': 'Production (A1–A3), conservative',
+  A4: 'Transport to the site (A4)',
+  'A5.1': 'Waste on the site (A5.1)',
+};
+
+/** Nominal U-values EPSM Data computes, by building type, state and part (scripts/update_data_catalogue.py). */
+const U_VALUES = (uValueTable as { archetypes: Record<string, Record<string, Record<string, number>>> }).archetypes;
 
 const sentence = (text: string) => text ? text.charAt(0).toUpperCase() + text.slice(1).replace(/_/g, ' ') : text;
 
@@ -82,8 +109,25 @@ function materials(data: DataCatalogueExport): CatalogueItem[] {
   return Object.entries(data.catalogue.materials).map(([id, material]) => {
     const category = material.kind === 'window' ? 'Window' : sentence(functions.get(id) ?? material.material_family ?? 'other');
     const properties = Object.fromEntries(Object.entries(material.properties).filter(([key]) => !['roughness'].includes(key)));
-    return { id, name: material.name, kind: 'material', category, description: material.notes?.[0] ?? '', source: dataRelease(data), version: data.epsm_data_version, properties };
+    return { id, name: material.name, kind: 'material', category, description: material.notes?.[0] ?? '', source: dataRelease(data), version: data.epsm_data_version, properties, climate: climateOf(material, data) };
   });
+}
+
+/** A material's Boverket climate record, or why EPSM Data has none. */
+function climateOf(material: ExportMaterial, data: DataCatalogueExport): CatalogueClimateRecord | { missing: string } {
+  const record = material.boverket_id ? data.catalogue.boverket?.[material.boverket_id] : undefined;
+  if (record && material.boverket_id) {
+    const values = (record.DataItems ?? []).filter(item => item.PropertyCode.startsWith('GWP')).flatMap(item =>
+      item.DataValueItems.map(value => ({ label: MODULES[value.DataModuleCode] ?? value.DataModuleCode, value: value.Value, unit: item.PropertyUnitCode.replace('kg CO2 eq.', 'kg CO₂e') })));
+    return {
+      id: material.boverket_id, name: record.Name, values, version: record.Version, serviceLife: record.RefServiceLifeNormal || undefined,
+      category: record.Categories?.find(category => category.ClassificationType === 'Boverket')?.Text,
+    };
+  }
+  const reference = material.carbon_reference_id ? data.catalogue.carbon_references?.[material.carbon_reference_id] : undefined;
+  if (reference) return { missing: `Its climate data comes from the EPD ${reference.identifier} (${reference.name}). ${reference.values_withheld ?? ''}`.trim() };
+  if (material.non_product) return { missing: 'This is not a product (for example an air gap), so it has no climate record.' };
+  return { missing: material.carbon_assessment?.reason ?? 'EPSM Data has no climate record for this material yet.' };
 }
 
 function layersOf(components: string[], data: DataCatalogueExport): { name: string; thickness: number }[] {
@@ -115,7 +159,7 @@ function constructions(data: DataCatalogueExport): CatalogueItem[] {
     const bases = usedIn.get(id) ?? [];
     const where = bases.map(base => base.label);
     const description = where.length ? `Used in: ${where.slice(0, 3).join('; ')}${where.length > 3 ? ` and ${where.length - 3} more` : ''}.` : '';
-    const layers = layersOf(element.components, data);
+    const layers = layersOf(element.components ?? [], data);
     const part = BUILDING_PARTS[element.role] ?? sentence(element.role.toLowerCase());
     // Some elements only carry their role as a name ("Ext Wall"); name those by where they are used.
     const generic = element.name.trim().toLowerCase().replace(/\s+/g, '_') === element.role.toLowerCase();
@@ -138,9 +182,57 @@ function renovations(data: DataCatalogueExport): CatalogueItem[] {
   });
 }
 
+function packages(data: DataCatalogueExport): CatalogueItem[] {
+  const candidates = data.renovation.candidates;
+  return Object.values(data.renovation.packages ?? {}).map(pack => ({
+    id: pack.package_id, name: pack.name, kind: 'package' as const,
+    category: pack.steps.length === 1 ? 'Single measure' : `${pack.steps.length} measures`,
+    description: pack.description ?? '', source: dataRelease(data), version: data.epsm_data_version, properties: {},
+    steps: pack.steps.map(step => ({
+      label: MEASURE_TYPES[step.measure_type] ?? sentence(step.measure_type),
+      measures: step.candidates.map(id => ({ id, name: candidates[id]?.name ?? id })),
+    })),
+    basis: data.renovation.packages_basis,
+  }));
+}
+
+/** Building types by state; `names` are the constructions' names as the Constructions tab shows them. */
+function buildingTypes(data: DataCatalogueExport, names: Map<string, string>): CatalogueItem[] {
+  const elements = data.catalogue.elements;
+  return Object.entries(data.catalogue.archetypes).flatMap(([code, archetype]) => Object.entries(archetype.states).map(([state, info]) => {
+    const set = data.catalogue.construction_sets[info.construction_set_id];
+    const uValues = U_VALUES[code]?.[state] ?? {};
+    const parts: CatalogueBuildingPart[] = Object.entries(set?.elements ?? {})
+      .sort(([a], [b]) => Object.keys(BUILDING_PARTS).indexOf(a) - Object.keys(BUILDING_PARTS).indexOf(b))
+      .map(([role, elementId]) => {
+        const element = elements[elementId];
+        const window = element?.window_material_id ? data.catalogue.materials[element.window_material_id] : undefined;
+        return {
+          role, label: BUILDING_PARTS[role] ?? sentence(role.toLowerCase()),
+          construction: window?.name ?? names.get(elementId) ?? element?.name ?? elementId,
+          recordId: element?.window_material_id ?? elementId, recordKind: window ? 'material' as const : 'construction' as const,
+          uValue: uValues[role],
+        };
+      });
+    const type = describeBuildingType(code) ?? archetype.name;
+    const properties: Record<string, number | string> = {};
+    if (info.construction_year) properties.constructionYear = String(info.construction_year);
+    if (typeof info.envelope_performance?.infiltration_l_s_m2 === 'number') properties.infiltration_l_s_m2 = info.envelope_performance.infiltration_l_s_m2;
+    const roof = info.roof_topology ? ROOFS[info.roof_topology] ?? sentence(info.roof_topology) : '';
+    return {
+      id: `${code}:${state}`, name: `${type}, ${STATES[state] ?? state}`, kind: 'building-type' as const,
+      category: CATEGORIES[archetype.category ?? ''] ?? sentence(archetype.category ?? 'other'),
+      description: [info.construction_year ? `Built around ${info.construction_year}` : '', roof ? `${roof}` : ''].filter(Boolean).join(' · '),
+      source: dataRelease(data), version: data.epsm_data_version, properties, parts,
+    };
+  }));
+}
+
 /** Every record of the export, as the Database tab lists them. */
 export function catalogueItems(data: DataCatalogueExport): CatalogueItem[] {
-  return [...materials(data), ...constructions(data), ...renovations(data)];
+  const built = constructions(data);
+  const names = new Map(built.map(item => [item.id, item.name]));
+  return [...materials(data), ...built, ...renovations(data), ...packages(data), ...buildingTypes(data, names)];
 }
 
 let loaded: Promise<{ data: DataCatalogueExport; items: CatalogueItem[] }> | null = null;
