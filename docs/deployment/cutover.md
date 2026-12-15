@@ -57,10 +57,16 @@ sudo install -m 600 deploy/env/staging.env.example    /etc/studio/staging.env   
 sudo install -m 600 deploy/env/production.env.example /etc/studio/production.env  # then fill in
 # production.env during steps 2-3: STUDIO_HTTP_PORT=<spare http>, STUDIO_HTTPS_PORT=<spare https>
 
-S="docker compose -p studio-staging --env-file /etc/studio/staging.env -f deploy/compose.yml"
-$S pull && $S run --rm migrate && $S up -d
-$P pull && $P run --rm migrate && $P up -d
+deploy/deploy.sh studio-staging    /etc/studio/staging.env    <version> https://<staging hostname>
+deploy/deploy.sh studio-production /etc/studio/production.env <version> https://localhost:<spare https>
+S="docker compose -p studio-staging    --env-file /etc/studio/staging.env    -f deploy/compose.yml"
+P="docker compose -p studio-production --env-file /etc/studio/production.env -f deploy/compose.yml"
 ```
+
+`deploy.sh` looks up the release's image digests on ghcr.io, writes them into
+the env file, migrates, starts everything and runs the smoke test. Use
+`STUDIO_SMOKE_FLAGS=--insecure` for the spare-port check if the certificate
+is not for `localhost`.
 
 **Check:** `$S ps` and `$P ps` show every service up, and backend and frontend
 healthy.
@@ -68,8 +74,7 @@ healthy.
 ## 3. Readiness checks
 
 ```sh
-curl -sk https://localhost:<spare https>/api/ready     # {"status": "ready"}
-curl -sk https://localhost:<spare https>/ | grep "<title>EPSM Studio"
+deploy/smoke.sh https://localhost:<spare https> --insecure
 curl -sk https://localhost:<spare https>/saml2/metadata/ | head -c 200
 $P logs --tail 20 worker                                # "Starting worker"
 ```
