@@ -14,6 +14,10 @@ Studio is delivered as container images on the GitHub Container Registry.
 release tag such as `v0.1.0` is pushed. Pull requests and merges into `dev` or
 `main` never build or publish images, which saves Actions minutes.
 
+Before tagging, write the release version in `frontend/package.json`,
+`frontend/package-lock.json` and `backend/pyproject.toml`. A backend test checks
+that they match.
+
 Each run publishes three tags: the version (`0.1.0`), the minor line (`0.1`) and
 the full commit (`sha-…`). It also records the image digest in the job summary
 and in a `digest-<image>` workflow artifact, and attaches a build provenance
