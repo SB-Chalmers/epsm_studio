@@ -8,6 +8,8 @@ import { engineChoices, setEngine, studyEngines, syncEngineSettings } from './en
 import { findInput, inputMode, inputProblems, MAX_SAMPLES, setInput, setSamples, startingValues, studyInputChoices, studyInputs, studySamples, variantCount, type InputMode, type InputValues, type StudyInput } from './inputs';
 import { outputGroups, outputProblems, resultColumns, setOutput, studyOutputNames, studyOutputs, unavailableBecause, type OutputGroup, type Resolution } from './outputs';
 import { findRecipe } from './recipes';
+import { isPackageStudy, studyRenovation } from './renovation';
+import { PackageResults, PackagesStep } from './PackagesStep';
 import { studioClient } from '../data/client';
 import { ACTIVE, describeRun, runClient, type Run, type RunCase } from '../data/runs';
 import { AUTHORING_UNAVAILABLE, constructionClient, type SavedConstruction } from '../data/constructions';
@@ -45,8 +47,15 @@ export const studySteps: StudyStep[] = [
   { id: 'results', title: 'Run and results', instruction: 'Run your study on the Studio server. Results appear here, one row per building, version and engine.' },
 ];
 
-/** The steps of one study: the inputs step only appears when the study changes inputs. */
+const PACKAGES_STEP: StudyStep = { id: 'packages', title: 'Renovation packages', instruction: "Choose the renovation packages to compare. Studio studies each building as it is and with each package, for energy, climate impact and cost." };
+
+/**
+ * The steps of one study: the inputs step only appears when the study changes
+ * inputs. A package study picks packages instead, and has no outputs step:
+ * EPSM's evaluate() always reports energy, climate impact and cost.
+ */
 export function stepsFor(document: SavedStudy['document']): StudyStep[] {
+  if (isPackageStudy(document)) return studySteps.flatMap(item => item.id === 'inputs' ? [PACKAGES_STEP] : item.id === 'outputs' ? [] : [item]);
   const mode = inputMode(document);
   return studySteps.flatMap(item => item.id !== 'inputs' ? [item] : mode ? [INPUT_STEPS[mode]] : []);
 }
@@ -111,6 +120,7 @@ export function StudyNotebookPage() {
         {current.id === 'question' && <QuestionStep study={study} onChange={update}/>}
         {current.id === 'buildings' && <BuildingsStep study={study} buildings={buildings ?? []} projectId={projectId} onChange={update}/>}
         {current.id === 'inputs' && <InputsStep study={study} onChange={update}/>}
+        {current.id === 'packages' && <PackagesStep document={study.document} onChange={update}/>}
         {current.id === 'weather' && <WeatherStep study={study} location={location} projectId={projectId} onChange={update}/>}
         {current.id === 'engines' && <EnginesStep study={study} onChange={update}/>}
         {current.id === 'outputs' && <OutputsStep study={study} onChange={update}/>}
@@ -351,7 +361,9 @@ function DownloadStep({ study, buildings }: { study: SavedStudy; buildings: Buil
       <div><dt>Buildings</dt><dd>{studySubjectIds(study.document).map(id => buildings.find(building => building.id === id)?.name ?? id).join(', ') || 'None yet'}</dd></div>
       <div><dt>Weather</dt><dd>{(() => { const weather = studyWeather(study.document); return weather ? `SMHI measured weather, ${weather.year}` : 'None yet'; })()}</dd></div>
       <div><dt>Simulation engines</dt><dd>{studyEngines(study.document).map(id => engineChoices.find(engine => engine.id === id)!.title).join(', ')}</dd></div>
-      <div><dt>Outputs</dt><dd>{resultColumns(studyOutputNames(study.document)).map(column => column.title).join(', ')}</dd></div>
+      {isPackageStudy(study.document)
+        ? <div><dt>Renovation packages</dt><dd>{(() => { const settings = studyRenovation(study.document); return `${settings.packages.length} ${settings.packages.length === 1 ? 'package' : 'packages'}, over ${settings.period_years} years at ${tenths.format(settings.discount_rate * 100)} % a year`; })()}</dd></div>
+        : <div><dt>Outputs</dt><dd>{resultColumns(studyOutputNames(study.document)).map(column => column.title).join(', ')}</dd></div>}
       <div><dt>File</dt><dd>{studyBundleFilename(study.document)}</dd></div>
     </dl>
     {error && <Notice tone="danger">{error}</Notice>}
@@ -449,7 +461,14 @@ function ResultsStep({ study, buildings }: { study: SavedStudy; buildings: Build
       </div>
     </div>
     {error && <Notice tone="danger">{error}</Notice>}
-    {cases.length > 0 && latest && <>
+    {cases.length > 0 && latest && (latest.kind === 'packages' || cases.some(item => item.rows)) && <>
+      <PackageResults cases={cases} buildingName={buildingName} engineTitle={engineTitle}/>
+      <div className="study-run-actions">
+        <a className="pc-button" href={client.csvUrl(latest.id)} download><Download size={15}/>Download results (CSV)</a>
+        {cases.some(item => item.hasFiles) && <a className="pc-button" href={client.filesUrl(latest.id)} download><Download size={15}/>Download result files</a>}
+      </div>
+    </>}
+    {cases.length > 0 && latest && latest.kind !== 'packages' && !cases.some(item => item.rows) && <>
       <p className="pc-help">Results of the latest run, for the whole year: one column per output the study records.</p>
       <div className="pc-table-wrap"><table className="pc-table study-results">
         <thead><tr><th scope="col">Building</th><th scope="col">Version</th><th scope="col">Engine</th>{columns.map(column => <th key={column.name} scope="col">{column.title}</th>)}{rated && <th scope="col">Energy class</th>}</tr></thead>

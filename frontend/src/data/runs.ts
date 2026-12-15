@@ -18,6 +18,8 @@ export interface Run {
   attempts: number;
   cases: { total: number; succeeded: number; failed: number };
   versions: Record<string, string>;
+  /** "packages" for a package study (rows per package), else "variants". Absent on older runs. */
+  kind?: 'packages' | 'variants';
   /** Names of the outputs the run's study records, once each, in its order. */
   outputs: string[];
   createdAt: string;
@@ -55,6 +57,44 @@ export interface RunCase {
    */
   energyClass?: EnergyClass | { unavailable: string } | null;
   hasFiles: boolean;
+  /** A package run's rows: the building as it is, then each package's stages. */
+  rows?: PackageRow[];
+}
+
+/**
+ * One row of EPSM's `PortfolioResults`, under EPSM's own column names and
+ * units. A null number is one EPSM could not count; it is never 0.
+ */
+export interface PackageRow {
+  building: string;
+  package: string;
+  package_id: string | null;
+  stage: number;
+  stage_name: string;
+  year: number | null;
+  status: 'complete' | 'incomplete' | 'not applicable' | 'not ready' | 'failed';
+  measures: string[];
+  delivered_kwh: number | null;
+  delivered_kwh_m2: number | null;
+  energy_saving_kwh: number | null;
+  reference_area_m2: number | null;
+  carbon_a1_a5_kgco2e: number | null;
+  carbon_b4_kgco2e: number | null;
+  carbon_b6_kgco2e: number | null;
+  carbon_c_kgco2e: number | null;
+  carbon_total_kgco2e: number | null;
+  carbon_saving_kgco2e: number | null;
+  carbon_payback_years: number | null;
+  investment: number | null;
+  energy_cost_per_year: number | null;
+  global_cost: number | null;
+  cost_payback_years: number | null;
+  currency: string | null;
+  /** How fully each part is counted; read by key, the order is not kept. */
+  coverage: Record<string, 'covered' | 'incomplete' | 'excluded'>;
+  missing: string[];
+  not_applicable: string[];
+  limits: string[];
 }
 
 /** EPSM's `EnergyResult.energy_class`: Etal in kWh/m² Atemp per year and the A to G letter. */

@@ -48,6 +48,9 @@ Studio now saves work on a server and runs studies with the EPSM packages.
 - **More of EPSM Data in the Material Database.** Building types by era and
   state with their constructions and U-values, the renovation packages with
   their steps, and each material's Boverket climate record (#152).
+- **Compare renovation packages.** A new Compare study runs each building as it
+  is and with EPSM Data's packages, the student's own measures or a renovation
+  in stages, and shows energy, climate impact, cost and payback (#151).
 
 ## 0.3.0 and earlier
 

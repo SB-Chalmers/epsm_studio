@@ -3,7 +3,7 @@
 import type { JsonRecord, WorkflowTemplate } from './document';
 
 export type StudyIntent = 'assess' | 'compare' | 'explore';
-export type RecipeId = 'assess' | 'compare' | 'vary' | 'uncertain';
+export type RecipeId = 'assess' | 'compare' | 'packages' | 'vary' | 'uncertain';
 
 export interface StudyIntentChoice {
   id: StudyIntent;
@@ -42,6 +42,12 @@ export const studyRecipes: StudyRecipe[] = [
     description: 'Start from a reference building and add the versions you want to compare with it.',
     name: 'Building comparison', question: 'Which version of this building uses the least energy?',
     template: 'comparative',
+  },
+  {
+    id: 'packages', intent: 'compare', title: 'Compare renovation packages',
+    description: "Renovate the building with EPSM Data's packages, your own measures, or in stages, and compare energy, climate impact and cost.",
+    name: 'Renovation comparison', question: 'Which renovation package saves the most energy and climate impact for its cost?',
+    template: 'comparative', workflow: { renovation: { packages: [], period_years: 50, discount_rate: 0.03 } },
   },
   {
     id: 'vary', intent: 'explore', title: 'Vary inputs over a range',

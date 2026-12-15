@@ -121,6 +121,26 @@ calculate that output, not that it is zero.
 - **Download result files**: everything the engines produced, including
   hourly values, for your own analysis.
 
+## Compare renovation packages
+
+From **Home**, choose **Compare**, then **Compare renovation packages**. Instead
+of versions, the third step is **Renovation packages**:
+
+- Tick any of EPSM Data's ready-made packages (deep renovation, envelope, heat
+  pump, windows and FTX). **Its measures** shows what each one does in the
+  Material Database.
+- **Pick your own measures** makes a package from single measures.
+- **Renovate in stages** does packages one after another, in the years you
+  choose, for example the envelope now and a heat pump ten years later.
+- **Period** and **discount rate** set how many years climate impact and costs
+  are counted over, and how future costs are discounted.
+
+The results have one row per building, engine and package (and stage):
+delivered energy, the saving against the building as it is, climate impact
+over the period, investment, global cost and payback. A number EPSM could not
+count says *Not known*, and **Notes** says what a row leaves out. Treat those
+rows as incomplete, not as zero.
+
 ## Good to know
 
 - Your projects, studies and constructions are saved with your account. Only

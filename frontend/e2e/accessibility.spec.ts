@@ -85,4 +85,27 @@ test('the student journey has no automatically detectable accessibility problems
   await check(page, 'Outputs');
   await page.getByRole('button', { name: 'Continue to download' }).click();
   await check(page, 'Download');
+
+  await page.goto('/home');
+  await page.getByRole('link', { name: /Compare/ }).click();
+  await page.getByRole('button', { name: /Compare renovation packages/ }).click();
+  await page.getByRole('button', { name: 'Continue to buildings' }).click();
+  await page.getByRole('checkbox').first().check();
+  await page.getByRole('button', { name: 'Continue to renovation packages' }).click();
+  await page.getByRole('checkbox', { name: /Deep renovation/ }).check();
+  await page.getByRole('button', { name: 'Pick your own measures' }).click();
+  await page.getByLabel('Package name').fill('Just walls');
+  await page.getByRole('checkbox', { name: 'Facade stone wool board, 200 mm' }).check();
+  await check(page, 'Own renovation package');
+  await page.getByRole('button', { name: 'Add package' }).click();
+  await page.getByRole('button', { name: 'Renovate in stages' }).click();
+  await check(page, 'Staged renovation package');
+  await page.getByLabel('Package name').fill('Envelope now, heat pump later');
+  await page.getByRole('button', { name: 'Add package' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'with 3 packages' })).toBeVisible();
+  await check(page, 'Renovation packages');
+  await page.getByRole('button', { name: 'Continue to weather' }).click();
+  await page.getByRole('button', { name: 'Continue to simulation engines' }).click();
+  await page.getByRole('button', { name: 'Continue to download' }).click();
+  await expect(page.getByText(/3 packages, over 50 years at 3 % a year/)).toBeVisible();
 });

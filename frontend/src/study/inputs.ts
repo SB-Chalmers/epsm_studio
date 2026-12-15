@@ -70,6 +70,8 @@ export type InputValues =
 export function inputMode(document: StudyDocument): InputMode | null {
   const workflow = document.workflow;
   const method = (workflow.sampling as JsonRecord | undefined)?.method;
+  // A package study changes the building with renovation packages, not inputs.
+  if (typeof workflow.renovation === 'object' && workflow.renovation !== null && !Array.isArray(workflow.renovation)) return null;
   if (workflow.template === 'comparative') return 'versions';
   if (method === 'explicit' || method === 'grid') return null;
   return workflow.template === 'monte_carlo' || method === 'monte_carlo' ? 'spread' : 'ranges';
