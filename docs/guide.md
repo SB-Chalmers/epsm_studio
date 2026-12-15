@@ -42,7 +42,7 @@ From `frontend/`: `npm ci`, `npm test`, `npm run build`, and for the browser
 journeys `npx playwright install chromium` then `npm run test:e2e`.
 
 From `backend/`, with PostgreSQL running: `pip install -e ".[dev]"`, then
-`STUDIO_ENV=test pytest` and `ruff check .`.
+`python -m pytest` and `ruff check .` (details in the [backend guide](../backend/README.md)).
 
 From the repository root:
 
