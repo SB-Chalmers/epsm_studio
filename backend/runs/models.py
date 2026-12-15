@@ -74,6 +74,9 @@ class RunCase(models.Model):
     bundle = models.CharField(max_length=500, blank=True)
     # What the case changes, per input binding (see runs.engine.parameter_summary).
     parameters = models.JSONField(default=dict, blank=True)
+    # A package study's result rows for this case (runs.renovation.shape_row):
+    # the baseline, then each package's stages. None for a study of variants.
+    rows = models.JSONField(null=True, blank=True)
 
     class Meta:
         ordering = ["run", "index"]

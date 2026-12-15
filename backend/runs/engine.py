@@ -8,6 +8,7 @@ imports them at module level. Tests swap in another engine through
 
 from __future__ import annotations
 
+import json
 import shutil
 import subprocess
 import sys
@@ -18,6 +19,8 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from django.conf import settings
+
+from . import renovation
 
 EPSM_PACKAGES = ("epsm", "epsm_core", "epsm_data", "epsm_rc", "epsm_lca", "epsm_workflows", "smhi2epw")
 
@@ -52,6 +55,8 @@ class CaseRecord:
     # What this case changes from the building as it is: per input binding, the
     # value, or for a construction set the saved construction it came from.
     parameters: dict[str, Any] = field(default_factory=dict)
+    # A package study's rows for this case (runs.renovation.shape_row); None otherwise.
+    rows: list[dict[str, Any]] | None = None
 
 
 def parameter_summary(parameters: dict[str, Any]) -> dict[str, Any]:
@@ -100,6 +105,9 @@ class EpsmWorkflowsEngine:
 
         directory.mkdir(parents=True, exist_ok=True)
         write_rating_inputs(document, directory)
+        if renovation.block(document) is not None:
+            # cases() maps result rows back to Data's package ids from it.
+            (directory / "document.json").write_text(json.dumps(document))
         if (directory / "plan" / "manifest.json").exists():
             return self.progress(directory).total
         workflow = document["workflow"]
@@ -114,10 +122,15 @@ class EpsmWorkflowsEngine:
             raise NotReady(f"The study could not be read: {error}") from error
         # Preparing costs time and memory for every case, so refuse an oversized
         # study from its design before preparing it.
-        try:
-            variants = len(spec.samples()) + (1 if workflow.get("baseline") else 0)
-        except ValueError as error:
-            raise NotReady(f"The study could not be read: {error}") from error
+        if renovation.block(document) is not None:
+            # A package study runs one case per building, weather and engine;
+            # each case evaluates the baseline and every package.
+            variants = 1
+        else:
+            try:
+                variants = len(spec.samples()) + (1 if workflow.get("baseline") else 0)
+            except ValueError as error:
+                raise NotReady(f"The study could not be read: {error}") from error
         estimate = variants * max(len(workflow.get("subjects") or []), 1) * max(len(workflow.get("weather") or []), 1)
         estimate *= max(len(workflow.get("engines") or []), 1)
         if estimate > settings.STUDIO_MAX_CASES_PER_RUN:
@@ -165,25 +178,31 @@ class EpsmWorkflowsEngine:
         return Progress(counts["total"], counts["succeeded"], counts["failed"])
 
     def cases(self, directory: Path, only: Collection[int] | None = None) -> list[CaseRecord]:
-        import json
-
         from epsm_workflows import execution
+        from epsm_workflows.portfolio import PORTFOLIO_HANDLER
 
         plan = directory / "plan"
         results = execution.read_results(plan, require_success=False)
         rating = read_rating_inputs(directory)
+        ids = None
+        if json.loads((plan / "manifest.json").read_text())["handler"] == PORTFOLIO_HANDLER:
+            document = json.loads((directory / "document.json").read_text())
+            ids = renovation.package_ids(document, renovation.standard_names(document))
         records = []
         for index, result in enumerate(results):
             if only is not None and index not in only:
                 continue
             case = json.loads((plan / "cases" / f"{index:06d}.json").read_text())
             axes = case.get("inputs", {}).get("axes", {})
-            status, error, energy, bundle = "unfinished", "", None, ""
+            status, error, energy, bundle, rows = "unfinished", "", None, "", None
             if result is not None:
                 status = result["status"]
                 error = (result.get("error") or {}).get("message", "")
                 reference = result.get("result")
-                if status == "succeeded" and isinstance(reference, dict) and reference.get("path"):
+                if ids is not None:
+                    if status == "succeeded" and isinstance(reference, dict):
+                        rows = [renovation.shape_row(row, ids) for row in reference.get("rows") or []]
+                elif status == "succeeded" and isinstance(reference, dict) and reference.get("path"):
                     bundle = f"plan/{reference['path']}"
                     building = str(axes.get("building_id", ""))
                     energy = energy_summary(directory / bundle, rating.get(building))
@@ -199,6 +218,7 @@ class EpsmWorkflowsEngine:
                     energy=energy,
                     bundle=bundle,
                     parameters=parameter_summary(case.get("inputs", {}).get("parameters") or {}),
+                    rows=rows,
                 )
             )
         return records

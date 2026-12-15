@@ -90,6 +90,7 @@ def record_progress(run: Run, directory: Path, only: list[int] | None = None) ->
                 energy=r.energy,
                 bundle=r.bundle,
                 parameters=r.parameters,
+                rows=r.rows,
             )
             for r in records
         )
