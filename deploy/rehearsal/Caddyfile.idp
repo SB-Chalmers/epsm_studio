@@ -1,0 +1,7 @@
+# The test identity provider at the address the browser uses
+# (http://localhost:8081), so its metadata names URLs the browser can reach.
+:8081 {
+	reverse_proxy saml-idp:8080 {
+		header_up Host localhost:8081
+	}
+}
