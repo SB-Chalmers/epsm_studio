@@ -13,7 +13,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Save } from 'lucide-react';
-import { Notice, NumberField, PageHeading } from '../components/UI';
+import { Loading, Notice, NumberField, PageHeading } from '../components/UI';
 import { AUTHORING_UNAVAILABLE, constructionClient, type CheckedConstruction, type LayerEdit, type LayerRow } from '../data/constructions';
 import { BUILDING_PARTS, loadDataCatalogue, type DataCatalogueExport } from '../data/epsmData';
 import type { CatalogueItem } from '../domain/types';
@@ -58,7 +58,7 @@ export function ConstructionEditorPage() {
 
   if (!constructionClient) return <><Back/><PageHeading title="Copy and edit a construction"/><Notice>{AUTHORING_UNAVAILABLE}</Notice></>;
   if (catalogue && !source) return <><Back/><PageHeading title="Copy and edit a construction"/><Notice tone="warning">This construction isn't in the Material Database.</Notice></>;
-  if (!source || !chosen) return <p role="status">Opening the construction…</p>;
+  if (!source || !chosen) return <Loading label="Opening the construction…"/>;
 
   const part = BUILDING_PARTS[source.role ?? ''] ?? source.category;
   function change(row: LayerRow, patch: Partial<LayerEdit>) {
