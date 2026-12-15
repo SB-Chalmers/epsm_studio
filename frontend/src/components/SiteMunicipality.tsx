@@ -20,6 +20,7 @@ export function SiteMunicipality({ project, onSaved }: { project: Project; onSav
       <option value="">Not chosen</option>
       {municipalities.municipalities.map(item => <option key={item.code} value={item.code}>{item.name}</option>)}
     </select>
+    {project.municipalitySource === 'location' && project.municipalityCode && <small className="pc-help municipality-picked" role="note">Picked from the project's location. Change it if the buildings stand in another municipality.</small>}
     <small className="pc-help">Where the buildings stand. Results use it for the energy class: Boverket's limits depend on the local climate.</small>
     {error && <small className="spatial-error" role="alert">{error}</small>}
   </label>;

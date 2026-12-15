@@ -31,6 +31,11 @@ class Project(models.Model):
     location = models.JSONField()
     # Four-digit Swedish municipality code of the site: Boverket's Fgeo for the energy class.
     municipality_code = models.CharField(max_length=4, blank=True, default="")
+    # "location" when Studio picked the code from the site's location, "user" once
+    # the user chose (or cleared) it themselves, so a pick never replaces their choice.
+    municipality_source = models.CharField(
+        max_length=10, blank=True, default="", choices=[("", ""), ("location", "location"), ("user", "user")]
+    )
     context_preset = models.CharField(max_length=40, default="none")
     target_boundary = models.JSONField(null=True, blank=True)
     context_boundary = models.JSONField(null=True, blank=True)

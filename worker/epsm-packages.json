@@ -1,8 +1,8 @@
 {
-  "comment": "EPSM packages in the worker image: dev revisions of 15 Dec 2026 (evening), after core#206 (faster prepare) and the D13 renames (WorkflowSpec.check), tested together locally with EnergyPlus 24.2 and epsm_rc through the journey test and the classroom load test (studio#142). Update all of them together. epsm_workflows moved to 857d42f (workflows#107, renovation section) for package studies (studio#151).",
+  "comment": "EPSM packages in the worker image: dev revisions of 15 Dec 2026 (evening), after core#206 (faster prepare) and the D13 renames (WorkflowSpec.check), tested together locally with EnergyPlus 24.2 and epsm_rc through the journey test and the classroom load test (studio#142). Update all of them together. epsm_workflows moved to 857d42f (workflows#107, renovation section) for package studies (studio#151). epsm_data moved to 1d069d6 (data#196, municipality boundaries) so projects get a municipality from their location (studio#170).",
   "packages": {
     "epsm": "20bffbc3143852acda01d8ff5dfab245215f28b9",
-    "epsm_data": "f792a0f6895649246857111cbd1ae9e587b59065",
+    "epsm_data": "1d069d62a3a8826202be725b0e17758e8728add6",
     "epsm_core": "8f1455ee84864c008bb57efa79eb9e58bb6b439d",
     "epsm_rc": "9acbbffb01a20e52d69b4a3c5d6c7b1f6ab626b4",
     "epsm_lca": "80937d9df0c0ab67cb94c927df85bb124868b2ae",
