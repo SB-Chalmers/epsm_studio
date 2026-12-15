@@ -59,13 +59,14 @@ describe('the run and results step', () => {
     server.cases = [
       { index: 0, buildingId: 'b1', scenarioId: 'baseline', engine: 'epsm_rc', weatherId: 'smhi-2024', status: 'succeeded', error: '', values: { space_heating_demand_kwh: 15000, delivered_energy: 12345.6 }, annualDeliveredEnergyKwh: 12345.6, missing: [], deliveredByCarrierKwh: {}, complete: true, boundary: 'space_heating_and_fans', hasFiles: true },
       { index: 1, buildingId: 'b1', scenarioId: 'baseline', engine: 'energyplus', weatherId: 'smhi-2024', status: 'failed', error: 'EnergyPlus is not installed', values: {}, annualDeliveredEnergyKwh: null, missing: [], deliveredByCarrierKwh: {}, complete: null, boundary: '', hasFiles: false },
-      { index: 2, buildingId: 'b1', scenarioId: 'sample-000000', engine: 'energyplus', weatherId: 'smhi-2024', status: 'succeeded', error: '', values: { space_heating_demand_kwh: 82100, cooling_demand_kwh: 0 }, annualDeliveredEnergyKwh: null, missing: ['Ventilation fan electricity is missing or invalid'], deliveredByCarrierKwh: {}, complete: false, boundary: 'space_heating', hasFiles: true },
+      { index: 2, buildingId: 'b1', scenarioId: 'sample-000000', parameters: { 'hvac.airflow.envelope_infiltration_l_s_m2': 0.8 }, engine: 'energyplus', weatherId: 'smhi-2024', status: 'succeeded', error: '', values: { space_heating_demand_kwh: 82100, cooling_demand_kwh: 0 }, annualDeliveredEnergyKwh: null, missing: ['Ventilation fan electricity is missing or invalid'], deliveredByCarrierKwh: {}, complete: false, boundary: 'space_heating', hasFiles: true },
     ];
     renderResults();
     expect(await screen.findByText('1 of 2 cases failed.')).toBeInTheDocument();
     const rows = await screen.findAllByRole('row');
     expect(rows[1]).toHaveTextContent('Landala 01As it isEPSM RC15,00012,346');
     expect(rows[2]).toHaveTextContent('Failed: EnergyPlus is not installed');
+    expect(rows[3]).toHaveTextContent('Air leakage 0.8 L/(s·m²) of envelope');
     expect(rows[3]).toHaveTextContent('82,100Not available: Ventilation fan electricity is missing or invalid');
     expect(rows[0]).toHaveTextContent('Space heating demand (kWh/year)Delivered energy by carrier (kWh/year)');
     expect(screen.getByRole('link', { name: 'Download results (CSV)' })).toHaveAttribute('href', '/api/runs/r1/results.csv');

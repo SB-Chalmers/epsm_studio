@@ -1,0 +1,124 @@
+# Student guide
+
+EPSM Studio lets you describe a building, ask a question about its energy use,
+and have the EPSM packages calculate the answer. This guide walks through one
+study from start to finish: does thicker wall insulation lower the heating
+demand of a 1980 apartment block, and by how much?
+
+You need a Chalmers account. Open Studio (your teacher gives you the address)
+and sign in with Chalmers.
+
+## 1. Make a project with your building
+
+Choose **New project**, then **Draw your own building** and **Hypothetical
+site**. Give the project a name and choose **Create project and check
+buildings**.
+
+![The New project page with "Draw your own building" and "Hypothetical site" chosen](assets/guide/01-new-project.webp)
+
+Studio opens the **Buildings** page with one building. Check its values in the
+table: construction year, function (building type) and height. Studio picks the
+building's walls, roof, windows and heating from the Swedish building type and
+age you give, so these values matter. Values marked *override* are ones you
+set; you can change them here.
+
+![The Buildings page with the drawn building in the table](assets/guide/02-buildings.webp)
+
+## 2. Make your own construction
+
+Open the **Material Database**, choose the **Constructions** view and pick
+*External wall* as the category. Find a wall used by your building's type and
+age (for the 1980 block: *Multi-family building, Swedish era 3, as built*),
+open it and choose **Copy and edit**.
+
+Change what you want to study. Here the stone wool layer goes from 100 mm to
+200 mm. Studio asks EPSM Data for the new U-value every time you change a
+value, and shows it next to the original. Give the construction a name and
+choose **Save construction**. It now appears under **Your constructions**.
+
+![The construction editor with the stone wool layer at 200 mm and the new U-value](assets/guide/03-construction.webp)
+
+A saved construction is the whole set of constructions of the building type it
+was copied from, with your one change. Use it with buildings of that same type
+and age; otherwise the other parts (roof, windows, floor) change too.
+
+## 3. Set up a study
+
+From **Home**, choose **Compare**, then **Compare versions of a building**.
+Studio takes you through the study one step at a time. You can go back to any
+step from the list on the left.
+
+1. **Your question.** Name the study and write the question it answers.
+
+   ![The first study step: study name and question](assets/guide/04-question.webp)
+
+2. **Buildings.** Tick the buildings the study covers.
+
+   ![The Buildings step with the drawn building ticked](assets/guide/05-buildings.webp)
+
+3. **Versions.** Choose what changes between the versions. Tick your
+   construction under **Your constructions**. Studio always includes the
+   building *as it is*, so this study has two versions.
+
+   ![The Versions step with the student's construction ticked](assets/guide/06-versions.webp)
+
+4. **Weather.** Choose a year of measured weather. Studio takes it from the
+   SMHI stations nearest your project.
+
+   ![The Weather step](assets/guide/07-weather.webp)
+
+5. **Simulation engines.** *EPSM RC* is a fast simplified model; *EnergyPlus*
+   is a detailed one. Pick both to see how much they agree.
+
+   ![The Simulation engines step with both engines ticked](assets/guide/08-engines.webp)
+
+6. **Outputs.** Choose what to record for each case. Space heating demand is
+   chosen for you.
+7. **Download.** **Download study bundle** saves the whole study as one file
+   that you can hand in, keep, or open in the EPSM Python packages.
+
+   ![The Download step](assets/guide/09-download.webp)
+
+## 4. Run it and read the results
+
+In **Run and results**, choose **Run study**. Every combination of building,
+version and engine is one *case*: here 1 × 2 × 2 = 4 cases. The page shows how
+far the run is and fills in the table when it finishes, usually within a few
+minutes. You can leave the page and come back.
+
+![Run and results with all four cases finished](assets/guide/10-results.webp)
+
+Each row is one case: the building, the version (*As it is* or your
+construction's name), the engine and one column per output, for the whole
+year. In this example:
+
+| Version | EPSM RC (kWh/year) | EnergyPlus (kWh/year) |
+| --- | --- | --- |
+| As it is | 54,692 | 52,713 |
+| Wall with 200 mm stone wool | 49,252 | 47,842 |
+
+Both engines show about a 10 % lower heating demand with the thicker
+insulation. Compare versions *within* one engine: that difference is what your
+change does. The gap *between* engines shows how much two models of the same
+building disagree, not which one is right.
+
+If a case failed, its row says why. *Not available* means an engine can't
+calculate that output, not that it is zero.
+
+## 5. Download the results
+
+- **Download results (CSV)**: the table, one row per case, for a spreadsheet.
+- **Download result files**: everything the engines produced, including
+  hourly values, for your own analysis.
+
+## Good to know
+
+- Your projects, studies and constructions are saved with your account. Only
+  you can see them.
+- You can run two studies at a time, and one study can have up to 500 cases.
+- **Run again** recalculates the study as it is now. Change a step first to
+  compare a new idea.
+- The results are model results for a typical building of the type you chose,
+  not a measurement of a real building. [How the results were
+  checked](https://github.com/SB-Chalmers/epsm/blob/dev/docs/validation.md)
+  explains how far to trust them.

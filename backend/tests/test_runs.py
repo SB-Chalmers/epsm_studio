@@ -245,3 +245,20 @@ def test_a_finished_run_logs_an_event_with_its_run(django_capture_on_commit_call
     [record] = [r for r in caplog.records if getattr(r, "epsm_event", None) == "studio.run.ended"]
     assert record.epsm_context == {"run_id": run["id"]}
     assert record.epsm_details == {"status": "completed", "cases_total": 1, "cases_succeeded": 1}
+
+
+def test_a_case_keeps_a_short_summary_of_what_it_changes():
+    from runs.engine import parameter_summary
+
+    construction_set = {"elements": {"EXTERNAL_WALL": {}}, "version_id": "c-1", "valid_from_year": None}
+    assert parameter_summary(
+        {
+            "envelope.construction_set": construction_set,
+            "hvac.airflow.envelope_infiltration_l_s_m2": 0.8,
+            "unknown.list": [1, 2],
+        }
+    ) == {
+        "envelope.construction_set": {"version_id": "c-1"},
+        "hvac.airflow.envelope_infiltration_l_s_m2": 0.8,
+        "unknown.list": None,
+    }

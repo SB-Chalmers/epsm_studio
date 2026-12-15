@@ -72,6 +72,8 @@ class RunCase(models.Model):
     energy = models.JSONField(null=True)
     # The case's saved evaluation bundle, relative to the run's directory.
     bundle = models.CharField(max_length=500, blank=True)
+    # What the case changes, per input binding (see runs.engine.parameter_summary).
+    parameters = models.JSONField(default=dict, blank=True)
 
     class Meta:
         ordering = ["run", "index"]

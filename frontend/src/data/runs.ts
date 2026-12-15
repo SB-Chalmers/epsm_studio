@@ -29,6 +29,11 @@ export interface RunCase {
   index: number;
   buildingId: string;
   scenarioId: string;
+  /**
+   * What the case changes from the building as it is, per input binding: the
+   * value, or `{ version_id }` for a construction. Absent on older runs.
+   */
+  parameters?: Record<string, unknown>;
   engine: string;
   weatherId: string;
   status: 'succeeded' | 'failed' | 'unfinished';

@@ -78,6 +78,7 @@ def record_progress(run: Run, directory: Path) -> None:
                 error=r.error,
                 energy=r.energy,
                 bundle=r.bundle,
+                parameters=r.parameters,
             )
             for r in records
         )

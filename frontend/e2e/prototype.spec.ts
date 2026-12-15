@@ -87,7 +87,7 @@ test('demo login, home study choices, private account switching and reload persi
   await expect(page.getByRole('heading', { name: 'Welcome back, Alex.' })).toBeVisible();
   await page.goto(`/projects/${id}/buildings`);
   await expect(page.getByRole('heading', { name: 'Buildings', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'User menu' }).click();
+  await page.getByRole('button', { name: /account menu/ }).click();
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Login with Chalmers CID' })).toBeVisible();
 });
