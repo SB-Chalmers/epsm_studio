@@ -262,3 +262,72 @@ def test_a_case_keeps_a_short_summary_of_what_it_changes():
         "hvac.airflow.envelope_infiltration_l_s_m2": 0.8,
         "unknown.list": None,
     }
+
+
+def test_a_long_run_takes_turns_with_waiting_runs(django_capture_on_commit_callbacks, settings, monkeypatch):
+    settings.STUDIO_RUN_SLICE_SECONDS = 0
+    monkeypatch.setattr(queues.InlineQueue, "others_waiting", lambda self: True)
+    client = signed_in()
+    run = start(client, new_study(client, cases=["ok", "ok", "ok"]), django_capture_on_commit_callbacks)
+    # One case per turn: the run went back in the queue after each case and carried on.
+    assert run["status"] == "completed"
+    assert run["cases"] == {"total": 3, "succeeded": 3, "failed": 0}
+    assert run["attempts"] == 3
+    assert [index for _, index, _ in FakeEngine.calls] == [0, 1, 2]
+
+
+def test_a_run_keeps_its_worker_when_nobody_is_waiting(django_capture_on_commit_callbacks, settings):
+    settings.STUDIO_RUN_SLICE_SECONDS = 0
+    client = signed_in()
+    run = start(client, new_study(client, cases=["ok", "ok", "ok"]), django_capture_on_commit_callbacks)
+    assert run["status"] == "completed" and run["attempts"] == 1
+
+
+def test_cancelling_between_turns_keeps_finished_cases(django_capture_on_commit_callbacks, settings, monkeypatch):
+    settings.STUDIO_RUN_SLICE_SECONDS = 0
+    monkeypatch.setattr(queues.InlineQueue, "others_waiting", lambda self: True)
+    client = signed_in()
+
+    def cancel_after_first(index):
+        if index == 0:
+            Run.objects.update(cancel_requested=True)
+
+    FakeEngine.before_case = cancel_after_first
+    run = start(client, new_study(client, cases=["ok", "ok", "ok"]), django_capture_on_commit_callbacks)
+    assert run["status"] == "cancelled"
+    assert run["reason"] == "Cancelled before it carried on. Finished cases are kept."
+    assert run["cases"]["succeeded"] == 1
+
+
+def test_deleting_a_project_removes_its_run_files(django_capture_on_commit_callbacks, settings, tmp_path):
+    from pathlib import Path
+
+    client = signed_in()
+    study_url = new_study(client, cases=["ok"])
+    run = start(client, study_url, django_capture_on_commit_callbacks)
+    directory = Path(settings.STUDIO_RUNS_DIR) / run["id"]
+    directory.mkdir(parents=True, exist_ok=True)
+    (directory / "result.txt").write_text("kept until the run is deleted")
+    project_url = study_url.split("/studies/")[0]
+    with django_capture_on_commit_callbacks(execute=True):
+        assert client.delete(project_url).status_code in (200, 204)
+    assert not directory.exists()
+
+
+def test_the_classroom_load_test_refuses_production(settings):
+    from django.core.management import CommandError, call_command
+
+    settings.STUDIO_ENV = "production"
+    with pytest.raises(CommandError, match="staging, not production"):
+        call_command("classroom_load", "--from-study", "x")
+
+
+def test_the_classroom_load_test_cleans_up_only_its_accounts():
+    from django.contrib.auth import get_user_model
+    from django.core.management import call_command
+
+    users = get_user_model().objects
+    users.create(username="load-student-00")
+    users.create(username="someone-else")
+    call_command("classroom_load", "--from-study", "x", "--cleanup")
+    assert list(users.values_list("username", flat=True)) == ["someone-else"]

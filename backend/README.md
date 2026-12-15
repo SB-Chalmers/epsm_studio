@@ -117,6 +117,7 @@ All settings come from environment variables (`studio/settings.py`):
 | `STUDIO_MAX_CASES_PER_RUN` | optional | Default 500 |
 | `STUDIO_CASE_TIMEOUT_SECONDS` | optional | Time limit per case (default 3600) |
 | `STUDIO_WORKER_CONCURRENCY` | worker | Runs one worker container carries out at once (default 2) |
+| `STUDIO_RUN_SLICE_SECONDS` | optional | After this long a run gives its worker to the next waiting run and carries on later (default 120) |
 | `STUDIO_PUBLIC_URL` | with SAML | The address people open, for example `https://epsm.chalmers.se` (default `http://localhost:8080`) |
 | `STUDIO_SAML_IDP_METADATA` | staging, production | The identity provider's metadata, as a URL or a file path. Turns SAML on |
 | `STUDIO_SAML_SP_KEY_FILE`, `STUDIO_SAML_SP_CERT_FILE` | staging, production | Studio's SAML signing key and certificate (mounted secrets) |

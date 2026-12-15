@@ -46,10 +46,12 @@ class FakeEngine:
         values = list(self.state[directory]["results"].values())
         return Progress(len(self.state[directory]["cases"]), values.count("succeeded"), values.count("failed"))
 
-    def cases(self, directory):
+    def cases(self, directory, only=None):
         results = self.state[directory]["results"]
         records = []
         for index, _ in enumerate(self.state[directory]["cases"]):
+            if only is not None and index not in only:
+                continue
             status = results.get(index, "unfinished")
             energy = None
             if status == "succeeded":

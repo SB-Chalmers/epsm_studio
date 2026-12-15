@@ -8,6 +8,7 @@ where the first stopped instead of starting over.
 from __future__ import annotations
 
 import logging
+import time
 from functools import cache
 from pathlib import Path
 
@@ -16,8 +17,9 @@ from django.db import transaction
 from django.utils import timezone
 from django.utils.module_loading import import_string
 
-from .engine import Engine, NotReady
+from .engine import Engine, NotReady, too_many_cases
 from .models import Run, RunCase
+from .queues import run_queue
 
 logger = logging.getLogger(__name__)
 
@@ -38,7 +40,8 @@ def claim(run_id: str) -> Run | None:
         if run is None or run.status not in Run.ACTIVE:
             return None
         if run.cancel_requested:
-            finish(run, Run.CANCELLED, "Cancelled before it started.")
+            kept = " Finished cases are kept." if run.cases_succeeded or run.cases_failed else ""
+            finish(run, Run.CANCELLED, f"Cancelled before it {'carried on' if kept else 'started'}.{kept}")
             return None
         run.status = Run.RUNNING
         run.attempts += 1
@@ -58,14 +61,22 @@ def cancel_requested(run: Run) -> bool:
     return Run.objects.filter(id=run.id, cancel_requested=True).exists()
 
 
-def record_progress(run: Run, directory: Path) -> None:
+def record_progress(run: Run, directory: Path, only: list[int] | None = None) -> None:
+    """Copy the run's counts and its cases' results into the database.
+
+    With ``only``, just those cases are read and replaced: reading every case
+    after each one finishes made a 200-case run spend most of its time here.
+    """
     work = engine()
     progress = work.progress(directory)
-    records = work.cases(directory)
+    records = work.cases(directory, only)
     with transaction.atomic():
         run.cases_total, run.cases_succeeded, run.cases_failed = progress.total, progress.succeeded, progress.failed
         run.save(update_fields=["cases_total", "cases_succeeded", "cases_failed", "updated_at"])
-        RunCase.objects.filter(run=run).delete()
+        cases = RunCase.objects.filter(run=run)
+        if only is not None:
+            cases = cases.filter(index__in=only)
+        cases.delete()
         RunCase.objects.bulk_create(
             RunCase(
                 run=run,
@@ -101,6 +112,31 @@ def execute(run_id: str, *, retry_failed: bool = False) -> str | None:
         return run.status
 
 
+def take_turns(run: Run, *, retry_failed: bool) -> str:
+    """Put a run that has had its turn back at the end of the queue.
+
+    A worker carries out one run at a time, so without turns one large study
+    would hold a worker for hours while small ones wait. After
+    STUDIO_RUN_SLICE_SECONDS, and only if another run is waiting, the run goes
+    back in the queue and carries on where it stopped when its turn comes again.
+    """
+    with transaction.atomic():
+        run.status = Run.QUEUED
+        run.save(update_fields=["status", "updated_at"])
+        run_queue().enqueue(run, retry_failed=retry_failed)
+    logger.info(
+        "Run %s gave up its worker after %s s",
+        run.id,
+        settings.STUDIO_RUN_SLICE_SECONDS,
+        extra={
+            "epsm_event": "studio.run.requeued",
+            "epsm_context": {"run_id": str(run.id)},
+            "epsm_details": {"cases_done": run.cases_succeeded + run.cases_failed, "cases_total": run.cases_total},
+        },
+    )
+    return run.status
+
+
 def _execute(run: Run, *, retry_failed: bool) -> str:
     directory = run_directory(run)
     work = engine()
@@ -112,14 +148,14 @@ def _execute(run: Run, *, retry_failed: bool) -> str:
         finish(run, Run.FAILED, str(error))
         return run.status
     if total > settings.STUDIO_MAX_CASES_PER_RUN:
-        finish(
-            run,
-            Run.FAILED,
-            f"This study has {total} cases. Studio runs at most {settings.STUDIO_MAX_CASES_PER_RUN} in one run.",
-        )
+        finish(run, Run.FAILED, too_many_cases(total))
         return run.status
     record_progress(run, directory)
-    for index in work.pending(directory, retry_failed=retry_failed):
+    started = time.monotonic()
+    pending = work.pending(directory, retry_failed=retry_failed)
+    for position, index in enumerate(pending):
+        if position and time.monotonic() - started > settings.STUDIO_RUN_SLICE_SECONDS and run_queue().others_waiting():
+            return take_turns(run, retry_failed=retry_failed)
         if cancel_requested(run):
             record_progress(run, directory)
             finish(run, Run.CANCELLED, "Cancelled. Finished cases are kept.")
@@ -127,7 +163,7 @@ def _execute(run: Run, *, retry_failed: bool) -> str:
         outcome = work.run_case(
             directory, index, timeout=settings.STUDIO_CASE_TIMEOUT_SECONDS, retry_failed=retry_failed
         )
-        record_progress(run, directory)
+        record_progress(run, directory, only=[index])
         if not outcome.finished:
             finish(run, Run.FAILED, outcome.message)
             return run.status
