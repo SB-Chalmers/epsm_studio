@@ -1,15 +1,17 @@
 // SPDX-License-Identifier: MIT
 import { useState } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowRight, CloudSun, Layers3, ChartNoAxesCombined, Pause, Play, Building2 } from 'lucide-react';
 import { useStudio } from '../state/StudioContext';
 import { studioClient } from '../data/client';
 import mark from '../../../design/pocket-cad/icons/svg/epsm_studio.svg';
 export function LoginPage() {
  const { account, signIn, loading, error } = useStudio(); const navigate = useNavigate();
+ // Back to the page that sent the user here (for example a shared teaching-example link), never off-site.
+ const from = (useLocation().state as { from?: string } | null)?.from; const next = from && from.startsWith('/') && !from.startsWith('//') ? from : '/home';
  const [paused, setPaused] = useState(false); const [busy, setBusy] = useState(false); const [failure, setFailure] = useState('');
- if (account && !loading) return <Navigate to="/home" replace />;
- async function enter() { setBusy(true); try { const url = await studioClient.signInUrl('/home'); if (url) { window.location.assign(url); return; } await signIn(); navigate('/home'); } catch(e) { setFailure(e instanceof Error ? e.message : 'Could not open the demonstration.'); } finally { setBusy(false); } }
+ if (account && !loading) return <Navigate to={next} replace />;
+ async function enter() { setBusy(true); try { const url = await studioClient.signInUrl(next); if (url) { window.location.assign(url); return; } await signIn(); navigate(next); } catch(e) { setFailure(e instanceof Error ? e.message : 'Could not open the demonstration.'); } finally { setBusy(false); } }
  return <div className="login-page"><header className="login-header"><a href="/" className="brand"><img src={mark} alt="" /><span>epsm studio<span className="brand-tag">RESEARCH WORKSPACE</span></span></a><span className="prototype-pill">Interactive prototype</span></header>
  <main className="login-main"><section className="login-story"><p className="eyebrow">BUILD · SIMULATE · COMPARE</p><h1>Better buildings.<br /><span>Clearer decisions.</span></h1><p className="login-intro">A connected workspace to explore buildings, test renovation ideas and understand their energy and climate impact.</p>
  <div className={`explainer ${paused ? 'is-paused' : ''}`} aria-label="A building model connects to weather, simulation and comparison"><div className="drawing-grid"><svg viewBox="0 0 500 250" role="img" aria-label="An assembled building model with a selected wall"><g className="model-lines" fill="none" stroke="#272b2b" strokeWidth="2"><path d="M100 175 250 230 400 175 250 120Z" fill="#f1f0ea"/><path className="model-floor" d="M145 155 250 192 355 155 250 118Z" fill="#dfe2dc"/><path className="model-wall" d="m145 155 105 37v-95L145 60Z" fill="#fff"/><path className="model-wall two" d="m250 192 105-37V60L250 97Z" fill="#e8e9e3"/><path className="model-roof" d="m145 60 105 37 105-37-105-37Z" fill="#fbfbf9"/><path d="m272 129 22-8v28l-22 8Z" fill="#fff"/><path d="m318 113 20-7v29l-20 7Z" fill="#fff"/><path className="active-wall" d="m145 155 34 12V72l-34-12Z" fill="#e9543f" stroke="#272b2b"/></g><path d="M45 203h410M250 240V10" stroke="#858d86" strokeDasharray="3 6" opacity=".5"/></svg></div>
