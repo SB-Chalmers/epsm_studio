@@ -52,6 +52,10 @@
        "infiltration_ach": null,
        "infiltration_l_s_m2": 0.1,
        "infiltration_reference_basis": "Atemp",
+       "notes": [
+        "Infiltration per m² Atemp is an EPSM assumption with no published source; see docs/catalogue.md, Infiltration."
+       ],
+       "source_references": [],
        "thermal_bridge_delta_u_w_m2k": null,
        "thermal_bridge_uplift_fraction": null
       },
@@ -118,6 +122,10 @@
        "infiltration_ach": null,
        "infiltration_l_s_m2": 0.2,
        "infiltration_reference_basis": "Atemp",
+       "notes": [
+        "Infiltration per m² Atemp is an EPSM assumption with no published source; see docs/catalogue.md, Infiltration."
+       ],
+       "source_references": [],
        "thermal_bridge_delta_u_w_m2k": null,
        "thermal_bridge_uplift_fraction": null
       },
@@ -166,6 +174,10 @@
        "infiltration_ach": null,
        "infiltration_l_s_m2": 0.1,
        "infiltration_reference_basis": "Atemp",
+       "notes": [
+        "Infiltration per m² Atemp is an EPSM assumption with no published source; see docs/catalogue.md, Infiltration."
+       ],
+       "source_references": [],
        "thermal_bridge_delta_u_w_m2k": null,
        "thermal_bridge_uplift_fraction": null
       },
@@ -239,6 +251,10 @@
        "infiltration_ach": null,
        "infiltration_l_s_m2": 0.1,
        "infiltration_reference_basis": "Atemp",
+       "notes": [
+        "Infiltration per m² Atemp is an EPSM assumption with no published source; see docs/catalogue.md, Infiltration."
+       ],
+       "source_references": [],
        "thermal_bridge_delta_u_w_m2k": null,
        "thermal_bridge_uplift_fraction": null
       },
@@ -309,6 +325,10 @@
        "infiltration_ach": null,
        "infiltration_l_s_m2": 0.2,
        "infiltration_reference_basis": "Atemp",
+       "notes": [
+        "Infiltration per m² Atemp is an EPSM assumption with no published source; see docs/catalogue.md, Infiltration."
+       ],
+       "source_references": [],
        "thermal_bridge_delta_u_w_m2k": null,
        "thermal_bridge_uplift_fraction": null
       },
@@ -364,6 +384,10 @@
        "infiltration_ach": null,
        "infiltration_l_s_m2": 0.1,
        "infiltration_reference_basis": "Atemp",
+       "notes": [
+        "Infiltration per m² Atemp is an EPSM assumption with no published source; see docs/catalogue.md, Infiltration."
+       ],
+       "source_references": [],
        "thermal_bridge_delta_u_w_m2k": null,
        "thermal_bridge_uplift_fraction": null
       },
@@ -430,6 +454,10 @@
        "infiltration_ach": null,
        "infiltration_l_s_m2": 0.05,
        "infiltration_reference_basis": "Atemp",
+       "notes": [
+        "Infiltration per m² Atemp is an EPSM assumption with no published source; see docs/catalogue.md, Infiltration."
+       ],
+       "source_references": [],
        "thermal_bridge_delta_u_w_m2k": null,
        "thermal_bridge_uplift_fraction": null
       },
@@ -496,6 +524,10 @@
        "infiltration_ach": null,
        "infiltration_l_s_m2": 0.1,
        "infiltration_reference_basis": "Atemp",
+       "notes": [
+        "Infiltration per m² Atemp is an EPSM assumption with no published source; see docs/catalogue.md, Infiltration."
+       ],
+       "source_references": [],
        "thermal_bridge_delta_u_w_m2k": null,
        "thermal_bridge_uplift_fraction": null
       },
@@ -545,6 +577,10 @@
        "infiltration_ach": null,
        "infiltration_l_s_m2": 0.1,
        "infiltration_reference_basis": "Atemp",
+       "notes": [
+        "Infiltration per m² Atemp is an EPSM assumption with no published source; see docs/catalogue.md, Infiltration."
+       ],
+       "source_references": [],
        "thermal_bridge_delta_u_w_m2k": null,
        "thermal_bridge_uplift_fraction": null
       },
@@ -611,6 +647,10 @@
        "infiltration_ach": null,
        "infiltration_l_s_m2": 0.05,
        "infiltration_reference_basis": "Atemp",
+       "notes": [
+        "Infiltration per m² Atemp is an EPSM assumption with no published source; see docs/catalogue.md, Infiltration."
+       ],
+       "source_references": [],
        "thermal_bridge_delta_u_w_m2k": null,
        "thermal_bridge_uplift_fraction": null
       },
@@ -677,6 +717,10 @@
        "infiltration_ach": null,
        "infiltration_l_s_m2": 0.1,
        "infiltration_reference_basis": "Atemp",
+       "notes": [
+        "Infiltration per m² Atemp is an EPSM assumption with no published source; see docs/catalogue.md, Infiltration."
+       ],
+       "source_references": [],
        "thermal_bridge_delta_u_w_m2k": null,
        "thermal_bridge_uplift_fraction": null
       },
@@ -726,6 +770,10 @@
        "infiltration_ach": null,
        "infiltration_l_s_m2": 0.1,
        "infiltration_reference_basis": "Atemp",
+       "notes": [
+        "Infiltration per m² Atemp is an EPSM assumption with no published source; see docs/catalogue.md, Infiltration."
+       ],
+       "source_references": [],
        "thermal_bridge_delta_u_w_m2k": null,
        "thermal_bridge_uplift_fraction": null
       },
@@ -792,6 +840,10 @@
        "infiltration_ach": null,
        "infiltration_l_s_m2": 0.025,
        "infiltration_reference_basis": "Atemp",
+       "notes": [
+        "Infiltration per m² Atemp is an EPSM assumption with no published source; see docs/catalogue.md, Infiltration."
+       ],
+       "source_references": [],
        "thermal_bridge_delta_u_w_m2k": null,
        "thermal_bridge_uplift_fraction": null
       },
@@ -857,6 +909,10 @@
        "infiltration_ach": null,
        "infiltration_l_s_m2": 0.1,
        "infiltration_reference_basis": "Atemp",
+       "notes": [
+        "Infiltration per m² Atemp is an EPSM assumption with no published source; see docs/catalogue.md, Infiltration."
+       ],
+       "source_references": [],
        "thermal_bridge_delta_u_w_m2k": null,
        "thermal_bridge_uplift_fraction": null
       },
@@ -906,6 +962,10 @@
        "infiltration_ach": null,
        "infiltration_l_s_m2": 0.1,
        "infiltration_reference_basis": "Atemp",
+       "notes": [
+        "Infiltration per m² Atemp is an EPSM assumption with no published source; see docs/catalogue.md, Infiltration."
+       ],
+       "source_references": [],
        "thermal_bridge_delta_u_w_m2k": null,
        "thermal_bridge_uplift_fraction": null
       },
@@ -961,6 +1021,10 @@
        "infiltration_ach": null,
        "infiltration_l_s_m2": 0.025,
        "infiltration_reference_basis": "Atemp",
+       "notes": [
+        "Infiltration per m² Atemp is an EPSM assumption with no published source; see docs/catalogue.md, Infiltration."
+       ],
+       "source_references": [],
        "thermal_bridge_delta_u_w_m2k": null,
        "thermal_bridge_uplift_fraction": null
       },
@@ -997,6 +1061,10 @@
        "infiltration_ach": null,
        "infiltration_l_s_m2": 0.1,
        "infiltration_reference_basis": "Atemp",
+       "notes": [
+        "Infiltration per m² Atemp is an EPSM assumption with no published source; see docs/catalogue.md, Infiltration."
+       ],
+       "source_references": [],
        "thermal_bridge_delta_u_w_m2k": null,
        "thermal_bridge_uplift_fraction": null
       },
@@ -1033,6 +1101,10 @@
        "infiltration_ach": null,
        "infiltration_l_s_m2": 0.1,
        "infiltration_reference_basis": "Atemp",
+       "notes": [
+        "Infiltration per m² Atemp is an EPSM assumption with no published source; see docs/catalogue.md, Infiltration."
+       ],
+       "source_references": [],
        "thermal_bridge_delta_u_w_m2k": null,
        "thermal_bridge_uplift_fraction": null
       },
@@ -1076,6 +1148,10 @@
        "infiltration_ach": null,
        "infiltration_l_s_m2": 0.025,
        "infiltration_reference_basis": "Atemp",
+       "notes": [
+        "Infiltration per m² Atemp is an EPSM assumption with no published source; see docs/catalogue.md, Infiltration."
+       ],
+       "source_references": [],
        "thermal_bridge_delta_u_w_m2k": null,
        "thermal_bridge_uplift_fraction": null
       },
@@ -1142,11 +1218,13 @@
        "infiltration_reference_basis": "tabula_reference_volume",
        "notes": [
         "TABULA has no non-residential types; offices take the multi-family surcharge of their era and state.",
-        "SE.06 and SE.07 take 0.05 W/(m2 K), the lowest non-zero Swedish TABULA value; TABULA has no Swedish type after 2005."
+        "SE.06 and SE.07 take 0.05 W/(m2 K), the lowest non-zero Swedish TABULA value; TABULA has no Swedish type after 2005.",
+        "Infiltration class per era and state is an EPSM assumption: existing SE.01–SE.02 high, SE.03–SE.06 medium; standard medium; advanced medium (SE.01–SE.02), low (SE.03–SE.04) or minimal (SE.05–SE.06); SE.07 minimal. No Swedish airtightness survey is used."
        ],
        "source_references": [
         "TABULA.xlsm Calc.Building.Set delta_U_ThermalBridging, Swedish multi-family type of the same era and state",
-        "Accepted for offices by the measured-heating cohort test (docs/validation.md, How the catalogue was calibrated)"
+        "Accepted for offices by the measured-heating cohort test (docs/validation.md, How the catalogue was calibrated)",
+        "Infiltration: TABULA Calculation Method (Loga and Diefenbach, IWU 2013), section 2.3, Table 4 air-tightness classes: high 0.4, medium 0.2, low 0.1, minimal 0.05 1/h on A_C,ref × 2.5 m. https://www.iwu.de/fileadmin/publikationen/gebaeudebestand/episcope/2013_IWU_LogaEtDiefenbach_TABULA-Calculation-Method.pdf"
        ],
        "thermal_bridge_delta_u_w_m2k": 0.1,
        "thermal_bridge_uplift_fraction": null
@@ -1224,11 +1302,13 @@
        "infiltration_reference_basis": "tabula_reference_volume",
        "notes": [
         "TABULA has no non-residential types; offices take the multi-family surcharge of their era and state.",
-        "SE.06 and SE.07 take 0.05 W/(m2 K), the lowest non-zero Swedish TABULA value; TABULA has no Swedish type after 2005."
+        "SE.06 and SE.07 take 0.05 W/(m2 K), the lowest non-zero Swedish TABULA value; TABULA has no Swedish type after 2005.",
+        "Infiltration class per era and state is an EPSM assumption: existing SE.01–SE.02 high, SE.03–SE.06 medium; standard medium; advanced medium (SE.01–SE.02), low (SE.03–SE.04) or minimal (SE.05–SE.06); SE.07 minimal. No Swedish airtightness survey is used."
        ],
        "source_references": [
         "TABULA.xlsm Calc.Building.Set delta_U_ThermalBridging, Swedish multi-family type of the same era and state",
-        "Accepted for offices by the measured-heating cohort test (docs/validation.md, How the catalogue was calibrated)"
+        "Accepted for offices by the measured-heating cohort test (docs/validation.md, How the catalogue was calibrated)",
+        "Infiltration: TABULA Calculation Method (Loga and Diefenbach, IWU 2013), section 2.3, Table 4 air-tightness classes: high 0.4, medium 0.2, low 0.1, minimal 0.05 1/h on A_C,ref × 2.5 m. https://www.iwu.de/fileadmin/publikationen/gebaeudebestand/episcope/2013_IWU_LogaEtDiefenbach_TABULA-Calculation-Method.pdf"
        ],
        "thermal_bridge_delta_u_w_m2k": 0.15,
        "thermal_bridge_uplift_fraction": null
@@ -1307,11 +1387,13 @@
        "infiltration_reference_basis": "tabula_reference_volume",
        "notes": [
         "TABULA has no non-residential types; offices take the multi-family surcharge of their era and state.",
-        "SE.06 and SE.07 take 0.05 W/(m2 K), the lowest non-zero Swedish TABULA value; TABULA has no Swedish type after 2005."
+        "SE.06 and SE.07 take 0.05 W/(m2 K), the lowest non-zero Swedish TABULA value; TABULA has no Swedish type after 2005.",
+        "Infiltration class per era and state is an EPSM assumption: existing SE.01–SE.02 high, SE.03–SE.06 medium; standard medium; advanced medium (SE.01–SE.02), low (SE.03–SE.04) or minimal (SE.05–SE.06); SE.07 minimal. No Swedish airtightness survey is used."
        ],
        "source_references": [
         "TABULA.xlsm Calc.Building.Set delta_U_ThermalBridging, Swedish multi-family type of the same era and state",
-        "Accepted for offices by the measured-heating cohort test (docs/validation.md, How the catalogue was calibrated)"
+        "Accepted for offices by the measured-heating cohort test (docs/validation.md, How the catalogue was calibrated)",
+        "Infiltration: TABULA Calculation Method (Loga and Diefenbach, IWU 2013), section 2.3, Table 4 air-tightness classes: high 0.4, medium 0.2, low 0.1, minimal 0.05 1/h on A_C,ref × 2.5 m. https://www.iwu.de/fileadmin/publikationen/gebaeudebestand/episcope/2013_IWU_LogaEtDiefenbach_TABULA-Calculation-Method.pdf"
        ],
        "thermal_bridge_delta_u_w_m2k": 0.15,
        "thermal_bridge_uplift_fraction": null
@@ -1379,11 +1461,13 @@
        "infiltration_reference_basis": "tabula_reference_volume",
        "notes": [
         "TABULA has no non-residential types; offices take the multi-family surcharge of their era and state.",
-        "SE.06 and SE.07 take 0.05 W/(m2 K), the lowest non-zero Swedish TABULA value; TABULA has no Swedish type after 2005."
+        "SE.06 and SE.07 take 0.05 W/(m2 K), the lowest non-zero Swedish TABULA value; TABULA has no Swedish type after 2005.",
+        "Infiltration class per era and state is an EPSM assumption: existing SE.01–SE.02 high, SE.03–SE.06 medium; standard medium; advanced medium (SE.01–SE.02), low (SE.03–SE.04) or minimal (SE.05–SE.06); SE.07 minimal. No Swedish airtightness survey is used."
        ],
        "source_references": [
         "TABULA.xlsm Calc.Building.Set delta_U_ThermalBridging, Swedish multi-family type of the same era and state",
-        "Accepted for offices by the measured-heating cohort test (docs/validation.md, How the catalogue was calibrated)"
+        "Accepted for offices by the measured-heating cohort test (docs/validation.md, How the catalogue was calibrated)",
+        "Infiltration: TABULA Calculation Method (Loga and Diefenbach, IWU 2013), section 2.3, Table 4 air-tightness classes: high 0.4, medium 0.2, low 0.1, minimal 0.05 1/h on A_C,ref × 2.5 m. https://www.iwu.de/fileadmin/publikationen/gebaeudebestand/episcope/2013_IWU_LogaEtDiefenbach_TABULA-Calculation-Method.pdf"
        ],
        "thermal_bridge_delta_u_w_m2k": 0.1,
        "thermal_bridge_uplift_fraction": null
@@ -1443,11 +1527,13 @@
        "infiltration_reference_basis": "tabula_reference_volume",
        "notes": [
         "TABULA has no non-residential types; offices take the multi-family surcharge of their era and state.",
-        "SE.06 and SE.07 take 0.05 W/(m2 K), the lowest non-zero Swedish TABULA value; TABULA has no Swedish type after 2005."
+        "SE.06 and SE.07 take 0.05 W/(m2 K), the lowest non-zero Swedish TABULA value; TABULA has no Swedish type after 2005.",
+        "Infiltration class per era and state is an EPSM assumption: existing SE.01–SE.02 high, SE.03–SE.06 medium; standard medium; advanced medium (SE.01–SE.02), low (SE.03–SE.04) or minimal (SE.05–SE.06); SE.07 minimal. No Swedish airtightness survey is used."
        ],
        "source_references": [
         "TABULA.xlsm Calc.Building.Set delta_U_ThermalBridging, Swedish multi-family type of the same era and state",
-        "Accepted for offices by the measured-heating cohort test (docs/validation.md, How the catalogue was calibrated)"
+        "Accepted for offices by the measured-heating cohort test (docs/validation.md, How the catalogue was calibrated)",
+        "Infiltration: TABULA Calculation Method (Loga and Diefenbach, IWU 2013), section 2.3, Table 4 air-tightness classes: high 0.4, medium 0.2, low 0.1, minimal 0.05 1/h on A_C,ref × 2.5 m. https://www.iwu.de/fileadmin/publikationen/gebaeudebestand/episcope/2013_IWU_LogaEtDiefenbach_TABULA-Calculation-Method.pdf"
        ],
        "thermal_bridge_delta_u_w_m2k": 0.15,
        "thermal_bridge_uplift_fraction": null
@@ -1508,11 +1594,13 @@
        "infiltration_reference_basis": "tabula_reference_volume",
        "notes": [
         "TABULA has no non-residential types; offices take the multi-family surcharge of their era and state.",
-        "SE.06 and SE.07 take 0.05 W/(m2 K), the lowest non-zero Swedish TABULA value; TABULA has no Swedish type after 2005."
+        "SE.06 and SE.07 take 0.05 W/(m2 K), the lowest non-zero Swedish TABULA value; TABULA has no Swedish type after 2005.",
+        "Infiltration class per era and state is an EPSM assumption: existing SE.01–SE.02 high, SE.03–SE.06 medium; standard medium; advanced medium (SE.01–SE.02), low (SE.03–SE.04) or minimal (SE.05–SE.06); SE.07 minimal. No Swedish airtightness survey is used."
        ],
        "source_references": [
         "TABULA.xlsm Calc.Building.Set delta_U_ThermalBridging, Swedish multi-family type of the same era and state",
-        "Accepted for offices by the measured-heating cohort test (docs/validation.md, How the catalogue was calibrated)"
+        "Accepted for offices by the measured-heating cohort test (docs/validation.md, How the catalogue was calibrated)",
+        "Infiltration: TABULA Calculation Method (Loga and Diefenbach, IWU 2013), section 2.3, Table 4 air-tightness classes: high 0.4, medium 0.2, low 0.1, minimal 0.05 1/h on A_C,ref × 2.5 m. https://www.iwu.de/fileadmin/publikationen/gebaeudebestand/episcope/2013_IWU_LogaEtDiefenbach_TABULA-Calculation-Method.pdf"
        ],
        "thermal_bridge_delta_u_w_m2k": 0.15,
        "thermal_bridge_uplift_fraction": null
@@ -1579,11 +1667,13 @@
        "infiltration_reference_basis": "tabula_reference_volume",
        "notes": [
         "TABULA has no non-residential types; offices take the multi-family surcharge of their era and state.",
-        "SE.06 and SE.07 take 0.05 W/(m2 K), the lowest non-zero Swedish TABULA value; TABULA has no Swedish type after 2005."
+        "SE.06 and SE.07 take 0.05 W/(m2 K), the lowest non-zero Swedish TABULA value; TABULA has no Swedish type after 2005.",
+        "Infiltration class per era and state is an EPSM assumption: existing SE.01–SE.02 high, SE.03–SE.06 medium; standard medium; advanced medium (SE.01–SE.02), low (SE.03–SE.04) or minimal (SE.05–SE.06); SE.07 minimal. No Swedish airtightness survey is used."
        ],
        "source_references": [
         "TABULA.xlsm Calc.Building.Set delta_U_ThermalBridging, Swedish multi-family type of the same era and state",
-        "Accepted for offices by the measured-heating cohort test (docs/validation.md, How the catalogue was calibrated)"
+        "Accepted for offices by the measured-heating cohort test (docs/validation.md, How the catalogue was calibrated)",
+        "Infiltration: TABULA Calculation Method (Loga and Diefenbach, IWU 2013), section 2.3, Table 4 air-tightness classes: high 0.4, medium 0.2, low 0.1, minimal 0.05 1/h on A_C,ref × 2.5 m. https://www.iwu.de/fileadmin/publikationen/gebaeudebestand/episcope/2013_IWU_LogaEtDiefenbach_TABULA-Calculation-Method.pdf"
        ],
        "thermal_bridge_delta_u_w_m2k": 0.1,
        "thermal_bridge_uplift_fraction": null
@@ -1643,11 +1733,13 @@
        "infiltration_reference_basis": "tabula_reference_volume",
        "notes": [
         "TABULA has no non-residential types; offices take the multi-family surcharge of their era and state.",
-        "SE.06 and SE.07 take 0.05 W/(m2 K), the lowest non-zero Swedish TABULA value; TABULA has no Swedish type after 2005."
+        "SE.06 and SE.07 take 0.05 W/(m2 K), the lowest non-zero Swedish TABULA value; TABULA has no Swedish type after 2005.",
+        "Infiltration class per era and state is an EPSM assumption: existing SE.01–SE.02 high, SE.03–SE.06 medium; standard medium; advanced medium (SE.01–SE.02), low (SE.03–SE.04) or minimal (SE.05–SE.06); SE.07 minimal. No Swedish airtightness survey is used."
        ],
        "source_references": [
         "TABULA.xlsm Calc.Building.Set delta_U_ThermalBridging, Swedish multi-family type of the same era and state",
-        "Accepted for offices by the measured-heating cohort test (docs/validation.md, How the catalogue was calibrated)"
+        "Accepted for offices by the measured-heating cohort test (docs/validation.md, How the catalogue was calibrated)",
+        "Infiltration: TABULA Calculation Method (Loga and Diefenbach, IWU 2013), section 2.3, Table 4 air-tightness classes: high 0.4, medium 0.2, low 0.1, minimal 0.05 1/h on A_C,ref × 2.5 m. https://www.iwu.de/fileadmin/publikationen/gebaeudebestand/episcope/2013_IWU_LogaEtDiefenbach_TABULA-Calculation-Method.pdf"
        ],
        "thermal_bridge_delta_u_w_m2k": 0.1,
        "thermal_bridge_uplift_fraction": null
@@ -1708,11 +1800,13 @@
        "infiltration_reference_basis": "tabula_reference_volume",
        "notes": [
         "TABULA has no non-residential types; offices take the multi-family surcharge of their era and state.",
-        "SE.06 and SE.07 take 0.05 W/(m2 K), the lowest non-zero Swedish TABULA value; TABULA has no Swedish type after 2005."
+        "SE.06 and SE.07 take 0.05 W/(m2 K), the lowest non-zero Swedish TABULA value; TABULA has no Swedish type after 2005.",
+        "Infiltration class per era and state is an EPSM assumption: existing SE.01–SE.02 high, SE.03–SE.06 medium; standard medium; advanced medium (SE.01–SE.02), low (SE.03–SE.04) or minimal (SE.05–SE.06); SE.07 minimal. No Swedish airtightness survey is used."
        ],
        "source_references": [
         "TABULA.xlsm Calc.Building.Set delta_U_ThermalBridging, Swedish multi-family type of the same era and state",
-        "Accepted for offices by the measured-heating cohort test (docs/validation.md, How the catalogue was calibrated)"
+        "Accepted for offices by the measured-heating cohort test (docs/validation.md, How the catalogue was calibrated)",
+        "Infiltration: TABULA Calculation Method (Loga and Diefenbach, IWU 2013), section 2.3, Table 4 air-tightness classes: high 0.4, medium 0.2, low 0.1, minimal 0.05 1/h on A_C,ref × 2.5 m. https://www.iwu.de/fileadmin/publikationen/gebaeudebestand/episcope/2013_IWU_LogaEtDiefenbach_TABULA-Calculation-Method.pdf"
        ],
        "thermal_bridge_delta_u_w_m2k": 0.1,
        "thermal_bridge_uplift_fraction": null
@@ -1779,11 +1873,13 @@
        "infiltration_reference_basis": "tabula_reference_volume",
        "notes": [
         "TABULA has no non-residential types; offices take the multi-family surcharge of their era and state.",
-        "SE.06 and SE.07 take 0.05 W/(m2 K), the lowest non-zero Swedish TABULA value; TABULA has no Swedish type after 2005."
+        "SE.06 and SE.07 take 0.05 W/(m2 K), the lowest non-zero Swedish TABULA value; TABULA has no Swedish type after 2005.",
+        "Infiltration class per era and state is an EPSM assumption: existing SE.01–SE.02 high, SE.03–SE.06 medium; standard medium; advanced medium (SE.01–SE.02), low (SE.03–SE.04) or minimal (SE.05–SE.06); SE.07 minimal. No Swedish airtightness survey is used."
        ],
        "source_references": [
         "TABULA.xlsm Calc.Building.Set delta_U_ThermalBridging, Swedish multi-family type of the same era and state",
-        "Accepted for offices by the measured-heating cohort test (docs/validation.md, How the catalogue was calibrated)"
+        "Accepted for offices by the measured-heating cohort test (docs/validation.md, How the catalogue was calibrated)",
+        "Infiltration: TABULA Calculation Method (Loga and Diefenbach, IWU 2013), section 2.3, Table 4 air-tightness classes: high 0.4, medium 0.2, low 0.1, minimal 0.05 1/h on A_C,ref × 2.5 m. https://www.iwu.de/fileadmin/publikationen/gebaeudebestand/episcope/2013_IWU_LogaEtDiefenbach_TABULA-Calculation-Method.pdf"
        ],
        "thermal_bridge_delta_u_w_m2k": 0.1,
        "thermal_bridge_uplift_fraction": null
@@ -1843,11 +1939,13 @@
        "infiltration_reference_basis": "tabula_reference_volume",
        "notes": [
         "TABULA has no non-residential types; offices take the multi-family surcharge of their era and state.",
-        "SE.06 and SE.07 take 0.05 W/(m2 K), the lowest non-zero Swedish TABULA value; TABULA has no Swedish type after 2005."
+        "SE.06 and SE.07 take 0.05 W/(m2 K), the lowest non-zero Swedish TABULA value; TABULA has no Swedish type after 2005.",
+        "Infiltration class per era and state is an EPSM assumption: existing SE.01–SE.02 high, SE.03–SE.06 medium; standard medium; advanced medium (SE.01–SE.02), low (SE.03–SE.04) or minimal (SE.05–SE.06); SE.07 minimal. No Swedish airtightness survey is used."
        ],
        "source_references": [
         "TABULA.xlsm Calc.Building.Set delta_U_ThermalBridging, Swedish multi-family type of the same era and state",
-        "Accepted for offices by the measured-heating cohort test (docs/validation.md, How the catalogue was calibrated)"
+        "Accepted for offices by the measured-heating cohort test (docs/validation.md, How the catalogue was calibrated)",
+        "Infiltration: TABULA Calculation Method (Loga and Diefenbach, IWU 2013), section 2.3, Table 4 air-tightness classes: high 0.4, medium 0.2, low 0.1, minimal 0.05 1/h on A_C,ref × 2.5 m. https://www.iwu.de/fileadmin/publikationen/gebaeudebestand/episcope/2013_IWU_LogaEtDiefenbach_TABULA-Calculation-Method.pdf"
        ],
        "thermal_bridge_delta_u_w_m2k": 0.1,
        "thermal_bridge_uplift_fraction": null
@@ -1908,11 +2006,13 @@
        "infiltration_reference_basis": "tabula_reference_volume",
        "notes": [
         "TABULA has no non-residential types; offices take the multi-family surcharge of their era and state.",
-        "SE.06 and SE.07 take 0.05 W/(m2 K), the lowest non-zero Swedish TABULA value; TABULA has no Swedish type after 2005."
+        "SE.06 and SE.07 take 0.05 W/(m2 K), the lowest non-zero Swedish TABULA value; TABULA has no Swedish type after 2005.",
+        "Infiltration class per era and state is an EPSM assumption: existing SE.01–SE.02 high, SE.03–SE.06 medium; standard medium; advanced medium (SE.01–SE.02), low (SE.03–SE.04) or minimal (SE.05–SE.06); SE.07 minimal. No Swedish airtightness survey is used."
        ],
        "source_references": [
         "TABULA.xlsm Calc.Building.Set delta_U_ThermalBridging, Swedish multi-family type of the same era and state",
-        "Accepted for offices by the measured-heating cohort test (docs/validation.md, How the catalogue was calibrated)"
+        "Accepted for offices by the measured-heating cohort test (docs/validation.md, How the catalogue was calibrated)",
+        "Infiltration: TABULA Calculation Method (Loga and Diefenbach, IWU 2013), section 2.3, Table 4 air-tightness classes: high 0.4, medium 0.2, low 0.1, minimal 0.05 1/h on A_C,ref × 2.5 m. https://www.iwu.de/fileadmin/publikationen/gebaeudebestand/episcope/2013_IWU_LogaEtDiefenbach_TABULA-Calculation-Method.pdf"
        ],
        "thermal_bridge_delta_u_w_m2k": 0.1,
        "thermal_bridge_uplift_fraction": null
@@ -1979,11 +2079,13 @@
        "infiltration_reference_basis": "tabula_reference_volume",
        "notes": [
         "TABULA has no non-residential types; offices take the multi-family surcharge of their era and state.",
-        "SE.06 and SE.07 take 0.05 W/(m2 K), the lowest non-zero Swedish TABULA value; TABULA has no Swedish type after 2005."
+        "SE.06 and SE.07 take 0.05 W/(m2 K), the lowest non-zero Swedish TABULA value; TABULA has no Swedish type after 2005.",
+        "Infiltration class per era and state is an EPSM assumption: existing SE.01–SE.02 high, SE.03–SE.06 medium; standard medium; advanced medium (SE.01–SE.02), low (SE.03–SE.04) or minimal (SE.05–SE.06); SE.07 minimal. No Swedish airtightness survey is used."
        ],
        "source_references": [
         "TABULA.xlsm Calc.Building.Set delta_U_ThermalBridging, Swedish multi-family type of the same era and state",
-        "Accepted for offices by the measured-heating cohort test (docs/validation.md, How the catalogue was calibrated)"
+        "Accepted for offices by the measured-heating cohort test (docs/validation.md, How the catalogue was calibrated)",
+        "Infiltration: TABULA Calculation Method (Loga and Diefenbach, IWU 2013), section 2.3, Table 4 air-tightness classes: high 0.4, medium 0.2, low 0.1, minimal 0.05 1/h on A_C,ref × 2.5 m. https://www.iwu.de/fileadmin/publikationen/gebaeudebestand/episcope/2013_IWU_LogaEtDiefenbach_TABULA-Calculation-Method.pdf"
        ],
        "thermal_bridge_delta_u_w_m2k": 0.05,
        "thermal_bridge_uplift_fraction": null
@@ -2043,11 +2145,13 @@
        "infiltration_reference_basis": "tabula_reference_volume",
        "notes": [
         "TABULA has no non-residential types; offices take the multi-family surcharge of their era and state.",
-        "SE.06 and SE.07 take 0.05 W/(m2 K), the lowest non-zero Swedish TABULA value; TABULA has no Swedish type after 2005."
+        "SE.06 and SE.07 take 0.05 W/(m2 K), the lowest non-zero Swedish TABULA value; TABULA has no Swedish type after 2005.",
+        "Infiltration class per era and state is an EPSM assumption: existing SE.01–SE.02 high, SE.03–SE.06 medium; standard medium; advanced medium (SE.01–SE.02), low (SE.03–SE.04) or minimal (SE.05–SE.06); SE.07 minimal. No Swedish airtightness survey is used."
        ],
        "source_references": [
         "TABULA.xlsm Calc.Building.Set delta_U_ThermalBridging, Swedish multi-family type of the same era and state",
-        "Accepted for offices by the measured-heating cohort test (docs/validation.md, How the catalogue was calibrated)"
+        "Accepted for offices by the measured-heating cohort test (docs/validation.md, How the catalogue was calibrated)",
+        "Infiltration: TABULA Calculation Method (Loga and Diefenbach, IWU 2013), section 2.3, Table 4 air-tightness classes: high 0.4, medium 0.2, low 0.1, minimal 0.05 1/h on A_C,ref × 2.5 m. https://www.iwu.de/fileadmin/publikationen/gebaeudebestand/episcope/2013_IWU_LogaEtDiefenbach_TABULA-Calculation-Method.pdf"
        ],
        "thermal_bridge_delta_u_w_m2k": 0.1,
        "thermal_bridge_uplift_fraction": null
@@ -2108,11 +2212,13 @@
        "infiltration_reference_basis": "tabula_reference_volume",
        "notes": [
         "TABULA has no non-residential types; offices take the multi-family surcharge of their era and state.",
-        "SE.06 and SE.07 take 0.05 W/(m2 K), the lowest non-zero Swedish TABULA value; TABULA has no Swedish type after 2005."
+        "SE.06 and SE.07 take 0.05 W/(m2 K), the lowest non-zero Swedish TABULA value; TABULA has no Swedish type after 2005.",
+        "Infiltration class per era and state is an EPSM assumption: existing SE.01–SE.02 high, SE.03–SE.06 medium; standard medium; advanced medium (SE.01–SE.02), low (SE.03–SE.04) or minimal (SE.05–SE.06); SE.07 minimal. No Swedish airtightness survey is used."
        ],
        "source_references": [
         "TABULA.xlsm Calc.Building.Set delta_U_ThermalBridging, Swedish multi-family type of the same era and state",
-        "Accepted for offices by the measured-heating cohort test (docs/validation.md, How the catalogue was calibrated)"
+        "Accepted for offices by the measured-heating cohort test (docs/validation.md, How the catalogue was calibrated)",
+        "Infiltration: TABULA Calculation Method (Loga and Diefenbach, IWU 2013), section 2.3, Table 4 air-tightness classes: high 0.4, medium 0.2, low 0.1, minimal 0.05 1/h on A_C,ref × 2.5 m. https://www.iwu.de/fileadmin/publikationen/gebaeudebestand/episcope/2013_IWU_LogaEtDiefenbach_TABULA-Calculation-Method.pdf"
        ],
        "thermal_bridge_delta_u_w_m2k": 0.1,
        "thermal_bridge_uplift_fraction": null
@@ -2179,11 +2285,13 @@
        "infiltration_reference_basis": "tabula_reference_volume",
        "notes": [
         "TABULA has no non-residential types; offices take the multi-family surcharge of their era and state.",
-        "SE.06 and SE.07 take 0.05 W/(m2 K), the lowest non-zero Swedish TABULA value; TABULA has no Swedish type after 2005."
+        "SE.06 and SE.07 take 0.05 W/(m2 K), the lowest non-zero Swedish TABULA value; TABULA has no Swedish type after 2005.",
+        "Infiltration class per era and state is an EPSM assumption: existing SE.01–SE.02 high, SE.03–SE.06 medium; standard medium; advanced medium (SE.01–SE.02), low (SE.03–SE.04) or minimal (SE.05–SE.06); SE.07 minimal. No Swedish airtightness survey is used."
        ],
        "source_references": [
         "TABULA.xlsm Calc.Building.Set delta_U_ThermalBridging, Swedish multi-family type of the same era and state",
-        "Accepted for offices by the measured-heating cohort test (docs/validation.md, How the catalogue was calibrated)"
+        "Accepted for offices by the measured-heating cohort test (docs/validation.md, How the catalogue was calibrated)",
+        "Infiltration: TABULA Calculation Method (Loga and Diefenbach, IWU 2013), section 2.3, Table 4 air-tightness classes: high 0.4, medium 0.2, low 0.1, minimal 0.05 1/h on A_C,ref × 2.5 m. https://www.iwu.de/fileadmin/publikationen/gebaeudebestand/episcope/2013_IWU_LogaEtDiefenbach_TABULA-Calculation-Method.pdf"
        ],
        "thermal_bridge_delta_u_w_m2k": 0.05,
        "thermal_bridge_uplift_fraction": null
@@ -2243,11 +2351,13 @@
        "infiltration_reference_basis": "tabula_reference_volume",
        "notes": [
         "TABULA has no non-residential types; offices take the multi-family surcharge of their era and state.",
-        "SE.06 and SE.07 take 0.05 W/(m2 K), the lowest non-zero Swedish TABULA value; TABULA has no Swedish type after 2005."
+        "SE.06 and SE.07 take 0.05 W/(m2 K), the lowest non-zero Swedish TABULA value; TABULA has no Swedish type after 2005.",
+        "Infiltration class per era and state is an EPSM assumption: existing SE.01–SE.02 high, SE.03–SE.06 medium; standard medium; advanced medium (SE.01–SE.02), low (SE.03–SE.04) or minimal (SE.05–SE.06); SE.07 minimal. No Swedish airtightness survey is used."
        ],
        "source_references": [
         "TABULA.xlsm Calc.Building.Set delta_U_ThermalBridging, Swedish multi-family type of the same era and state",
-        "Accepted for offices by the measured-heating cohort test (docs/validation.md, How the catalogue was calibrated)"
+        "Accepted for offices by the measured-heating cohort test (docs/validation.md, How the catalogue was calibrated)",
+        "Infiltration: TABULA Calculation Method (Loga and Diefenbach, IWU 2013), section 2.3, Table 4 air-tightness classes: high 0.4, medium 0.2, low 0.1, minimal 0.05 1/h on A_C,ref × 2.5 m. https://www.iwu.de/fileadmin/publikationen/gebaeudebestand/episcope/2013_IWU_LogaEtDiefenbach_TABULA-Calculation-Method.pdf"
        ],
        "thermal_bridge_delta_u_w_m2k": 0.05,
        "thermal_bridge_uplift_fraction": null
@@ -2308,11 +2418,13 @@
        "infiltration_reference_basis": "tabula_reference_volume",
        "notes": [
         "TABULA has no non-residential types; offices take the multi-family surcharge of their era and state.",
-        "SE.06 and SE.07 take 0.05 W/(m2 K), the lowest non-zero Swedish TABULA value; TABULA has no Swedish type after 2005."
+        "SE.06 and SE.07 take 0.05 W/(m2 K), the lowest non-zero Swedish TABULA value; TABULA has no Swedish type after 2005.",
+        "Infiltration class per era and state is an EPSM assumption: existing SE.01–SE.02 high, SE.03–SE.06 medium; standard medium; advanced medium (SE.01–SE.02), low (SE.03–SE.04) or minimal (SE.05–SE.06); SE.07 minimal. No Swedish airtightness survey is used."
        ],
        "source_references": [
         "TABULA.xlsm Calc.Building.Set delta_U_ThermalBridging, Swedish multi-family type of the same era and state",
-        "Accepted for offices by the measured-heating cohort test (docs/validation.md, How the catalogue was calibrated)"
+        "Accepted for offices by the measured-heating cohort test (docs/validation.md, How the catalogue was calibrated)",
+        "Infiltration: TABULA Calculation Method (Loga and Diefenbach, IWU 2013), section 2.3, Table 4 air-tightness classes: high 0.4, medium 0.2, low 0.1, minimal 0.05 1/h on A_C,ref × 2.5 m. https://www.iwu.de/fileadmin/publikationen/gebaeudebestand/episcope/2013_IWU_LogaEtDiefenbach_TABULA-Calculation-Method.pdf"
        ],
        "thermal_bridge_delta_u_w_m2k": 0.05,
        "thermal_bridge_uplift_fraction": null
@@ -2379,11 +2491,13 @@
        "infiltration_reference_basis": "tabula_reference_volume",
        "notes": [
         "TABULA has no non-residential types; offices take the multi-family surcharge of their era and state.",
-        "SE.06 and SE.07 take 0.05 W/(m2 K), the lowest non-zero Swedish TABULA value; TABULA has no Swedish type after 2005."
+        "SE.06 and SE.07 take 0.05 W/(m2 K), the lowest non-zero Swedish TABULA value; TABULA has no Swedish type after 2005.",
+        "Infiltration class per era and state is an EPSM assumption: existing SE.01–SE.02 high, SE.03–SE.06 medium; standard medium; advanced medium (SE.01–SE.02), low (SE.03–SE.04) or minimal (SE.05–SE.06); SE.07 minimal. No Swedish airtightness survey is used."
        ],
        "source_references": [
         "TABULA.xlsm Calc.Building.Set delta_U_ThermalBridging, Swedish multi-family type of the same era and state",
-        "Accepted for offices by the measured-heating cohort test (docs/validation.md, How the catalogue was calibrated)"
+        "Accepted for offices by the measured-heating cohort test (docs/validation.md, How the catalogue was calibrated)",
+        "Infiltration: TABULA Calculation Method (Loga and Diefenbach, IWU 2013), section 2.3, Table 4 air-tightness classes: high 0.4, medium 0.2, low 0.1, minimal 0.05 1/h on A_C,ref × 2.5 m. https://www.iwu.de/fileadmin/publikationen/gebaeudebestand/episcope/2013_IWU_LogaEtDiefenbach_TABULA-Calculation-Method.pdf"
        ],
        "thermal_bridge_delta_u_w_m2k": 0.05,
        "thermal_bridge_uplift_fraction": null
@@ -2466,6 +2580,12 @@
        "infiltration_ach": 0.2,
        "infiltration_l_s_m2": null,
        "infiltration_reference_basis": "tabula_reference_volume",
+       "notes": [
+        "Infiltration class per era and state is an EPSM assumption: existing SE.01–SE.02 high, SE.03–SE.06 medium; standard medium; advanced medium (SE.01–SE.02), low (SE.03–SE.04) or minimal (SE.05–SE.06); SE.07 minimal. No Swedish airtightness survey is used."
+       ],
+       "source_references": [
+        "Infiltration: TABULA Calculation Method (Loga and Diefenbach, IWU 2013), section 2.3, Table 4 air-tightness classes: high 0.4, medium 0.2, low 0.1, minimal 0.05 1/h on A_C,ref × 2.5 m. https://www.iwu.de/fileadmin/publikationen/gebaeudebestand/episcope/2013_IWU_LogaEtDiefenbach_TABULA-Calculation-Method.pdf"
+       ],
        "thermal_bridge_delta_u_w_m2k": null,
        "thermal_bridge_uplift_fraction": null
       },
@@ -2540,6 +2660,12 @@
        "infiltration_ach": 0.4,
        "infiltration_l_s_m2": null,
        "infiltration_reference_basis": "tabula_reference_volume",
+       "notes": [
+        "Infiltration class per era and state is an EPSM assumption: existing SE.01–SE.02 high, SE.03–SE.06 medium; standard medium; advanced medium (SE.01–SE.02), low (SE.03–SE.04) or minimal (SE.05–SE.06); SE.07 minimal. No Swedish airtightness survey is used."
+       ],
+       "source_references": [
+        "Infiltration: TABULA Calculation Method (Loga and Diefenbach, IWU 2013), section 2.3, Table 4 air-tightness classes: high 0.4, medium 0.2, low 0.1, minimal 0.05 1/h on A_C,ref × 2.5 m. https://www.iwu.de/fileadmin/publikationen/gebaeudebestand/episcope/2013_IWU_LogaEtDiefenbach_TABULA-Calculation-Method.pdf"
+       ],
        "thermal_bridge_delta_u_w_m2k": null,
        "thermal_bridge_uplift_fraction": null
       },
@@ -2615,6 +2741,12 @@
        "infiltration_ach": 0.2,
        "infiltration_l_s_m2": null,
        "infiltration_reference_basis": "tabula_reference_volume",
+       "notes": [
+        "Infiltration class per era and state is an EPSM assumption: existing SE.01–SE.02 high, SE.03–SE.06 medium; standard medium; advanced medium (SE.01–SE.02), low (SE.03–SE.04) or minimal (SE.05–SE.06); SE.07 minimal. No Swedish airtightness survey is used."
+       ],
+       "source_references": [
+        "Infiltration: TABULA Calculation Method (Loga and Diefenbach, IWU 2013), section 2.3, Table 4 air-tightness classes: high 0.4, medium 0.2, low 0.1, minimal 0.05 1/h on A_C,ref × 2.5 m. https://www.iwu.de/fileadmin/publikationen/gebaeudebestand/episcope/2013_IWU_LogaEtDiefenbach_TABULA-Calculation-Method.pdf"
+       ],
        "thermal_bridge_delta_u_w_m2k": null,
        "thermal_bridge_uplift_fraction": null
       },
@@ -2685,6 +2817,12 @@
        "infiltration_ach": 0.2,
        "infiltration_l_s_m2": null,
        "infiltration_reference_basis": "tabula_reference_volume",
+       "notes": [
+        "Infiltration class per era and state is an EPSM assumption: existing SE.01–SE.02 high, SE.03–SE.06 medium; standard medium; advanced medium (SE.01–SE.02), low (SE.03–SE.04) or minimal (SE.05–SE.06); SE.07 minimal. No Swedish airtightness survey is used."
+       ],
+       "source_references": [
+        "Infiltration: TABULA Calculation Method (Loga and Diefenbach, IWU 2013), section 2.3, Table 4 air-tightness classes: high 0.4, medium 0.2, low 0.1, minimal 0.05 1/h on A_C,ref × 2.5 m. https://www.iwu.de/fileadmin/publikationen/gebaeudebestand/episcope/2013_IWU_LogaEtDiefenbach_TABULA-Calculation-Method.pdf"
+       ],
        "thermal_bridge_delta_u_w_m2k": null,
        "thermal_bridge_uplift_fraction": null
       },
@@ -2747,6 +2885,12 @@
        "infiltration_ach": 0.4,
        "infiltration_l_s_m2": null,
        "infiltration_reference_basis": "tabula_reference_volume",
+       "notes": [
+        "Infiltration class per era and state is an EPSM assumption: existing SE.01–SE.02 high, SE.03–SE.06 medium; standard medium; advanced medium (SE.01–SE.02), low (SE.03–SE.04) or minimal (SE.05–SE.06); SE.07 minimal. No Swedish airtightness survey is used."
+       ],
+       "source_references": [
+        "Infiltration: TABULA Calculation Method (Loga and Diefenbach, IWU 2013), section 2.3, Table 4 air-tightness classes: high 0.4, medium 0.2, low 0.1, minimal 0.05 1/h on A_C,ref × 2.5 m. https://www.iwu.de/fileadmin/publikationen/gebaeudebestand/episcope/2013_IWU_LogaEtDiefenbach_TABULA-Calculation-Method.pdf"
+       ],
        "thermal_bridge_delta_u_w_m2k": null,
        "thermal_bridge_uplift_fraction": null
       },
@@ -2810,6 +2954,12 @@
        "infiltration_ach": 0.2,
        "infiltration_l_s_m2": null,
        "infiltration_reference_basis": "tabula_reference_volume",
+       "notes": [
+        "Infiltration class per era and state is an EPSM assumption: existing SE.01–SE.02 high, SE.03–SE.06 medium; standard medium; advanced medium (SE.01–SE.02), low (SE.03–SE.04) or minimal (SE.05–SE.06); SE.07 minimal. No Swedish airtightness survey is used."
+       ],
+       "source_references": [
+        "Infiltration: TABULA Calculation Method (Loga and Diefenbach, IWU 2013), section 2.3, Table 4 air-tightness classes: high 0.4, medium 0.2, low 0.1, minimal 0.05 1/h on A_C,ref × 2.5 m. https://www.iwu.de/fileadmin/publikationen/gebaeudebestand/episcope/2013_IWU_LogaEtDiefenbach_TABULA-Calculation-Method.pdf"
+       ],
        "thermal_bridge_delta_u_w_m2k": null,
        "thermal_bridge_uplift_fraction": null
       },
@@ -2879,6 +3029,12 @@
        "infiltration_ach": 0.1,
        "infiltration_l_s_m2": null,
        "infiltration_reference_basis": "tabula_reference_volume",
+       "notes": [
+        "Infiltration class per era and state is an EPSM assumption: existing SE.01–SE.02 high, SE.03–SE.06 medium; standard medium; advanced medium (SE.01–SE.02), low (SE.03–SE.04) or minimal (SE.05–SE.06); SE.07 minimal. No Swedish airtightness survey is used."
+       ],
+       "source_references": [
+        "Infiltration: TABULA Calculation Method (Loga and Diefenbach, IWU 2013), section 2.3, Table 4 air-tightness classes: high 0.4, medium 0.2, low 0.1, minimal 0.05 1/h on A_C,ref × 2.5 m. https://www.iwu.de/fileadmin/publikationen/gebaeudebestand/episcope/2013_IWU_LogaEtDiefenbach_TABULA-Calculation-Method.pdf"
+       ],
        "thermal_bridge_delta_u_w_m2k": null,
        "thermal_bridge_uplift_fraction": null
       },
@@ -2941,6 +3097,12 @@
        "infiltration_ach": 0.2,
        "infiltration_l_s_m2": null,
        "infiltration_reference_basis": "tabula_reference_volume",
+       "notes": [
+        "Infiltration class per era and state is an EPSM assumption: existing SE.01–SE.02 high, SE.03–SE.06 medium; standard medium; advanced medium (SE.01–SE.02), low (SE.03–SE.04) or minimal (SE.05–SE.06); SE.07 minimal. No Swedish airtightness survey is used."
+       ],
+       "source_references": [
+        "Infiltration: TABULA Calculation Method (Loga and Diefenbach, IWU 2013), section 2.3, Table 4 air-tightness classes: high 0.4, medium 0.2, low 0.1, minimal 0.05 1/h on A_C,ref × 2.5 m. https://www.iwu.de/fileadmin/publikationen/gebaeudebestand/episcope/2013_IWU_LogaEtDiefenbach_TABULA-Calculation-Method.pdf"
+       ],
        "thermal_bridge_delta_u_w_m2k": null,
        "thermal_bridge_uplift_fraction": null
       },
@@ -3004,6 +3166,12 @@
        "infiltration_ach": 0.2,
        "infiltration_l_s_m2": null,
        "infiltration_reference_basis": "tabula_reference_volume",
+       "notes": [
+        "Infiltration class per era and state is an EPSM assumption: existing SE.01–SE.02 high, SE.03–SE.06 medium; standard medium; advanced medium (SE.01–SE.02), low (SE.03–SE.04) or minimal (SE.05–SE.06); SE.07 minimal. No Swedish airtightness survey is used."
+       ],
+       "source_references": [
+        "Infiltration: TABULA Calculation Method (Loga and Diefenbach, IWU 2013), section 2.3, Table 4 air-tightness classes: high 0.4, medium 0.2, low 0.1, minimal 0.05 1/h on A_C,ref × 2.5 m. https://www.iwu.de/fileadmin/publikationen/gebaeudebestand/episcope/2013_IWU_LogaEtDiefenbach_TABULA-Calculation-Method.pdf"
+       ],
        "thermal_bridge_delta_u_w_m2k": null,
        "thermal_bridge_uplift_fraction": null
       },
@@ -3073,6 +3241,12 @@
        "infiltration_ach": 0.1,
        "infiltration_l_s_m2": null,
        "infiltration_reference_basis": "tabula_reference_volume",
+       "notes": [
+        "Infiltration class per era and state is an EPSM assumption: existing SE.01–SE.02 high, SE.03–SE.06 medium; standard medium; advanced medium (SE.01–SE.02), low (SE.03–SE.04) or minimal (SE.05–SE.06); SE.07 minimal. No Swedish airtightness survey is used."
+       ],
+       "source_references": [
+        "Infiltration: TABULA Calculation Method (Loga and Diefenbach, IWU 2013), section 2.3, Table 4 air-tightness classes: high 0.4, medium 0.2, low 0.1, minimal 0.05 1/h on A_C,ref × 2.5 m. https://www.iwu.de/fileadmin/publikationen/gebaeudebestand/episcope/2013_IWU_LogaEtDiefenbach_TABULA-Calculation-Method.pdf"
+       ],
        "thermal_bridge_delta_u_w_m2k": null,
        "thermal_bridge_uplift_fraction": null
       },
@@ -3135,6 +3309,12 @@
        "infiltration_ach": 0.2,
        "infiltration_l_s_m2": null,
        "infiltration_reference_basis": "tabula_reference_volume",
+       "notes": [
+        "Infiltration class per era and state is an EPSM assumption: existing SE.01–SE.02 high, SE.03–SE.06 medium; standard medium; advanced medium (SE.01–SE.02), low (SE.03–SE.04) or minimal (SE.05–SE.06); SE.07 minimal. No Swedish airtightness survey is used."
+       ],
+       "source_references": [
+        "Infiltration: TABULA Calculation Method (Loga and Diefenbach, IWU 2013), section 2.3, Table 4 air-tightness classes: high 0.4, medium 0.2, low 0.1, minimal 0.05 1/h on A_C,ref × 2.5 m. https://www.iwu.de/fileadmin/publikationen/gebaeudebestand/episcope/2013_IWU_LogaEtDiefenbach_TABULA-Calculation-Method.pdf"
+       ],
        "thermal_bridge_delta_u_w_m2k": null,
        "thermal_bridge_uplift_fraction": null
       },
@@ -3198,6 +3378,12 @@
        "infiltration_ach": 0.2,
        "infiltration_l_s_m2": null,
        "infiltration_reference_basis": "tabula_reference_volume",
+       "notes": [
+        "Infiltration class per era and state is an EPSM assumption: existing SE.01–SE.02 high, SE.03–SE.06 medium; standard medium; advanced medium (SE.01–SE.02), low (SE.03–SE.04) or minimal (SE.05–SE.06); SE.07 minimal. No Swedish airtightness survey is used."
+       ],
+       "source_references": [
+        "Infiltration: TABULA Calculation Method (Loga and Diefenbach, IWU 2013), section 2.3, Table 4 air-tightness classes: high 0.4, medium 0.2, low 0.1, minimal 0.05 1/h on A_C,ref × 2.5 m. https://www.iwu.de/fileadmin/publikationen/gebaeudebestand/episcope/2013_IWU_LogaEtDiefenbach_TABULA-Calculation-Method.pdf"
+       ],
        "thermal_bridge_delta_u_w_m2k": null,
        "thermal_bridge_uplift_fraction": null
       },
@@ -3267,6 +3453,12 @@
        "infiltration_ach": 0.05,
        "infiltration_l_s_m2": null,
        "infiltration_reference_basis": "tabula_reference_volume",
+       "notes": [
+        "Infiltration class per era and state is an EPSM assumption: existing SE.01–SE.02 high, SE.03–SE.06 medium; standard medium; advanced medium (SE.01–SE.02), low (SE.03–SE.04) or minimal (SE.05–SE.06); SE.07 minimal. No Swedish airtightness survey is used."
+       ],
+       "source_references": [
+        "Infiltration: TABULA Calculation Method (Loga and Diefenbach, IWU 2013), section 2.3, Table 4 air-tightness classes: high 0.4, medium 0.2, low 0.1, minimal 0.05 1/h on A_C,ref × 2.5 m. https://www.iwu.de/fileadmin/publikationen/gebaeudebestand/episcope/2013_IWU_LogaEtDiefenbach_TABULA-Calculation-Method.pdf"
+       ],
        "thermal_bridge_delta_u_w_m2k": null,
        "thermal_bridge_uplift_fraction": null
       },
@@ -3329,6 +3521,12 @@
        "infiltration_ach": 0.2,
        "infiltration_l_s_m2": null,
        "infiltration_reference_basis": "tabula_reference_volume",
+       "notes": [
+        "Infiltration class per era and state is an EPSM assumption: existing SE.01–SE.02 high, SE.03–SE.06 medium; standard medium; advanced medium (SE.01–SE.02), low (SE.03–SE.04) or minimal (SE.05–SE.06); SE.07 minimal. No Swedish airtightness survey is used."
+       ],
+       "source_references": [
+        "Infiltration: TABULA Calculation Method (Loga and Diefenbach, IWU 2013), section 2.3, Table 4 air-tightness classes: high 0.4, medium 0.2, low 0.1, minimal 0.05 1/h on A_C,ref × 2.5 m. https://www.iwu.de/fileadmin/publikationen/gebaeudebestand/episcope/2013_IWU_LogaEtDiefenbach_TABULA-Calculation-Method.pdf"
+       ],
        "thermal_bridge_delta_u_w_m2k": null,
        "thermal_bridge_uplift_fraction": null
       },
@@ -3392,6 +3590,12 @@
        "infiltration_ach": 0.2,
        "infiltration_l_s_m2": null,
        "infiltration_reference_basis": "tabula_reference_volume",
+       "notes": [
+        "Infiltration class per era and state is an EPSM assumption: existing SE.01–SE.02 high, SE.03–SE.06 medium; standard medium; advanced medium (SE.01–SE.02), low (SE.03–SE.04) or minimal (SE.05–SE.06); SE.07 minimal. No Swedish airtightness survey is used."
+       ],
+       "source_references": [
+        "Infiltration: TABULA Calculation Method (Loga and Diefenbach, IWU 2013), section 2.3, Table 4 air-tightness classes: high 0.4, medium 0.2, low 0.1, minimal 0.05 1/h on A_C,ref × 2.5 m. https://www.iwu.de/fileadmin/publikationen/gebaeudebestand/episcope/2013_IWU_LogaEtDiefenbach_TABULA-Calculation-Method.pdf"
+       ],
        "thermal_bridge_delta_u_w_m2k": null,
        "thermal_bridge_uplift_fraction": null
       },
@@ -3461,6 +3665,12 @@
        "infiltration_ach": 0.05,
        "infiltration_l_s_m2": null,
        "infiltration_reference_basis": "tabula_reference_volume",
+       "notes": [
+        "Infiltration class per era and state is an EPSM assumption: existing SE.01–SE.02 high, SE.03–SE.06 medium; standard medium; advanced medium (SE.01–SE.02), low (SE.03–SE.04) or minimal (SE.05–SE.06); SE.07 minimal. No Swedish airtightness survey is used."
+       ],
+       "source_references": [
+        "Infiltration: TABULA Calculation Method (Loga and Diefenbach, IWU 2013), section 2.3, Table 4 air-tightness classes: high 0.4, medium 0.2, low 0.1, minimal 0.05 1/h on A_C,ref × 2.5 m. https://www.iwu.de/fileadmin/publikationen/gebaeudebestand/episcope/2013_IWU_LogaEtDiefenbach_TABULA-Calculation-Method.pdf"
+       ],
        "thermal_bridge_delta_u_w_m2k": null,
        "thermal_bridge_uplift_fraction": null
       },
@@ -3523,6 +3733,12 @@
        "infiltration_ach": 0.2,
        "infiltration_l_s_m2": null,
        "infiltration_reference_basis": "tabula_reference_volume",
+       "notes": [
+        "Infiltration class per era and state is an EPSM assumption: existing SE.01–SE.02 high, SE.03–SE.06 medium; standard medium; advanced medium (SE.01–SE.02), low (SE.03–SE.04) or minimal (SE.05–SE.06); SE.07 minimal. No Swedish airtightness survey is used."
+       ],
+       "source_references": [
+        "Infiltration: TABULA Calculation Method (Loga and Diefenbach, IWU 2013), section 2.3, Table 4 air-tightness classes: high 0.4, medium 0.2, low 0.1, minimal 0.05 1/h on A_C,ref × 2.5 m. https://www.iwu.de/fileadmin/publikationen/gebaeudebestand/episcope/2013_IWU_LogaEtDiefenbach_TABULA-Calculation-Method.pdf"
+       ],
        "thermal_bridge_delta_u_w_m2k": null,
        "thermal_bridge_uplift_fraction": null
       },
@@ -3586,6 +3802,12 @@
        "infiltration_ach": 0.2,
        "infiltration_l_s_m2": null,
        "infiltration_reference_basis": "tabula_reference_volume",
+       "notes": [
+        "Infiltration class per era and state is an EPSM assumption: existing SE.01–SE.02 high, SE.03–SE.06 medium; standard medium; advanced medium (SE.01–SE.02), low (SE.03–SE.04) or minimal (SE.05–SE.06); SE.07 minimal. No Swedish airtightness survey is used."
+       ],
+       "source_references": [
+        "Infiltration: TABULA Calculation Method (Loga and Diefenbach, IWU 2013), section 2.3, Table 4 air-tightness classes: high 0.4, medium 0.2, low 0.1, minimal 0.05 1/h on A_C,ref × 2.5 m. https://www.iwu.de/fileadmin/publikationen/gebaeudebestand/episcope/2013_IWU_LogaEtDiefenbach_TABULA-Calculation-Method.pdf"
+       ],
        "thermal_bridge_delta_u_w_m2k": null,
        "thermal_bridge_uplift_fraction": null
       },
@@ -3655,6 +3877,12 @@
        "infiltration_ach": 0.05,
        "infiltration_l_s_m2": null,
        "infiltration_reference_basis": "tabula_reference_volume",
+       "notes": [
+        "Infiltration class per era and state is an EPSM assumption: existing SE.01–SE.02 high, SE.03–SE.06 medium; standard medium; advanced medium (SE.01–SE.02), low (SE.03–SE.04) or minimal (SE.05–SE.06); SE.07 minimal. No Swedish airtightness survey is used."
+       ],
+       "source_references": [
+        "Infiltration: TABULA Calculation Method (Loga and Diefenbach, IWU 2013), section 2.3, Table 4 air-tightness classes: high 0.4, medium 0.2, low 0.1, minimal 0.05 1/h on A_C,ref × 2.5 m. https://www.iwu.de/fileadmin/publikationen/gebaeudebestand/episcope/2013_IWU_LogaEtDiefenbach_TABULA-Calculation-Method.pdf"
+       ],
        "thermal_bridge_delta_u_w_m2k": null,
        "thermal_bridge_uplift_fraction": null
       },
@@ -3733,6 +3961,12 @@
        "infiltration_ach": 0.2,
        "infiltration_l_s_m2": null,
        "infiltration_reference_basis": "tabula_reference_volume",
+       "notes": [
+        "Infiltration class per era and state is an EPSM assumption: existing SE.01–SE.02 high, SE.03–SE.06 medium; standard medium; advanced medium (SE.01–SE.02), low (SE.03–SE.04) or minimal (SE.05–SE.06); SE.07 minimal. No Swedish airtightness survey is used."
+       ],
+       "source_references": [
+        "Infiltration: TABULA Calculation Method (Loga and Diefenbach, IWU 2013), section 2.3, Table 4 air-tightness classes: high 0.4, medium 0.2, low 0.1, minimal 0.05 1/h on A_C,ref × 2.5 m. https://www.iwu.de/fileadmin/publikationen/gebaeudebestand/episcope/2013_IWU_LogaEtDiefenbach_TABULA-Calculation-Method.pdf"
+       ],
        "thermal_bridge_delta_u_w_m2k": null,
        "thermal_bridge_uplift_fraction": null
       },
@@ -3796,6 +4030,12 @@
        "infiltration_ach": 0.4,
        "infiltration_l_s_m2": null,
        "infiltration_reference_basis": "tabula_reference_volume",
+       "notes": [
+        "Infiltration class per era and state is an EPSM assumption: existing SE.01–SE.02 high, SE.03–SE.06 medium; standard medium; advanced medium (SE.01–SE.02), low (SE.03–SE.04) or minimal (SE.05–SE.06); SE.07 minimal. No Swedish airtightness survey is used."
+       ],
+       "source_references": [
+        "Infiltration: TABULA Calculation Method (Loga and Diefenbach, IWU 2013), section 2.3, Table 4 air-tightness classes: high 0.4, medium 0.2, low 0.1, minimal 0.05 1/h on A_C,ref × 2.5 m. https://www.iwu.de/fileadmin/publikationen/gebaeudebestand/episcope/2013_IWU_LogaEtDiefenbach_TABULA-Calculation-Method.pdf"
+       ],
        "thermal_bridge_delta_u_w_m2k": null,
        "thermal_bridge_uplift_fraction": null
       },
@@ -3867,6 +4107,12 @@
        "infiltration_ach": 0.2,
        "infiltration_l_s_m2": null,
        "infiltration_reference_basis": "tabula_reference_volume",
+       "notes": [
+        "Infiltration class per era and state is an EPSM assumption: existing SE.01–SE.02 high, SE.03–SE.06 medium; standard medium; advanced medium (SE.01–SE.02), low (SE.03–SE.04) or minimal (SE.05–SE.06); SE.07 minimal. No Swedish airtightness survey is used."
+       ],
+       "source_references": [
+        "Infiltration: TABULA Calculation Method (Loga and Diefenbach, IWU 2013), section 2.3, Table 4 air-tightness classes: high 0.4, medium 0.2, low 0.1, minimal 0.05 1/h on A_C,ref × 2.5 m. https://www.iwu.de/fileadmin/publikationen/gebaeudebestand/episcope/2013_IWU_LogaEtDiefenbach_TABULA-Calculation-Method.pdf"
+       ],
        "thermal_bridge_delta_u_w_m2k": null,
        "thermal_bridge_uplift_fraction": null
       },
@@ -3941,6 +4187,12 @@
        "infiltration_ach": 0.2,
        "infiltration_l_s_m2": null,
        "infiltration_reference_basis": "tabula_reference_volume",
+       "notes": [
+        "Infiltration class per era and state is an EPSM assumption: existing SE.01–SE.02 high, SE.03–SE.06 medium; standard medium; advanced medium (SE.01–SE.02), low (SE.03–SE.04) or minimal (SE.05–SE.06); SE.07 minimal. No Swedish airtightness survey is used."
+       ],
+       "source_references": [
+        "Infiltration: TABULA Calculation Method (Loga and Diefenbach, IWU 2013), section 2.3, Table 4 air-tightness classes: high 0.4, medium 0.2, low 0.1, minimal 0.05 1/h on A_C,ref × 2.5 m. https://www.iwu.de/fileadmin/publikationen/gebaeudebestand/episcope/2013_IWU_LogaEtDiefenbach_TABULA-Calculation-Method.pdf"
+       ],
        "thermal_bridge_delta_u_w_m2k": null,
        "thermal_bridge_uplift_fraction": null
       },
@@ -4005,6 +4257,12 @@
        "infiltration_ach": 0.4,
        "infiltration_l_s_m2": null,
        "infiltration_reference_basis": "tabula_reference_volume",
+       "notes": [
+        "Infiltration class per era and state is an EPSM assumption: existing SE.01–SE.02 high, SE.03–SE.06 medium; standard medium; advanced medium (SE.01–SE.02), low (SE.03–SE.04) or minimal (SE.05–SE.06); SE.07 minimal. No Swedish airtightness survey is used."
+       ],
+       "source_references": [
+        "Infiltration: TABULA Calculation Method (Loga and Diefenbach, IWU 2013), section 2.3, Table 4 air-tightness classes: high 0.4, medium 0.2, low 0.1, minimal 0.05 1/h on A_C,ref × 2.5 m. https://www.iwu.de/fileadmin/publikationen/gebaeudebestand/episcope/2013_IWU_LogaEtDiefenbach_TABULA-Calculation-Method.pdf"
+       ],
        "thermal_bridge_delta_u_w_m2k": null,
        "thermal_bridge_uplift_fraction": null
       },
@@ -4076,6 +4334,12 @@
        "infiltration_ach": 0.2,
        "infiltration_l_s_m2": null,
        "infiltration_reference_basis": "tabula_reference_volume",
+       "notes": [
+        "Infiltration class per era and state is an EPSM assumption: existing SE.01–SE.02 high, SE.03–SE.06 medium; standard medium; advanced medium (SE.01–SE.02), low (SE.03–SE.04) or minimal (SE.05–SE.06); SE.07 minimal. No Swedish airtightness survey is used."
+       ],
+       "source_references": [
+        "Infiltration: TABULA Calculation Method (Loga and Diefenbach, IWU 2013), section 2.3, Table 4 air-tightness classes: high 0.4, medium 0.2, low 0.1, minimal 0.05 1/h on A_C,ref × 2.5 m. https://www.iwu.de/fileadmin/publikationen/gebaeudebestand/episcope/2013_IWU_LogaEtDiefenbach_TABULA-Calculation-Method.pdf"
+       ],
        "thermal_bridge_delta_u_w_m2k": null,
        "thermal_bridge_uplift_fraction": null
       },
@@ -4151,6 +4415,12 @@
        "infiltration_ach": 0.1,
        "infiltration_l_s_m2": null,
        "infiltration_reference_basis": "tabula_reference_volume",
+       "notes": [
+        "Infiltration class per era and state is an EPSM assumption: existing SE.01–SE.02 high, SE.03–SE.06 medium; standard medium; advanced medium (SE.01–SE.02), low (SE.03–SE.04) or minimal (SE.05–SE.06); SE.07 minimal. No Swedish airtightness survey is used."
+       ],
+       "source_references": [
+        "Infiltration: TABULA Calculation Method (Loga and Diefenbach, IWU 2013), section 2.3, Table 4 air-tightness classes: high 0.4, medium 0.2, low 0.1, minimal 0.05 1/h on A_C,ref × 2.5 m. https://www.iwu.de/fileadmin/publikationen/gebaeudebestand/episcope/2013_IWU_LogaEtDiefenbach_TABULA-Calculation-Method.pdf"
+       ],
        "thermal_bridge_delta_u_w_m2k": null,
        "thermal_bridge_uplift_fraction": null
       },
@@ -4215,6 +4485,12 @@
        "infiltration_ach": 0.2,
        "infiltration_l_s_m2": null,
        "infiltration_reference_basis": "tabula_reference_volume",
+       "notes": [
+        "Infiltration class per era and state is an EPSM assumption: existing SE.01–SE.02 high, SE.03–SE.06 medium; standard medium; advanced medium (SE.01–SE.02), low (SE.03–SE.04) or minimal (SE.05–SE.06); SE.07 minimal. No Swedish airtightness survey is used."
+       ],
+       "source_references": [
+        "Infiltration: TABULA Calculation Method (Loga and Diefenbach, IWU 2013), section 2.3, Table 4 air-tightness classes: high 0.4, medium 0.2, low 0.1, minimal 0.05 1/h on A_C,ref × 2.5 m. https://www.iwu.de/fileadmin/publikationen/gebaeudebestand/episcope/2013_IWU_LogaEtDiefenbach_TABULA-Calculation-Method.pdf"
+       ],
        "thermal_bridge_delta_u_w_m2k": null,
        "thermal_bridge_uplift_fraction": null
       },
@@ -4286,6 +4562,12 @@
        "infiltration_ach": 0.2,
        "infiltration_l_s_m2": null,
        "infiltration_reference_basis": "tabula_reference_volume",
+       "notes": [
+        "Infiltration class per era and state is an EPSM assumption: existing SE.01–SE.02 high, SE.03–SE.06 medium; standard medium; advanced medium (SE.01–SE.02), low (SE.03–SE.04) or minimal (SE.05–SE.06); SE.07 minimal. No Swedish airtightness survey is used."
+       ],
+       "source_references": [
+        "Infiltration: TABULA Calculation Method (Loga and Diefenbach, IWU 2013), section 2.3, Table 4 air-tightness classes: high 0.4, medium 0.2, low 0.1, minimal 0.05 1/h on A_C,ref × 2.5 m. https://www.iwu.de/fileadmin/publikationen/gebaeudebestand/episcope/2013_IWU_LogaEtDiefenbach_TABULA-Calculation-Method.pdf"
+       ],
        "thermal_bridge_delta_u_w_m2k": null,
        "thermal_bridge_uplift_fraction": null
       },
@@ -4361,6 +4643,12 @@
        "infiltration_ach": 0.1,
        "infiltration_l_s_m2": null,
        "infiltration_reference_basis": "tabula_reference_volume",
+       "notes": [
+        "Infiltration class per era and state is an EPSM assumption: existing SE.01–SE.02 high, SE.03–SE.06 medium; standard medium; advanced medium (SE.01–SE.02), low (SE.03–SE.04) or minimal (SE.05–SE.06); SE.07 minimal. No Swedish airtightness survey is used."
+       ],
+       "source_references": [
+        "Infiltration: TABULA Calculation Method (Loga and Diefenbach, IWU 2013), section 2.3, Table 4 air-tightness classes: high 0.4, medium 0.2, low 0.1, minimal 0.05 1/h on A_C,ref × 2.5 m. https://www.iwu.de/fileadmin/publikationen/gebaeudebestand/episcope/2013_IWU_LogaEtDiefenbach_TABULA-Calculation-Method.pdf"
+       ],
        "thermal_bridge_delta_u_w_m2k": null,
        "thermal_bridge_uplift_fraction": null
       },
@@ -4424,6 +4712,12 @@
        "infiltration_ach": 0.2,
        "infiltration_l_s_m2": null,
        "infiltration_reference_basis": "tabula_reference_volume",
+       "notes": [
+        "Infiltration class per era and state is an EPSM assumption: existing SE.01–SE.02 high, SE.03–SE.06 medium; standard medium; advanced medium (SE.01–SE.02), low (SE.03–SE.04) or minimal (SE.05–SE.06); SE.07 minimal. No Swedish airtightness survey is used."
+       ],
+       "source_references": [
+        "Infiltration: TABULA Calculation Method (Loga and Diefenbach, IWU 2013), section 2.3, Table 4 air-tightness classes: high 0.4, medium 0.2, low 0.1, minimal 0.05 1/h on A_C,ref × 2.5 m. https://www.iwu.de/fileadmin/publikationen/gebaeudebestand/episcope/2013_IWU_LogaEtDiefenbach_TABULA-Calculation-Method.pdf"
+       ],
        "thermal_bridge_delta_u_w_m2k": null,
        "thermal_bridge_uplift_fraction": null
       },
@@ -4492,6 +4786,12 @@
        "infiltration_ach": 0.2,
        "infiltration_l_s_m2": null,
        "infiltration_reference_basis": "tabula_reference_volume",
+       "notes": [
+        "Infiltration class per era and state is an EPSM assumption: existing SE.01–SE.02 high, SE.03–SE.06 medium; standard medium; advanced medium (SE.01–SE.02), low (SE.03–SE.04) or minimal (SE.05–SE.06); SE.07 minimal. No Swedish airtightness survey is used."
+       ],
+       "source_references": [
+        "Infiltration: TABULA Calculation Method (Loga and Diefenbach, IWU 2013), section 2.3, Table 4 air-tightness classes: high 0.4, medium 0.2, low 0.1, minimal 0.05 1/h on A_C,ref × 2.5 m. https://www.iwu.de/fileadmin/publikationen/gebaeudebestand/episcope/2013_IWU_LogaEtDiefenbach_TABULA-Calculation-Method.pdf"
+       ],
        "thermal_bridge_delta_u_w_m2k": null,
        "thermal_bridge_uplift_fraction": null
       },
@@ -4567,6 +4867,12 @@
        "infiltration_ach": 0.05,
        "infiltration_l_s_m2": null,
        "infiltration_reference_basis": "tabula_reference_volume",
+       "notes": [
+        "Infiltration class per era and state is an EPSM assumption: existing SE.01–SE.02 high, SE.03–SE.06 medium; standard medium; advanced medium (SE.01–SE.02), low (SE.03–SE.04) or minimal (SE.05–SE.06); SE.07 minimal. No Swedish airtightness survey is used."
+       ],
+       "source_references": [
+        "Infiltration: TABULA Calculation Method (Loga and Diefenbach, IWU 2013), section 2.3, Table 4 air-tightness classes: high 0.4, medium 0.2, low 0.1, minimal 0.05 1/h on A_C,ref × 2.5 m. https://www.iwu.de/fileadmin/publikationen/gebaeudebestand/episcope/2013_IWU_LogaEtDiefenbach_TABULA-Calculation-Method.pdf"
+       ],
        "thermal_bridge_delta_u_w_m2k": null,
        "thermal_bridge_uplift_fraction": null
       },
@@ -4630,6 +4936,12 @@
        "infiltration_ach": 0.2,
        "infiltration_l_s_m2": null,
        "infiltration_reference_basis": "tabula_reference_volume",
+       "notes": [
+        "Infiltration class per era and state is an EPSM assumption: existing SE.01–SE.02 high, SE.03–SE.06 medium; standard medium; advanced medium (SE.01–SE.02), low (SE.03–SE.04) or minimal (SE.05–SE.06); SE.07 minimal. No Swedish airtightness survey is used."
+       ],
+       "source_references": [
+        "Infiltration: TABULA Calculation Method (Loga and Diefenbach, IWU 2013), section 2.3, Table 4 air-tightness classes: high 0.4, medium 0.2, low 0.1, minimal 0.05 1/h on A_C,ref × 2.5 m. https://www.iwu.de/fileadmin/publikationen/gebaeudebestand/episcope/2013_IWU_LogaEtDiefenbach_TABULA-Calculation-Method.pdf"
+       ],
        "thermal_bridge_delta_u_w_m2k": null,
        "thermal_bridge_uplift_fraction": null
       },
@@ -4698,6 +5010,12 @@
        "infiltration_ach": 0.2,
        "infiltration_l_s_m2": null,
        "infiltration_reference_basis": "tabula_reference_volume",
+       "notes": [
+        "Infiltration class per era and state is an EPSM assumption: existing SE.01–SE.02 high, SE.03–SE.06 medium; standard medium; advanced medium (SE.01–SE.02), low (SE.03–SE.04) or minimal (SE.05–SE.06); SE.07 minimal. No Swedish airtightness survey is used."
+       ],
+       "source_references": [
+        "Infiltration: TABULA Calculation Method (Loga and Diefenbach, IWU 2013), section 2.3, Table 4 air-tightness classes: high 0.4, medium 0.2, low 0.1, minimal 0.05 1/h on A_C,ref × 2.5 m. https://www.iwu.de/fileadmin/publikationen/gebaeudebestand/episcope/2013_IWU_LogaEtDiefenbach_TABULA-Calculation-Method.pdf"
+       ],
        "thermal_bridge_delta_u_w_m2k": null,
        "thermal_bridge_uplift_fraction": null
       },
@@ -4755,6 +5073,12 @@
        "infiltration_ach": 0.05,
        "infiltration_l_s_m2": null,
        "infiltration_reference_basis": "tabula_reference_volume",
+       "notes": [
+        "Infiltration class per era and state is an EPSM assumption: existing SE.01–SE.02 high, SE.03–SE.06 medium; standard medium; advanced medium (SE.01–SE.02), low (SE.03–SE.04) or minimal (SE.05–SE.06); SE.07 minimal. No Swedish airtightness survey is used."
+       ],
+       "source_references": [
+        "Infiltration: TABULA Calculation Method (Loga and Diefenbach, IWU 2013), section 2.3, Table 4 air-tightness classes: high 0.4, medium 0.2, low 0.1, minimal 0.05 1/h on A_C,ref × 2.5 m. https://www.iwu.de/fileadmin/publikationen/gebaeudebestand/episcope/2013_IWU_LogaEtDiefenbach_TABULA-Calculation-Method.pdf"
+       ],
        "thermal_bridge_delta_u_w_m2k": null,
        "thermal_bridge_uplift_fraction": null
       },
@@ -4792,6 +5116,12 @@
        "infiltration_ach": 0.2,
        "infiltration_l_s_m2": null,
        "infiltration_reference_basis": "tabula_reference_volume",
+       "notes": [
+        "Infiltration class per era and state is an EPSM assumption: existing SE.01–SE.02 high, SE.03–SE.06 medium; standard medium; advanced medium (SE.01–SE.02), low (SE.03–SE.04) or minimal (SE.05–SE.06); SE.07 minimal. No Swedish airtightness survey is used."
+       ],
+       "source_references": [
+        "Infiltration: TABULA Calculation Method (Loga and Diefenbach, IWU 2013), section 2.3, Table 4 air-tightness classes: high 0.4, medium 0.2, low 0.1, minimal 0.05 1/h on A_C,ref × 2.5 m. https://www.iwu.de/fileadmin/publikationen/gebaeudebestand/episcope/2013_IWU_LogaEtDiefenbach_TABULA-Calculation-Method.pdf"
+       ],
        "thermal_bridge_delta_u_w_m2k": null,
        "thermal_bridge_uplift_fraction": null
       },
@@ -4829,6 +5159,12 @@
        "infiltration_ach": 0.2,
        "infiltration_l_s_m2": null,
        "infiltration_reference_basis": "tabula_reference_volume",
+       "notes": [
+        "Infiltration class per era and state is an EPSM assumption: existing SE.01–SE.02 high, SE.03–SE.06 medium; standard medium; advanced medium (SE.01–SE.02), low (SE.03–SE.04) or minimal (SE.05–SE.06); SE.07 minimal. No Swedish airtightness survey is used."
+       ],
+       "source_references": [
+        "Infiltration: TABULA Calculation Method (Loga and Diefenbach, IWU 2013), section 2.3, Table 4 air-tightness classes: high 0.4, medium 0.2, low 0.1, minimal 0.05 1/h on A_C,ref × 2.5 m. https://www.iwu.de/fileadmin/publikationen/gebaeudebestand/episcope/2013_IWU_LogaEtDiefenbach_TABULA-Calculation-Method.pdf"
+       ],
        "thermal_bridge_delta_u_w_m2k": null,
        "thermal_bridge_uplift_fraction": null
       },
@@ -4873,6 +5209,12 @@
        "infiltration_ach": 0.05,
        "infiltration_l_s_m2": null,
        "infiltration_reference_basis": "tabula_reference_volume",
+       "notes": [
+        "Infiltration class per era and state is an EPSM assumption: existing SE.01–SE.02 high, SE.03–SE.06 medium; standard medium; advanced medium (SE.01–SE.02), low (SE.03–SE.04) or minimal (SE.05–SE.06); SE.07 minimal. No Swedish airtightness survey is used."
+       ],
+       "source_references": [
+        "Infiltration: TABULA Calculation Method (Loga and Diefenbach, IWU 2013), section 2.3, Table 4 air-tightness classes: high 0.4, medium 0.2, low 0.1, minimal 0.05 1/h on A_C,ref × 2.5 m. https://www.iwu.de/fileadmin/publikationen/gebaeudebestand/episcope/2013_IWU_LogaEtDiefenbach_TABULA-Calculation-Method.pdf"
+       ],
        "thermal_bridge_delta_u_w_m2k": null,
        "thermal_bridge_uplift_fraction": null
       },
@@ -7285,15 +7627,16 @@
     "values_withheld": "EPD values are not redistributed: EPD International's general terms do not allow it. Use the identifier to read the values in the EPD itself."
    },
    "EPD-IES-0013025:003": {
-    "declared_unit": "1 m² of 100 mm insulation, R=2.60 m²K/W, containing 2.00 kg glass mineral wool; source results divided by 2.00 for a kilogram basis.",
+    "declared_unit": "1 m² of 100 mm insulation containing 2.00 kg glass mineral wool",
     "identifier": "EPD-IES-0013025:003",
-    "method": "EN 15804:2012+A2:2019/AC:2021; additional GWP-GHG indicator, declared EN 15804+A1-equivalent",
+    "method": "GWP-GHG AR4, Boverket climate database 02.07.000, conservative A1-A3",
     "modules": {
      "A1A3": null,
      "A4": null,
-     "A5": null
+     "A5": null,
+     "A5.1": null
     },
-    "name": "Knauf Supafil Loft Plus / Pro, glass wool (mineral wool)",
+    "name": "Glass wool, blowing wool, attic floor (public fallback value)",
     "values_withheld": "EPD values are not redistributed: EPD International's general terms do not allow it. Use the identifier to read the values in the EPD itself."
    }
   },
@@ -9145,6 +9488,17 @@
     "name": "Structure cabd3d",
     "shearing_layer": "Structure"
    },
+   "component:ccf5494a0d7db17f": {
+    "application": "TOP_FLOOR",
+    "layers": [
+     {
+      "layer_id": "layer:3e883ea908065f3b",
+      "position": 0
+     }
+    ],
+    "name": "Insulation office_se01 existing BETSI",
+    "shearing_layer": "Skin"
+   },
    "component:cf4d3185c45a36b0": {
     "application": "EXT_WALL",
     "layers": [
@@ -9161,7 +9515,7 @@
       "position": 2
      }
     ],
-    "name": "Structure office_se01 existing STIL2",
+    "name": "Structure office_se01 existing BETSI",
     "shearing_layer": "Structure"
    },
    "component:d1668e8b0fe17471": {
@@ -9604,7 +9958,7 @@
      "INTERMEDIATE_FLOOR": "element:d0e7da1d45648140",
      "INT_WALL_NONLOADBEARING": "element:48e34fee0ad2d65d",
      "ROOF": "element:4ea2487438f16cd2",
-     "TOP_FLOOR": "element:2e761f8b85eadcfd",
+     "TOP_FLOOR": "element:2969f3b31c2b51fb",
      "WINDOW": "element:310146bffcb423bf"
     }
    },
@@ -10136,7 +10490,7 @@
      "INTERMEDIATE_FLOOR": "element:d0e7da1d45648140",
      "INT_WALL_NONLOADBEARING": "element:48e34fee0ad2d65d",
      "ROOF": "element:4ea2487438f16cd2",
-     "TOP_FLOOR": "element:436b8134d64ca71a",
+     "TOP_FLOOR": "element:a3951ebedd10306e",
      "WINDOW": "element:2a510342650971da"
     }
    },
@@ -10264,7 +10618,7 @@
      "INTERMEDIATE_FLOOR": "element:d0e7da1d45648140",
      "INT_WALL_NONLOADBEARING": "element:48e34fee0ad2d65d",
      "ROOF": "element:4ea2487438f16cd2",
-     "TOP_FLOOR": "element:6d4f08a79ae226bd",
+     "TOP_FLOOR": "element:06c741d37c3b80cf",
      "WINDOW": "element:2a1a377afe55174e"
     }
    },
@@ -10437,6 +10791,14 @@
     "name": "Historic attic ceiling with TABULA standard loose-wool addition",
     "role": "TOP_FLOOR",
     "side_convention": "outside_to_inside"
+   },
+   "element:06c741d37c3b80cf": {
+    "components": [
+     "component:ccf5494a0d7db17f",
+     "component:2031435f415c4c19"
+    ],
+    "name": "Top Floor",
+    "role": "TOP_FLOOR"
    },
    "element:086f2aafca57476b": {
     "assembly_family": "concrete",
@@ -10661,6 +11023,17 @@
     "name": "Top Floor",
     "role": "TOP_FLOOR"
    },
+   "element:2969f3b31c2b51fb": {
+    "assembly_family": "cold_attic_ceiling",
+    "components": [
+     "component:b83bab46ec6ff688",
+     "component:ccf5494a0d7db17f",
+     "component:2031435f415c4c19"
+    ],
+    "name": "Attic thermal ceiling",
+    "role": "TOP_FLOOR",
+    "side_convention": "outside_to_inside"
+   },
    "element:2a1a377afe55174e": {
     "name": "Window",
     "role": "WINDOW",
@@ -10707,16 +11080,6 @@
     "name": "Window",
     "role": "WINDOW",
     "window_material_id": "window:e78dcd6b394ba8db"
-   },
-   "element:2e761f8b85eadcfd": {
-    "assembly_family": "cold_attic_ceiling",
-    "components": [
-     "component:b83bab46ec6ff688",
-     "component:2031435f415c4c19"
-    ],
-    "name": "Attic thermal ceiling",
-    "role": "TOP_FLOOR",
-    "side_convention": "outside_to_inside"
    },
    "element:2f754ef20fbb42ac": {
     "name": "TABULA original two-pane timber window",
@@ -11602,6 +11965,15 @@
     ],
     "name": "Intermediate Floor",
     "role": "INTERMEDIATE_FLOOR"
+   },
+   "element:a3951ebedd10306e": {
+    "components": [
+     "component:2262240aa513ccc8",
+     "component:ccf5494a0d7db17f",
+     "component:2031435f415c4c19"
+    ],
+    "name": "Top Floor",
+    "role": "TOP_FLOOR"
    },
    "element:a4d0f636f197052c": {
     "assembly_family": "concrete",
@@ -12869,6 +13241,18 @@
     "name": "Bonded cement-finished concrete proxy,40 mm",
     "thickness": 0.04
    },
+   "layer:3e883ea908065f3b": {
+    "is_composite": false,
+    "materials": [
+     {
+      "area_fraction": 1.0,
+      "material_id": "material:d479d6d7f0424d78",
+      "thickness": 0.0732341958041958
+     }
+    ],
+    "name": "Attic loose stone wool, 73 mm (as found, BETSI)",
+    "thickness": 0.0732341958041958
+   },
    "layer:3ebe9a65298fdfa7": {
     "is_composite": false,
     "layer_function": "finish",
@@ -13345,7 +13729,7 @@
       "thickness": 0.51
      }
     ],
-    "name": "Brick, 510 mm (as found, STIL2)",
+    "name": "Brick, 510 mm (as found, BETSI)",
     "thickness": 0.51
    },
    "layer:83f5071b124bac69": {
@@ -14260,12 +14644,12 @@
     "boverket_id": "6000000082",
     "kind": "opaque",
     "material_family": "masonry",
-    "name": "Brick, office SE.01 as found (STIL2 school proxy, effective)",
+    "name": "Brick, office SE.01 as found (BETSI, effective)",
     "notes": [
-     "Equivalent conductivity of the 510 mm brick layer that gives wall U 0.70 W/(m² K), the STIL2 median of the 43 inspected schools built before 1961 (ER 2007:11 Bilaga 4), used as a proxy for offices of the same era. Mass and heat capacity unchanged."
+     "Equivalent conductivity of the 510 mm brick layer that gives wall U 0.52 W/(m² K), the BETSI external-wall value for inspected offices; calibrated on the office SE.01 EPC cohort, not validated. Mass and heat capacity unchanged."
     ],
     "properties": {
-     "conductivity": 0.41681260945709286,
+     "conductivity": 0.2968435191403627,
      "density": 1650,
      "roughness": "MediumRough",
      "solar_absorptance": 0.7,
@@ -14273,7 +14657,7 @@
      "thermal_absorptance": 0.9,
      "visible_absorptance": 0.7
     },
-    "thermal_id": "EPSM_office_se01_brick_as_found_stil2"
+    "thermal_id": "EPSM_office_se01_brick_as_found_betsi"
    },
    "material:3b9cb95202f2163a": {
     "boverket_id": "6000000029",
@@ -14938,16 +15322,16 @@
    "window:99d4ad0c921bbdef": {
     "boverket_id": "6000000103",
     "kind": "window",
-    "name": "Whole window U=2.3 W/(m² K), SHGC=0.4857214787019664, VT=0.5101413579674405",
+    "name": "Whole window U=2.2 W/(m² K), SHGC=0.4857214787019664, VT=0.5101413579674405",
     "notes": [
      "Boverket reference is a representative product-family proxy."
     ],
     "properties": {
      "shgc": 0.4857214787019664,
-     "u_value": 2.3,
+     "u_value": 2.2,
      "vt": 0.5101413579674405
     },
-    "thermal_id": "EPSM_window_office_se01_existing_stil2"
+    "thermal_id": "EPSM_window_office_se01_existing_betsi"
    },
    "window:9c16a71829efc1d4": {
     "boverket_id": "6000000104",
@@ -15717,11 +16101,11 @@
     },
     "visible_absorptance": 0.7
    },
-   "EPSM_office_se01_brick_as_found_stil2": {
-    "conductivity": 0.41681260945709286,
+   "EPSM_office_se01_brick_as_found_betsi": {
+    "conductivity": 0.2968435191403627,
     "density": 1650,
-    "display_name": "Brick, office SE.01 as found (STIL2 school proxy, effective)",
-    "identifier": "EPSM_office_se01_brick_as_found_stil2",
+    "display_name": "Brick, office SE.01 as found (BETSI, effective)",
+    "identifier": "EPSM_office_se01_brick_as_found_betsi",
     "roughness": "MediumRough",
     "solar_absorptance": 0.7,
     "specific_heat": 800,
@@ -15731,21 +16115,21 @@
     "user_data": {
      "definition_author": "EPSM",
      "provenance": {
-      "basis": "Equivalent conductivity of the 510 mm brick layer that gives wall U 0.70 W/(m² K), the STIL2 median of the 43 inspected schools built before 1961 (ER 2007:11 Bilaga 4), used as a proxy for offices of the same era. Mass and heat capacity unchanged.",
+      "basis": "Equivalent conductivity of the 510 mm brick layer that gives wall U 0.52 W/(m² K), the BETSI external-wall value for inspected offices; calibrated on the office SE.01 EPC cohort, not validated. Mass and heat capacity unchanged.",
       "sources": [
        {
-        "reference": "Energimyndigheten (2007), Energianvändning & innemiljö i skolor och förskolor, STIL2, ER 2007:11, Bilaga 4 (inspected U-values per school, 2006)",
-        "url": "https://energimyndigheten.a-w2m.se/Home.mvc?ResourceId=2313"
+        "reference": "Boverket (2011), Energi i bebyggelsen – tekniska egenskaper och beräkningar. Resultat från projektet BETSI, sections 2.3.3–2.3.5 (inspected office stock)",
+        "url": "https://www.boverket.se/sv/om-boverket/publikationer/2011/energi-i-bebyggelsen---tekniska-egenskaper-och-berakningar/"
        },
        {
-        "reference": "docs/validation.md#office-se01-existing-state-stil2-school-proxy"
+        "reference": "docs/validation.md#office-se01-existing-state-betsi-calibrated"
        }
       ],
       "tier": "derived",
       "values": {
-       "n_schools": 43,
-       "proxy_for": "office SE.01",
-       "wall_u_median": 0.7
+       "status": "calibrated",
+       "survey": "BETSI",
+       "wall_u": 0.52
       }
      }
     },
@@ -16833,7 +17217,7 @@
     "u_factor": 2.8,
     "user_data": {
      "provenance": {
-      "basis": "Office whole-window U from the office period matrix; SHGC/VT derived from the Poirazis (2008) Figure 4.2 glazing and Table H.1 with area-weighted glazing fraction.",
+      "basis": "Office whole-window U is an EPSM period assumption (evidence/constructions/office_layers.md: 'assumed whole-window values, not source-verified'); no published office window survey covers this era. SHGC/VT derived from the Poirazis (2008) Figure 4.2 glazing and Table H.1 with area-weighted glazing fraction.",
       "sources": [
        {
         "reference": "evidence/poirazis_2008_office_building.md"
@@ -16842,7 +17226,7 @@
         "reference": "evidence/constructions/office_layers.md"
        }
       ],
-      "tier": "derived"
+      "tier": "assumption"
      }
     },
     "vt": 0.5101413579674405
@@ -16855,7 +17239,7 @@
     "u_factor": 2.359495605462134,
     "user_data": {
      "provenance": {
-      "basis": "Office whole-window U from the office period matrix; SHGC/VT derived from the Poirazis (2008) Figure 4.2 glazing and Table H.1 with area-weighted glazing fraction.",
+      "basis": "Office whole-window U is an EPSM period assumption (evidence/constructions/office_layers.md: 'assumed whole-window values, not source-verified'); no published office window survey covers this era. SHGC/VT derived from the Poirazis (2008) Figure 4.2 glazing and Table H.1 with area-weighted glazing fraction.",
       "sources": [
        {
         "reference": "evidence/poirazis_2008_office_building.md"
@@ -16864,7 +17248,7 @@
         "reference": "evidence/constructions/office_layers.md"
        }
       ],
-      "tier": "derived"
+      "tier": "assumption"
      }
     },
     "vt": 0.5101413579674405
@@ -16877,7 +17261,7 @@
     "u_factor": 1.9882926829268293,
     "user_data": {
      "provenance": {
-      "basis": "Office whole-window U from the office period matrix; SHGC/VT derived from the Poirazis (2008) Figure 4.2 glazing and Table H.1 with area-weighted glazing fraction.",
+      "basis": "Office whole-window U is an EPSM period assumption (evidence/constructions/office_layers.md: 'assumed whole-window values, not source-verified'); no published office window survey covers this era. SHGC/VT derived from the Poirazis (2008) Figure 4.2 glazing and Table H.1 with area-weighted glazing fraction.",
       "sources": [
        {
         "reference": "evidence/poirazis_2008_office_building.md"
@@ -16886,7 +17270,7 @@
         "reference": "evidence/constructions/office_layers.md"
        }
       ],
-      "tier": "derived"
+      "tier": "assumption"
      }
     },
     "vt": 0.5101413579674405
@@ -16899,7 +17283,7 @@
     "u_factor": 1.3,
     "user_data": {
      "provenance": {
-      "basis": "Office whole-window U from the office period matrix; SHGC/VT derived from the Poirazis (2008) Figure 4.2 glazing and Table H.1 with area-weighted glazing fraction.",
+      "basis": "Office whole-window U is an EPSM period assumption (evidence/constructions/office_layers.md: 'assumed whole-window values, not source-verified'); no published office window survey covers this era. SHGC/VT derived from the Poirazis (2008) Figure 4.2 glazing and Table H.1 with area-weighted glazing fraction.",
       "sources": [
        {
         "reference": "evidence/poirazis_2008_office_building.md"
@@ -16908,7 +17292,7 @@
         "reference": "evidence/constructions/office_layers.md"
        }
       ],
-      "tier": "derived"
+      "tier": "assumption"
      }
     },
     "vt": 0.5101413579674405
@@ -16921,7 +17305,7 @@
     "u_factor": 2.25,
     "user_data": {
      "provenance": {
-      "basis": "Uw from the period profile evidence; optics for a two-pane period window (Uw >= 2.2).",
+      "basis": "Uw is a modelling assumption from an earlier EPSM school model's period profile (evidence/school_window_period_profile.md), not a published survey value; optics for a two-pane period window (Uw >= 2.2).",
       "sources": [
        {
         "reference": "EPSM whole-window convention: glazing value x (1 - frame fraction 0.30)",
@@ -16936,7 +17320,7 @@
         "url": "https://episcope.eu/fileadmin/tabula/public/calc/TABULA-xlsm_Download.zip"
        }
       ],
-      "tier": "derived"
+      "tier": "assumption"
      }
     },
     "vt": 0.525
@@ -16949,7 +17333,7 @@
     "u_factor": 1.9,
     "user_data": {
      "provenance": {
-      "basis": "Uw from the period profile evidence; optics for a three-pane period window (1.6 <= Uw < 2.2).",
+      "basis": "Uw is a modelling assumption from an earlier EPSM school model's period profile (evidence/school_window_period_profile.md), not a published survey value; optics for a three-pane period window (1.6 <= Uw < 2.2).",
       "sources": [
        {
         "reference": "EPSM whole-window convention: glazing value x (1 - frame fraction 0.30)",
@@ -16964,7 +17348,7 @@
         "url": "https://episcope.eu/fileadmin/tabula/public/calc/TABULA-xlsm_Download.zip"
        }
       ],
-      "tier": "derived"
+      "tier": "assumption"
      }
     },
     "vt": 0.525
@@ -16977,7 +17361,7 @@
     "u_factor": 1.6,
     "user_data": {
      "provenance": {
-      "basis": "Uw from the period profile evidence; optics for a three-pane period window (1.6 <= Uw < 2.2).",
+      "basis": "Uw is a modelling assumption from an earlier EPSM school model's period profile (evidence/school_window_period_profile.md), not a published survey value; optics for a three-pane period window (1.6 <= Uw < 2.2).",
       "sources": [
        {
         "reference": "EPSM whole-window convention: glazing value x (1 - frame fraction 0.30)",
@@ -16992,7 +17376,7 @@
         "url": "https://episcope.eu/fileadmin/tabula/public/calc/TABULA-xlsm_Download.zip"
        }
       ],
-      "tier": "derived"
+      "tier": "assumption"
      }
     },
     "vt": 0.525
@@ -17005,7 +17389,7 @@
     "u_factor": 1.1428571428571428,
     "user_data": {
      "provenance": {
-      "basis": "Uw from the period profile evidence; optics for a low-e insulating glazing (Uw < 1.6).",
+      "basis": "Uw is a modelling assumption from an earlier EPSM school model's period profile (evidence/school_window_period_profile.md), not a published survey value; optics for a low-e insulating glazing (Uw < 1.6).",
       "sources": [
        {
         "reference": "EPSM whole-window convention: glazing value x (1 - frame fraction 0.30)",
@@ -17020,7 +17404,7 @@
         "url": "https://xlbygg.se/media/page_attachments/Produktblad_EF_Original_ALU_qoaM3uA.pdf"
        }
       ],
-      "tier": "derived"
+      "tier": "assumption"
      }
     },
     "vt": 0.525
@@ -17109,25 +17493,30 @@
     },
     "vt": 0.525
    },
-   "EPSM_window_office_se01_existing_stil2": {
-    "display_name": "Whole window U=2.3 W/(m² K), SHGC=0.4857214787019664, VT=0.5101413579674405",
-    "identifier": "EPSM_window_office_se01_existing_stil2",
+   "EPSM_window_office_se01_existing_betsi": {
+    "display_name": "Whole window U=2.2 W/(m² K), SHGC=0.4857214787019664, VT=0.5101413579674405",
+    "identifier": "EPSM_window_office_se01_existing_betsi",
     "shgc": 0.4857214787019664,
     "type": "EnergyWindowMaterialSimpleGlazSys",
-    "u_factor": 2.3,
+    "u_factor": 2.2,
     "user_data": {
      "provenance": {
-      "basis": "STIL2 median window U 2.3 of the 43 inspected schools built before 1961, used as an office SE.01 proxy; office existing optics kept.",
+      "basis": "BETSI window U 2.2 for inspected offices; calibrated on the office SE.01 EPC cohort, not validated. Office existing optics kept.",
       "sources": [
        {
-        "reference": "Energimyndigheten (2007), Energianvändning & innemiljö i skolor och förskolor, STIL2, ER 2007:11, Bilaga 4 (inspected U-values per school, 2006)",
-        "url": "https://energimyndigheten.a-w2m.se/Home.mvc?ResourceId=2313"
+        "reference": "Boverket (2011), Energi i bebyggelsen – tekniska egenskaper och beräkningar. Resultat från projektet BETSI, sections 2.3.3–2.3.5 (inspected office stock)",
+        "url": "https://www.boverket.se/sv/om-boverket/publikationer/2011/energi-i-bebyggelsen---tekniska-egenskaper-och-berakningar/"
        },
        {
-        "reference": "docs/validation.md#office-se01-existing-state-stil2-school-proxy"
+        "reference": "docs/validation.md#office-se01-existing-state-betsi-calibrated"
        }
       ],
-      "tier": "derived"
+      "tier": "derived",
+      "values": {
+       "status": "calibrated",
+       "survey": "BETSI",
+       "window_u": 2.2
+      }
      }
     },
     "vt": 0.5101413579674405
@@ -17223,16 +17612,16 @@
   }
  },
  "catalogue_schema_version": 1,
- "content_sha256": "df12c405964ef9d916dfe35f1ded4c1b8ef64086f311c44daab9b2c551733f05",
+ "content_sha256": "0d0a3b05b894e76cc3242e0d5d2dc3a4cef1e80fb1ebe4e01bf6a244c16c991c",
  "counts": {
   "aliases": 1,
   "archetypes": 28,
   "boverket": 22,
   "carbon_references": 2,
-  "components": 134,
+  "components": 135,
   "construction_sets": 72,
-  "elements": 227,
-  "layers": 128,
+  "elements": 229,
+  "layers": 129,
   "materials": 63,
   "thermal": 62
  },
@@ -17244,11 +17633,33 @@
   "candidates": {
    "install_heat_pump.air_water": {
     "candidate_id": "install_heat_pump.air_water",
+    "cost": {
+     "coverage": "complete",
+     "currency": "SEK",
+     "items": [
+      {
+       "category": "subcontractor",
+       "description": "Air-to-water heat pump with accumulator tank, installed, per kW peak output",
+       "driver": "heating_capacity_kw",
+       "rate": 7000.0,
+       "source": "CIT Energy Management (2013), Utredning av kostnadsoptimal energieffektivisering i befintliga flerbostadshus, table 2.4 (figures from the project's heat pump industry working group)"
+      }
+     ],
+     "missing_scope": [],
+     "notes": [
+      "Excluding VAT, at the 2013 price level; not escalated. Per kW of peak output including the electric top-up."
+     ],
+     "price_year": 2013,
+     "source_references": [
+      "CIT Energy Management (2013), Utredning av kostnadsoptimal energieffektivisering i befintliga flerbostadshus, table 2.4 (figures from the project's heat pump industry working group)",
+      "https://citrenergy.se/app/uploads/2023/03/effsys_kostnadsoptimal_energieff_befintliga_flerbostadshus.pdf"
+     ]
+    },
     "description": "Outdoor air-to-water heat pump connected to the existing hydronic distribution, replacing the current space-heat generator.",
     "measure_type": "install_heat_pump",
     "name": "Air-to-water heat pump",
     "notes": [
-     "EPSM assumption: reference service lives for Swedish residential building parts; replace with a sourced table before B4 assessment."
+     "Sourced: Danish Energy Agency, Technology Data – Heating installations 0007 (CC BY 4.0), 207 air-to-water heat pump, single-family and apartment: 20 a (range 14–25)."
     ],
     "payload": {
      "basis": "Seasonal COP 2.4 from epsm_data's heating delivery profile (air_water): a Nordic field value, used for new units too because field performance sits below rated SCOP. Core sizes the unit from the design heat load and keeps the existing distribution. Space heating only; hot water keeps its current supply.",
@@ -17266,7 +17677,31 @@
     },
     "products": [
      {
-      "basis": "Carbon and mass incomplete: no Boverket generic record exists for heat pumps and no product EPD is selected yet.",
+      "basis": "Proxy: no Boverket generic record exists for heat pumps. The mass is not inventoried; carbon follows the rated capacity.",
+      "carbon_reference": {
+       "identifier": "epsm-derived:heat_pump.air_water_unit",
+       "method": "GWP fossil per kg from the Finnish emissions database CO2data (Syke, CC BY 4.0), scaled by an assumed unit mass per kW",
+       "modules": {
+        "A1A3": 255.0,
+        "A4": 3.1,
+        "A5": null,
+        "A5.1": 0.0,
+        "C1": 0.0,
+        "C2": 0.1348,
+        "C3": 7.35,
+        "C4": 0.0
+       },
+       "name": "Air-to-water heat pump, per kW rated capacity",
+       "notes": [
+        "CO2data resource 7000000442 (Heat pump, air-to-air, split), version 1.01.011: A1-A3 conservative 17 (typical 14) and C3 0.49 kg CO2e/kg. The value includes the R410A charge (2 % of the mass), not leakage.",
+        "EPSM assumption: 15 kg of outdoor and indoor unit per kW rated capacity. Check against the product chosen.",
+        "C1 is zero (removed by hand) and C2 is Boverket's last-mile lorry transport (40 km), as in epsm_data's end-of-life dataset.",
+        "A4 is Boverket's transport value for galvanised steel products (6000000221, 0.207 kg CO2e/kg) applied to the product's mass, as a proxy. A5.1 is zero: the product is installed whole, as Boverket assumes for windows. The rest of A5 is unknown."
+       ],
+       "proxy_for": "Air-to-water heat pump",
+       "unit": "kW",
+       "url": "https://co2data.fi/rakentaminen/"
+      },
       "description": "Air-to-water heat pump, outdoor and indoor units, per kW rated capacity",
       "driver": "heating_capacity_kw",
       "product_id": "heat_pump.air_water_unit",
@@ -17319,7 +17754,7 @@
     "measure_type": "install_pv",
     "name": "Roof PV, due south, 15° tilt",
     "notes": [
-     "EPSM assumption: reference service lives for Swedish residential building parts; replace with a sourced table before B4 assessment."
+     "EPSM assumption: no public table found for this part; replace with a sourced value when one is available. epsm_data.lifecycle.load_service_lives() marks it 'assumed'."
     ],
     "payload": {
      "azimuth_deg": 180.0,
@@ -17349,12 +17784,18 @@
        "method": "Life-cycle GWP from IEA PVPS Task 12 harmonised LCA, reported as A1-A3",
        "modules": {
         "A1A3": 460.0,
-        "A4": null,
-        "A5": null
+        "A4": 0.0,
+        "A5": null,
+        "A5.1": 0.0,
+        "C1": 0.0,
+        "C2": 0.0,
+        "C3": 0.0,
+        "C4": 0.0
        },
        "name": "PV balance of system (inverter, mounting, cabling), per kWp",
        "notes": [
-        "Derived: 3 kWp rooftop, Europe; system 35.8 minus module 20.2 g CO2e/kWh at 976 kWh/kWp over 30 years. A life-cycle value including one inverter replacement, used as A1-A3. One item is one kWp."
+        "Derived: 3 kWp rooftop, Europe; system 35.8 minus module 20.2 g CO2e/kWh at 976 kWh/kWp over 30 years. A life-cycle value including one inverter replacement, used as A1-A3. One item is one kWp.",
+        "Transport and end of life are inside that life-cycle value, so A4 and C1 to C4 are zero here rather than counted twice. A5.1 is zero: the parts are installed whole."
        ],
        "unit": "item",
        "url": "https://iea-pvps.org/wp-content/uploads/2024/05/Slides_IEA-PVPS-T12_Fact-Sheet-update-2023_v2.0.pdf"
@@ -17376,7 +17817,7 @@
     "measure_type": "insulate_basement",
     "name": "Stone wool board, 100 mm",
     "notes": [
-     "EPSM assumption: reference service lives for Swedish residential building parts; replace with a sourced table before B4 assessment."
+     "Same as roof insulation (BBSR 364.211, ≥ 50 a): insulation on the underside of the basement ceiling is protected in the same way. EPSM assumption: no public table found for this part; replace with a sourced value when one is available. epsm_data.lifecycle.load_service_lives() marks it 'assumed'."
     ],
     "payload": {
      "component_ids": [
@@ -17403,7 +17844,7 @@
     "measure_type": "insulate_basement",
     "name": "EPS 100 floor insulation, 45 mm + Floating cement screed,50mm concrete thermal/carbon proxy",
     "notes": [
-     "EPSM assumption: reference service lives for Swedish residential building parts; replace with a sourced table before B4 assessment."
+     "Same as roof insulation (BBSR 364.211, ≥ 50 a): insulation on the underside of the basement ceiling is protected in the same way. EPSM assumption: no public table found for this part; replace with a sourced value when one is available. epsm_data.lifecycle.load_service_lives() marks it 'assumed'."
     ],
     "payload": {
      "component_ids": [
@@ -17427,7 +17868,7 @@
     "measure_type": "insulate_basement",
     "name": "Stone wool internal lining, nominal 40 mm + Plaster board, 13 mm",
     "notes": [
-     "EPSM assumption: reference service lives for Swedish residential building parts; replace with a sourced table before B4 assessment."
+     "Same as roof insulation (BBSR 364.211, ≥ 50 a): insulation on the underside of the basement ceiling is protected in the same way. EPSM assumption: no public table found for this part; replace with a sourced value when one is available. epsm_data.lifecycle.load_service_lives() marks it 'assumed'."
     ],
     "payload": {
      "component_ids": [
@@ -17447,10 +17888,33 @@
    },
    "insulate_roof.attic_cellulose_300": {
     "candidate_id": "insulate_roof.attic_cellulose_300",
+    "cost": {
+     "coverage": "complete",
+     "currency": "SEK",
+     "items": [
+      {
+       "category": "subcontractor",
+       "description": "Loose-fill insulation blown onto the attic floor, 300 mm",
+       "driver": "element_area_m2",
+       "rate": 450.0,
+       "source": "BeBo (2024-01-31), Vägledning: Lönsamhet och kostnader, table of example costs; republished by Boverket, Energiguiden, Räkna på åtgärders lönsamhet"
+      }
+     ],
+     "missing_scope": [],
+     "notes": [
+      "An example cost for multi-family buildings, not a price list: the source says real prices depend on the building and the contractor. VAT treatment is not stated.",
+      "The source example is 300 mm of loose wool; the rate is used unchanged for other thicknesses and loose-fill materials."
+     ],
+     "price_year": 2023,
+     "source_references": [
+      "BeBo (2024-01-31), Vägledning: Lönsamhet och kostnader, table of example costs; republished by Boverket, Energiguiden, Räkna på åtgärders lönsamhet",
+      "https://www.boverket.se/sv/energiguiden/energieffektivisera-flerbostadshus/energirenovera/byggide/valja-atgarder/rakna-pa-lonsamhet/"
+     ]
+    },
     "measure_type": "insulate_roof",
     "name": "Cellulose loose fill, 300 mm",
     "notes": [
-     "EPSM assumption: reference service lives for Swedish residential building parts; replace with a sourced table before B4 assessment."
+     "Sourced: BBSR, Nutzungsdauern von Bauteilen für Lebenszyklusanalysen nach BNB (Stand 24.02.2017), 364.211, insulation between, on or under the roof structure: ≥ 50 a, entered as the table's 50-year reference period."
     ],
     "payload": {
      "component_ids": [
@@ -17476,10 +17940,33 @@
    },
    "insulate_roof.attic_loose_glass_wool_200": {
     "candidate_id": "insulate_roof.attic_loose_glass_wool_200",
+    "cost": {
+     "coverage": "complete",
+     "currency": "SEK",
+     "items": [
+      {
+       "category": "subcontractor",
+       "description": "Loose-fill insulation blown onto the attic floor, 300 mm",
+       "driver": "element_area_m2",
+       "rate": 450.0,
+       "source": "BeBo (2024-01-31), Vägledning: Lönsamhet och kostnader, table of example costs; republished by Boverket, Energiguiden, Räkna på åtgärders lönsamhet"
+      }
+     ],
+     "missing_scope": [],
+     "notes": [
+      "An example cost for multi-family buildings, not a price list: the source says real prices depend on the building and the contractor. VAT treatment is not stated.",
+      "The source example is 300 mm of loose wool; the rate is used unchanged for other thicknesses and loose-fill materials."
+     ],
+     "price_year": 2023,
+     "source_references": [
+      "BeBo (2024-01-31), Vägledning: Lönsamhet och kostnader, table of example costs; republished by Boverket, Energiguiden, Räkna på åtgärders lönsamhet",
+      "https://www.boverket.se/sv/energiguiden/energieffektivisera-flerbostadshus/energirenovera/byggide/valja-atgarder/rakna-pa-lonsamhet/"
+     ]
+    },
     "measure_type": "insulate_roof",
     "name": "Loose glass wool, settled thermal depth 200 mm",
     "notes": [
-     "EPSM assumption: reference service lives for Swedish residential building parts; replace with a sourced table before B4 assessment."
+     "Sourced: BBSR, Nutzungsdauern von Bauteilen für Lebenszyklusanalysen nach BNB (Stand 24.02.2017), 364.211, insulation between, on or under the roof structure: ≥ 50 a, entered as the table's 50-year reference period."
     ],
     "payload": {
      "component_ids": [
@@ -17505,10 +17992,33 @@
    },
    "insulate_roof.attic_loose_glass_wool_500": {
     "candidate_id": "insulate_roof.attic_loose_glass_wool_500",
+    "cost": {
+     "coverage": "complete",
+     "currency": "SEK",
+     "items": [
+      {
+       "category": "subcontractor",
+       "description": "Loose-fill insulation blown onto the attic floor, 300 mm",
+       "driver": "element_area_m2",
+       "rate": 450.0,
+       "source": "BeBo (2024-01-31), Vägledning: Lönsamhet och kostnader, table of example costs; republished by Boverket, Energiguiden, Räkna på åtgärders lönsamhet"
+      }
+     ],
+     "missing_scope": [],
+     "notes": [
+      "An example cost for multi-family buildings, not a price list: the source says real prices depend on the building and the contractor. VAT treatment is not stated.",
+      "The source example is 300 mm of loose wool; the rate is used unchanged for other thicknesses and loose-fill materials."
+     ],
+     "price_year": 2023,
+     "source_references": [
+      "BeBo (2024-01-31), Vägledning: Lönsamhet och kostnader, table of example costs; republished by Boverket, Energiguiden, Räkna på åtgärders lönsamhet",
+      "https://www.boverket.se/sv/energiguiden/energieffektivisera-flerbostadshus/energirenovera/byggide/valja-atgarder/rakna-pa-lonsamhet/"
+     ]
+    },
     "measure_type": "insulate_roof",
     "name": "Loose glass wool, settled thermal depth 500 mm",
     "notes": [
-     "EPSM assumption: reference service lives for Swedish residential building parts; replace with a sourced table before B4 assessment."
+     "Sourced: BBSR, Nutzungsdauern von Bauteilen für Lebenszyklusanalysen nach BNB (Stand 24.02.2017), 364.211, insulation between, on or under the roof structure: ≥ 50 a, entered as the table's 50-year reference period."
     ],
     "payload": {
      "component_ids": [
@@ -17534,10 +18044,33 @@
    },
    "insulate_roof.attic_loose_stone_wool_300": {
     "candidate_id": "insulate_roof.attic_loose_stone_wool_300",
+    "cost": {
+     "coverage": "complete",
+     "currency": "SEK",
+     "items": [
+      {
+       "category": "subcontractor",
+       "description": "Loose-fill insulation blown onto the attic floor, 300 mm",
+       "driver": "element_area_m2",
+       "rate": 450.0,
+       "source": "BeBo (2024-01-31), Vägledning: Lönsamhet och kostnader, table of example costs; republished by Boverket, Energiguiden, Räkna på åtgärders lönsamhet"
+      }
+     ],
+     "missing_scope": [],
+     "notes": [
+      "An example cost for multi-family buildings, not a price list: the source says real prices depend on the building and the contractor. VAT treatment is not stated.",
+      "The source example is 300 mm of loose wool; the rate is used unchanged for other thicknesses and loose-fill materials."
+     ],
+     "price_year": 2023,
+     "source_references": [
+      "BeBo (2024-01-31), Vägledning: Lönsamhet och kostnader, table of example costs; republished by Boverket, Energiguiden, Räkna på åtgärders lönsamhet",
+      "https://www.boverket.se/sv/energiguiden/energieffektivisera-flerbostadshus/energirenovera/byggide/valja-atgarder/rakna-pa-lonsamhet/"
+     ]
+    },
     "measure_type": "insulate_roof",
     "name": "Attic loose stone wool, 300 mm",
     "notes": [
-     "EPSM assumption: reference service lives for Swedish residential building parts; replace with a sourced table before B4 assessment."
+     "Sourced: BBSR, Nutzungsdauern von Bauteilen für Lebenszyklusanalysen nach BNB (Stand 24.02.2017), 364.211, insulation between, on or under the roof structure: ≥ 50 a, entered as the table's 50-year reference period."
     ],
     "payload": {
      "component_ids": [
@@ -17563,10 +18096,33 @@
    },
    "insulate_roof.attic_wood_fibre_300": {
     "candidate_id": "insulate_roof.attic_wood_fibre_300",
+    "cost": {
+     "coverage": "complete",
+     "currency": "SEK",
+     "items": [
+      {
+       "category": "subcontractor",
+       "description": "Loose-fill insulation blown onto the attic floor, 300 mm",
+       "driver": "element_area_m2",
+       "rate": 450.0,
+       "source": "BeBo (2024-01-31), Vägledning: Lönsamhet och kostnader, table of example costs; republished by Boverket, Energiguiden, Räkna på åtgärders lönsamhet"
+      }
+     ],
+     "missing_scope": [],
+     "notes": [
+      "An example cost for multi-family buildings, not a price list: the source says real prices depend on the building and the contractor. VAT treatment is not stated.",
+      "The source example is 300 mm of loose wool; the rate is used unchanged for other thicknesses and loose-fill materials."
+     ],
+     "price_year": 2023,
+     "source_references": [
+      "BeBo (2024-01-31), Vägledning: Lönsamhet och kostnader, table of example costs; republished by Boverket, Energiguiden, Räkna på åtgärders lönsamhet",
+      "https://www.boverket.se/sv/energiguiden/energieffektivisera-flerbostadshus/energirenovera/byggide/valja-atgarder/rakna-pa-lonsamhet/"
+     ]
+    },
     "measure_type": "insulate_roof",
     "name": "Wood-fibre loose fill, 300 mm",
     "notes": [
-     "EPSM assumption: reference service lives for Swedish residential building parts; replace with a sourced table before B4 assessment."
+     "Sourced: BBSR, Nutzungsdauern von Bauteilen für Lebenszyklusanalysen nach BNB (Stand 24.02.2017), 364.211, insulation between, on or under the roof structure: ≥ 50 a, entered as the table's 50-year reference period."
     ],
     "payload": {
      "component_ids": [
@@ -17595,7 +18151,7 @@
     "measure_type": "insulate_roof",
     "name": "Generic rigid stone-wool roof board, 150 mm",
     "notes": [
-     "EPSM assumption: reference service lives for Swedish residential building parts; replace with a sourced table before B4 assessment."
+     "Sourced: BBSR, Nutzungsdauern von Bauteilen für Lebenszyklusanalysen nach BNB (Stand 24.02.2017), 364.211, insulation between, on or under the roof structure: ≥ 50 a, entered as the table's 50-year reference period."
     ],
     "payload": {
      "component_ids": [
@@ -17620,7 +18176,7 @@
     "measure_type": "insulate_roof",
     "name": "Generic rigid stone-wool roof board, 250 mm",
     "notes": [
-     "EPSM assumption: reference service lives for Swedish residential building parts; replace with a sourced table before B4 assessment."
+     "Sourced: BBSR, Nutzungsdauern von Bauteilen für Lebenszyklusanalysen nach BNB (Stand 24.02.2017), 364.211, insulation between, on or under the roof structure: ≥ 50 a, entered as the table's 50-year reference period."
     ],
     "payload": {
      "component_ids": [
@@ -17648,7 +18204,7 @@
     "measure_type": "insulate_wall",
     "name": "Stone wool batts, 70 mm + Gypsum plasterboard, 13 mm",
     "notes": [
-     "EPSM assumption: reference service lives for Swedish residential building parts; replace with a sourced table before B4 assessment."
+     "Sourced: BBSR, Nutzungsdauern von Bauteilen für Lebenszyklusanalysen nach BNB (Stand 24.02.2017), 335.641, external thermal insulation composite system (insulation with render): 40 a."
     ],
     "payload": {
      "component_ids": [
@@ -17662,7 +18218,7 @@
     "performance": {
      "nominal_added_insulation_m": 0.07
     },
-    "service_life_years": 50,
+    "service_life_years": 40,
     "source_references": [
      "Physical records: renovation:component:interior_stone_wool_70_gypsum"
     ]
@@ -17675,7 +18231,7 @@
     "measure_type": "insulate_wall",
     "name": "Wood-fibre batts, 70 mm + Gypsum plasterboard, 13 mm",
     "notes": [
-     "EPSM assumption: reference service lives for Swedish residential building parts; replace with a sourced table before B4 assessment."
+     "Sourced: BBSR, Nutzungsdauern von Bauteilen für Lebenszyklusanalysen nach BNB (Stand 24.02.2017), 335.641, external thermal insulation composite system (insulation with render): 40 a."
     ],
     "payload": {
      "component_ids": [
@@ -17689,7 +18245,7 @@
     "performance": {
      "nominal_added_insulation_m": 0.07
     },
-    "service_life_years": 50,
+    "service_life_years": 40,
     "source_references": [
      "Physical records: renovation:component:interior_wood_fibre_70_gypsum"
     ]
@@ -17699,10 +18255,34 @@
     "companions": [
      "seal_envelope.renovated_joints"
     ],
+    "cost": {
+     "coverage": "complete",
+     "currency": "SEK",
+     "items": [
+      {
+       "category": "subcontractor",
+       "description": "Facade renovation with 170 mm added insulation, render finish",
+       "driver": "element_area_m2",
+       "rate": 3900.0,
+       "source": "BeBo (2024-01-31), Vägledning: Lönsamhet och kostnader, table of example costs; republished by Boverket, Energiguiden, Räkna på åtgärders lönsamhet"
+      }
+     ],
+     "missing_scope": [],
+     "notes": [
+      "An example cost for multi-family buildings, not a price list: the source says real prices depend on the building and the contractor. VAT treatment is not stated.",
+      "The whole facade job. The same source gives 3,200 SEK/m2 for the facade renovation without insulation, so insulation adds 700 SEK/m2 where the facade is due for renovation anyway.",
+      "The source example is 170 mm on rendered lightweight concrete; the rate is used unchanged for the 100 mm and 200 mm candidates."
+     ],
+     "price_year": 2023,
+     "source_references": [
+      "BeBo (2024-01-31), Vägledning: Lönsamhet och kostnader, table of example costs; republished by Boverket, Energiguiden, Räkna på åtgärders lönsamhet",
+      "https://www.boverket.se/sv/energiguiden/energieffektivisera-flerbostadshus/energirenovera/byggide/valja-atgarder/rakna-pa-lonsamhet/"
+     ]
+    },
     "measure_type": "insulate_wall",
     "name": "Facade stone wool board, 100 mm",
     "notes": [
-     "EPSM assumption: reference service lives for Swedish residential building parts; replace with a sourced table before B4 assessment."
+     "Sourced: BBSR, Nutzungsdauern von Bauteilen für Lebenszyklusanalysen nach BNB (Stand 24.02.2017), 335.641, external thermal insulation composite system (insulation with render): 40 a."
     ],
     "payload": {
      "component_ids": [
@@ -17715,7 +18295,7 @@
     "performance": {
      "nominal_added_insulation_m": 0.1
     },
-    "service_life_years": 50,
+    "service_life_years": 40,
     "source_references": [
      "Physical records: component:172370f6bea077c1"
     ]
@@ -17725,10 +18305,34 @@
     "companions": [
      "seal_envelope.renovated_joints"
     ],
+    "cost": {
+     "coverage": "complete",
+     "currency": "SEK",
+     "items": [
+      {
+       "category": "subcontractor",
+       "description": "Facade renovation with 170 mm added insulation, render finish",
+       "driver": "element_area_m2",
+       "rate": 3900.0,
+       "source": "BeBo (2024-01-31), Vägledning: Lönsamhet och kostnader, table of example costs; republished by Boverket, Energiguiden, Räkna på åtgärders lönsamhet"
+      }
+     ],
+     "missing_scope": [],
+     "notes": [
+      "An example cost for multi-family buildings, not a price list: the source says real prices depend on the building and the contractor. VAT treatment is not stated.",
+      "The whole facade job. The same source gives 3,200 SEK/m2 for the facade renovation without insulation, so insulation adds 700 SEK/m2 where the facade is due for renovation anyway.",
+      "The source example is 170 mm on rendered lightweight concrete; the rate is used unchanged for the 100 mm and 200 mm candidates."
+     ],
+     "price_year": 2023,
+     "source_references": [
+      "BeBo (2024-01-31), Vägledning: Lönsamhet och kostnader, table of example costs; republished by Boverket, Energiguiden, Räkna på åtgärders lönsamhet",
+      "https://www.boverket.se/sv/energiguiden/energieffektivisera-flerbostadshus/energirenovera/byggide/valja-atgarder/rakna-pa-lonsamhet/"
+     ]
+    },
     "measure_type": "insulate_wall",
     "name": "Facade stone wool board, 200 mm",
     "notes": [
-     "EPSM assumption: reference service lives for Swedish residential building parts; replace with a sourced table before B4 assessment."
+     "Sourced: BBSR, Nutzungsdauern von Bauteilen für Lebenszyklusanalysen nach BNB (Stand 24.02.2017), 335.641, external thermal insulation composite system (insulation with render): 40 a."
     ],
     "payload": {
      "component_ids": [
@@ -17741,7 +18345,7 @@
     "performance": {
      "nominal_added_insulation_m": 0.2
     },
-    "service_life_years": 50,
+    "service_life_years": 40,
     "source_references": [
      "Physical records: component:50eec349effbca6e"
     ]
@@ -17754,7 +18358,7 @@
     "measure_type": "insulate_wall",
     "name": "New brick facing, TABULA nominal 120 mm + Facade stone wool board, 50 mm",
     "notes": [
-     "EPSM assumption: reference service lives for Swedish residential building parts; replace with a sourced table before B4 assessment."
+     "Sourced: BBSR, Nutzungsdauern von Bauteilen für Lebenszyklusanalysen nach BNB (Stand 24.02.2017), 335.641, external thermal insulation composite system (insulation with render): 40 a."
     ],
     "payload": {
      "component_ids": [
@@ -17767,7 +18371,7 @@
     "performance": {
      "nominal_added_insulation_m": 0.05
     },
-    "service_life_years": 50,
+    "service_life_years": 40,
     "source_references": [
      "Physical records: component:983324a412153218"
     ]
@@ -17797,7 +18401,7 @@
     "measure_type": "reduce_dhw",
     "name": "Low-flow mixers and shower heads",
     "notes": [
-     "EPSM assumption: reference service lives for Swedish residential building parts; replace with a sourced table before B4 assessment."
+     "EPSM assumption: no public table found for this part; replace with a sourced value when one is available. epsm_data.lifecycle.load_service_lives() marks it 'assumed'."
     ],
     "payload": {
      "fraction": 0.25,
@@ -17812,7 +18416,12 @@
        "modules": {
         "A1A3": null,
         "A4": null,
-        "A5": null
+        "A5": null,
+        "A5.1": null,
+        "C1": null,
+        "C2": null,
+        "C3": null,
+        "C4": null
        },
        "name": "Low-flow mixer set, per m2 Atemp",
        "unit": "m2",
@@ -17836,10 +18445,33 @@
     "companions": [
      "seal_envelope.renovated_joints"
     ],
+    "cost": {
+     "coverage": "complete",
+     "currency": "SEK",
+     "items": [
+      {
+       "category": "subcontractor",
+       "description": "Window replacement, wooden windows",
+       "driver": "window_area_m2",
+       "rate": 7000.0,
+       "source": "BeBo (2024-01-31), Vägledning: Lönsamhet och kostnader, table of example costs; republished by Boverket, Energiguiden, Räkna på åtgärders lönsamhet"
+      }
+     ],
+     "missing_scope": [],
+     "notes": [
+      "An example cost for multi-family buildings, not a price list: the source says real prices depend on the building and the contractor. VAT treatment is not stated.",
+      "The source does not separate prices by U-value. Aluminium-clad wooden windows are 8,000 SEK/m2 and renovating the existing windows without energy measures 3,700 SEK/m2."
+     ],
+     "price_year": 2023,
+     "source_references": [
+      "BeBo (2024-01-31), Vägledning: Lönsamhet och kostnader, table of example costs; republished by Boverket, Energiguiden, Räkna på åtgärders lönsamhet",
+      "https://www.boverket.se/sv/energiguiden/energieffektivisera-flerbostadshus/energirenovera/byggide/valja-atgarder/rakna-pa-lonsamhet/"
+     ]
+    },
     "measure_type": "replace_window",
     "name": "New window: Whole window U=0.76 W/(m² K), SHGC=0.42, VT=0.518",
     "notes": [
-     "EPSM assumption: reference service lives for Swedish residential building parts; replace with a sourced table before B4 assessment."
+     "Sourced: BBSR, Nutzungsdauern von Bauteilen für Lebenszyklusanalysen nach BNB (Stand 24.02.2017), 334.212, window with plastic or treated softwood frame and sash: 40 a."
     ],
     "payload": {
      "kind": "window_swap",
@@ -17856,10 +18488,33 @@
     "companions": [
      "seal_envelope.renovated_joints"
     ],
+    "cost": {
+     "coverage": "complete",
+     "currency": "SEK",
+     "items": [
+      {
+       "category": "subcontractor",
+       "description": "Window replacement, wooden windows",
+       "driver": "window_area_m2",
+       "rate": 7000.0,
+       "source": "BeBo (2024-01-31), Vägledning: Lönsamhet och kostnader, table of example costs; republished by Boverket, Energiguiden, Räkna på åtgärders lönsamhet"
+      }
+     ],
+     "missing_scope": [],
+     "notes": [
+      "An example cost for multi-family buildings, not a price list: the source says real prices depend on the building and the contractor. VAT treatment is not stated.",
+      "The source does not separate prices by U-value. Aluminium-clad wooden windows are 8,000 SEK/m2 and renovating the existing windows without energy measures 3,700 SEK/m2."
+     ],
+     "price_year": 2023,
+     "source_references": [
+      "BeBo (2024-01-31), Vägledning: Lönsamhet och kostnader, table of example costs; republished by Boverket, Energiguiden, Räkna på åtgärders lönsamhet",
+      "https://www.boverket.se/sv/energiguiden/energieffektivisera-flerbostadshus/energirenovera/byggide/valja-atgarder/rakna-pa-lonsamhet/"
+     ]
+    },
     "measure_type": "replace_window",
     "name": "New window: Whole window U=0.9 W/(m² K), SHGC=0.35, VT=0.518",
     "notes": [
-     "EPSM assumption: reference service lives for Swedish residential building parts; replace with a sourced table before B4 assessment."
+     "Sourced: BBSR, Nutzungsdauern von Bauteilen für Lebenszyklusanalysen nach BNB (Stand 24.02.2017), 334.212, window with plastic or treated softwood frame and sash: 40 a."
     ],
     "payload": {
      "kind": "window_swap",
@@ -17876,10 +18531,33 @@
     "companions": [
      "seal_envelope.renovated_joints"
     ],
+    "cost": {
+     "coverage": "complete",
+     "currency": "SEK",
+     "items": [
+      {
+       "category": "subcontractor",
+       "description": "Window replacement, wooden windows",
+       "driver": "window_area_m2",
+       "rate": 7000.0,
+       "source": "BeBo (2024-01-31), Vägledning: Lönsamhet och kostnader, table of example costs; republished by Boverket, Energiguiden, Räkna på åtgärders lönsamhet"
+      }
+     ],
+     "missing_scope": [],
+     "notes": [
+      "An example cost for multi-family buildings, not a price list: the source says real prices depend on the building and the contractor. VAT treatment is not stated.",
+      "The source does not separate prices by U-value. Aluminium-clad wooden windows are 8,000 SEK/m2 and renovating the existing windows without energy measures 3,700 SEK/m2."
+     ],
+     "price_year": 2023,
+     "source_references": [
+      "BeBo (2024-01-31), Vägledning: Lönsamhet och kostnader, table of example costs; republished by Boverket, Energiguiden, Räkna på åtgärders lönsamhet",
+      "https://www.boverket.se/sv/energiguiden/energieffektivisera-flerbostadshus/energirenovera/byggide/valja-atgarder/rakna-pa-lonsamhet/"
+     ]
+    },
     "measure_type": "replace_window",
     "name": "New window: Whole window U=1.22 W/(m² K), SHGC=0.42, VT=0.525",
     "notes": [
-     "EPSM assumption: reference service lives for Swedish residential building parts; replace with a sourced table before B4 assessment."
+     "Sourced: BBSR, Nutzungsdauern von Bauteilen für Lebenszyklusanalysen nach BNB (Stand 24.02.2017), 334.212, window with plastic or treated softwood frame and sash: 40 a."
     ],
     "payload": {
      "kind": "window_swap",
@@ -17897,7 +18575,7 @@
     "measure_type": "seal_envelope",
     "name": "Tightened joints at renovated windows and walls",
     "notes": [
-     "EPSM assumption: reference service lives for Swedish residential building parts; replace with a sourced table before B4 assessment."
+     "Assumed equal to the window it is installed with. EPSM assumption: no public table found for this part; replace with a sourced value when one is available. epsm_data.lifecycle.load_service_lives() marks it 'assumed'."
     ],
     "payload": {
      "kind": "airtightness",
@@ -17914,7 +18592,7 @@
     "measure_type": "upgrade_ventilation",
     "name": "Mechanical exhaust ventilation (F) replacing self-draught",
     "notes": [
-     "EPSM assumption: reference service lives for Swedish residential building parts; replace with a sourced table before B4 assessment."
+     "BBSR covers construction elements only and the DEA heating data has no ventilation units. EPSM assumption: no public table found for this part; replace with a sourced value when one is available. epsm_data.lifecycle.load_service_lives() marks it 'assumed'."
     ],
     "payload": {
      "airflow": {
@@ -17948,6 +18626,7 @@
       "riser_area_m2": 120.0,
       "supply_area_per_terminal_m2": 15.0
      },
+     "specific_fan_power_w_per_l_s": 0.5,
      "template_id": "epsm.ventilation.F"
     },
     "performance": {
@@ -17984,16 +18663,43 @@
     ],
     "service_life_years": 25,
     "source_references": [
-     "epsm_data:ventilation_templates.json (F)"
+     "epsm_data:ventilation_templates.json (F)",
+     "Fan power: Boverkets byggregler BFS 2011:6 as amended through BFS 2020:4 (BBR 29, in force 1 September 2020), section 9:6 Effektiv elanvändning, general advice"
     ]
    },
    "upgrade_ventilation.ftx_075": {
     "candidate_id": "upgrade_ventilation.ftx_075",
+    "cost": {
+     "coverage": "partial",
+     "currency": "SEK",
+     "items": [
+      {
+       "category": "subcontractor",
+       "description": "Replacement of an old FTX air handling unit, including fans",
+       "driver": "ahu_count",
+       "rate": 350000.0,
+       "source": "BeBo (2024-01-31), Vägledning: Lönsamhet och kostnader, table of example costs; republished by Boverket, Energiguiden, Räkna på åtgärders lönsamhet"
+      }
+     ],
+     "missing_scope": [
+      "supply and exhaust ductwork",
+      "room terminals",
+      "builder's work where the building has no balanced system"
+     ],
+     "notes": [
+      "An example cost for multi-family buildings, not a price list: the source says real prices depend on the building and the contractor. VAT treatment is not stated."
+     ],
+     "price_year": 2023,
+     "source_references": [
+      "BeBo (2024-01-31), Vägledning: Lönsamhet och kostnader, table of example costs; republished by Boverket, Energiguiden, Räkna på åtgärders lönsamhet",
+      "https://www.boverket.se/sv/energiguiden/energieffektivisera-flerbostadshus/energirenovera/byggide/valja-atgarder/rakna-pa-lonsamhet/"
+     ]
+    },
     "description": "Central air handling units with heat recovery, new supply and exhaust ductwork as required by the existing system, and room terminals.",
     "measure_type": "upgrade_ventilation",
     "name": "Balanced ventilation with heat recovery (FTX), effectiveness 0.75",
     "notes": [
-     "EPSM assumption: reference service lives for Swedish residential building parts; replace with a sourced table before B4 assessment."
+     "BBSR covers construction elements only and the DEA heating data has no ventilation units. EPSM assumption: no public table found for this part; replace with a sourced value when one is available. epsm_data.lifecycle.load_service_lives() marks it 'assumed'."
     ],
     "payload": {
      "airflow": {
@@ -18033,6 +18739,7 @@
       "riser_area_m2": 120.0,
       "supply_area_per_terminal_m2": 15.0
      },
+     "specific_fan_power_w_per_l_s": 1.5,
      "template_id": "epsm.ventilation.FTX_075"
     },
     "performance": {
@@ -18079,16 +18786,43 @@
     ],
     "service_life_years": 25,
     "source_references": [
-     "epsm_data:ventilation_templates.json (FTX_075)"
+     "epsm_data:ventilation_templates.json (FTX_075)",
+     "Fan power: Boverkets byggregler BFS 2011:6 as amended through BFS 2020:4 (BBR 29, in force 1 September 2020), section 9:6 Effektiv elanvändning, general advice"
     ]
    },
    "upgrade_ventilation.ftx_080": {
     "candidate_id": "upgrade_ventilation.ftx_080",
+    "cost": {
+     "coverage": "partial",
+     "currency": "SEK",
+     "items": [
+      {
+       "category": "subcontractor",
+       "description": "Replacement of an old FTX air handling unit, including fans",
+       "driver": "ahu_count",
+       "rate": 350000.0,
+       "source": "BeBo (2024-01-31), Vägledning: Lönsamhet och kostnader, table of example costs; republished by Boverket, Energiguiden, Räkna på åtgärders lönsamhet"
+      }
+     ],
+     "missing_scope": [
+      "supply and exhaust ductwork",
+      "room terminals",
+      "builder's work where the building has no balanced system"
+     ],
+     "notes": [
+      "An example cost for multi-family buildings, not a price list: the source says real prices depend on the building and the contractor. VAT treatment is not stated."
+     ],
+     "price_year": 2023,
+     "source_references": [
+      "BeBo (2024-01-31), Vägledning: Lönsamhet och kostnader, table of example costs; republished by Boverket, Energiguiden, Räkna på åtgärders lönsamhet",
+      "https://www.boverket.se/sv/energiguiden/energieffektivisera-flerbostadshus/energirenovera/byggide/valja-atgarder/rakna-pa-lonsamhet/"
+     ]
+    },
     "description": "Central air handling units with heat recovery, new supply and exhaust ductwork as required by the existing system, and room terminals.",
     "measure_type": "upgrade_ventilation",
     "name": "Balanced ventilation with heat recovery (FTX), effectiveness 0.80",
     "notes": [
-     "EPSM assumption: reference service lives for Swedish residential building parts; replace with a sourced table before B4 assessment."
+     "BBSR covers construction elements only and the DEA heating data has no ventilation units. EPSM assumption: no public table found for this part; replace with a sourced value when one is available. epsm_data.lifecycle.load_service_lives() marks it 'assumed'."
     ],
     "payload": {
      "airflow": {
@@ -18128,6 +18862,7 @@
       "riser_area_m2": 120.0,
       "supply_area_per_terminal_m2": 15.0
      },
+     "specific_fan_power_w_per_l_s": 1.5,
      "template_id": "epsm.ventilation.FTX_080"
     },
     "performance": {
@@ -18174,16 +18909,40 @@
     ],
     "service_life_years": 25,
     "source_references": [
-     "epsm_data:ventilation_templates.json (FTX_080)"
+     "epsm_data:ventilation_templates.json (FTX_080)",
+     "Fan power: Boverkets byggregler BFS 2011:6 as amended through BFS 2020:4 (BBR 29, in force 1 September 2020), section 9:6 Effektiv elanvändning, general advice"
     ]
    },
    "upgrade_window.insulating_glass_inner_sash": {
     "candidate_id": "upgrade_window.insulating_glass_inner_sash",
+    "cost": {
+     "coverage": "complete",
+     "currency": "SEK",
+     "items": [
+      {
+       "category": "subcontractor",
+       "description": "Window renovation with a pane replaced by energy glass",
+       "driver": "window_area_m2",
+       "rate": 6200.0,
+       "source": "BeBo (2024-01-31), Vägledning: Lönsamhet och kostnader, table of example costs; republished by Boverket, Energiguiden, Räkna på åtgärders lönsamhet"
+      }
+     ],
+     "missing_scope": [],
+     "notes": [
+      "An example cost for multi-family buildings, not a price list: the source says real prices depend on the building and the contractor. VAT treatment is not stated.",
+      "Includes renovating the existing window, which the source prices at 3,700 SEK/m2 without the energy glass."
+     ],
+     "price_year": 2023,
+     "source_references": [
+      "BeBo (2024-01-31), Vägledning: Lönsamhet och kostnader, table of example costs; republished by Boverket, Energiguiden, Räkna på åtgärders lönsamhet",
+      "https://www.boverket.se/sv/energiguiden/energieffektivisera-flerbostadshus/energirenovera/byggide/valja-atgarder/rakna-pa-lonsamhet/"
+     ]
+    },
     "description": "Existing coupled frames and sashes are retained and refurbished; the inner single pane is replaced by a low-e double insulating glass unit.",
     "measure_type": "upgrade_window",
     "name": "Low-e insulating glass unit fitted in the inner sash of a coupled window",
     "notes": [
-     "EPSM assumption: reference service lives for Swedish residential building parts; replace with a sourced table before B4 assessment."
+     "Sourced: BBSR, Nutzungsdauern von Bauteilen für Lebenszyklusanalysen nach BNB (Stand 24.02.2017), 334.316, insulating glazing: 30 a."
     ],
     "payload": {
      "kind": "window_swap",
@@ -18206,7 +18965,7 @@
       "unit": "m2"
      }
     ],
-    "service_life_years": 25,
+    "service_life_years": 30,
     "source_references": [
      "EPSM assumption: retrofit U 1.3 W/(m2 K) for coupled windows with an added low-e unit; verify against product data."
     ]
@@ -18496,6 +19255,6 @@
    }
   }
  },
- "renovation_sha256": "e36ec374229354eb1b5944f6b5e665d755fda01a698041924bda9c37fb6be018",
- "source_revision": "2d45eba1d4b8e019c574a5b537f016ca4e7a411e"
+ "renovation_sha256": "5a887bffb7230db1ce2cb8d3097884efd5cab2d5608b8300cabc9e388ef96c52",
+ "source_revision": "f792a0f6895649246857111cbd1ae9e587b59065"
 }
