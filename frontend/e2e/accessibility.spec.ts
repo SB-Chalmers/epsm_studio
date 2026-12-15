@@ -63,6 +63,14 @@ test('the student journey has no automatically detectable accessibility problems
   await page.goto('/materials?tab=package&selected=deep');
   await expect(page.getByRole('heading', { name: 'Steps' })).toBeVisible();
   await check(page, 'Renovation package details');
+  await page.goto('/materials?tab=reference');
+  await expect(page.getByRole('button', { name: 'Renovation cost model' })).toBeVisible();
+  await check(page, 'Reference data');
+  for (const id of ['renovation/cost_model', 'lifecycle/service_lives', 'profiles/energy_class_bfs_2026_10', 'profiles/sveby_residential_v2']) {
+    await page.goto('/materials?tab=reference&selected=' + encodeURIComponent(`reference:${id}`));
+    await expect(page.getByRole('button', { name: 'All reference data' })).toBeVisible();
+    await check(page, `Reference dataset ${id}`);
+  }
 
   await page.goto('/home');
   await page.getByRole('link', { name: /Compare/ }).click();
