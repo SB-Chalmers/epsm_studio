@@ -79,6 +79,8 @@ test('a student goes from a drawn building to downloaded results', async ({ page
   await test.step('make a construction in the Material Database', async () => {
     await page.goto('/materials?tab=construction');
     await page.getByLabel('Category').selectOption('External wall');
+    // The list pages 25 records at a time: search narrows it to the walls in use.
+    await page.getByLabel('Search the Material Database').fill('Multi-family building, Swedish era 3, as built');
     // A wall of the drawn building's own type and age (a 1980 multi-family
     // building), so the study's two versions differ only in that wall.
     await page.locator('tbody tr', { hasText: 'Used in: Multi-family building, Swedish era 3, as built' }).first().locator('.table-link').click();

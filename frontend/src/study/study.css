@@ -84,3 +84,11 @@
 .epsm-pocket-cad .result-groups { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; border: 0; margin: 0; padding: 0; font-size: 13px; }
 .epsm-pocket-cad .result-groups legend { float: left; margin-right: 6px; padding: 0; color: var(--epsm-color-muted); }
 .epsm-pocket-cad .result-groups label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+/* Each step's state in the step list, and what a study still needs (#161). */
+.epsm-pocket-cad .study-steps .step-mark { margin-left: auto; display: inline-flex; font-family: inherit; }
+.epsm-pocket-cad .study-steps .step-mark--done { color: var(--epsm-color-success); }
+.epsm-pocket-cad .study-steps .step-mark--needs { color: var(--epsm-color-warning); }
+.epsm-pocket-cad .study-needs { margin: 6px 0; padding-left: 18px; }
+.epsm-pocket-cad .study-needs li { margin: 4px 0; }
+.epsm-pocket-cad .pc-notice:has(.study-needs) { display: block; }
+.epsm-pocket-cad .pc-notice:has(.study-needs) p { margin: 0; }

@@ -16,6 +16,8 @@ function run(status: Run['status'], extra: Partial<Run> = {}): Run {
 }
 
 vi.mock('../data/client', () => ({ studioClient: { getProject: async (id: string) => ({ id, buildings: [{ id: 'b1', name: 'Landala 01' }], location: [11.97, 57.7] }) }, studioDrafts: {}, serverMode: true }));
+const readiness = vi.hoisted(() => ({ needs: [] as { step: string; text: string }[] }));
+vi.mock('../study/readiness', () => ({ studyNeeds: () => readiness.needs }));
 vi.mock('../study/studyStore', () => ({ studyStore: { get: async () => study, save: async (value: unknown) => value } }));
 vi.mock('../data/runs', async importOriginal => {
   const original = await importOriginal<typeof import('../data/runs')>();
@@ -44,7 +46,7 @@ const renderResults = () => render(<MemoryRouter initialEntries={['/projects/p1/
 
 describe('the run and results step', () => {
   afterEach(cleanup);
-  beforeEach(() => { server.runs = []; server.cases = []; server.started = 0; server.cancelled = 0; server.failNext = false; server.gate = null; });
+  beforeEach(() => { readiness.needs = []; server.runs = []; server.cases = []; server.started = 0; server.cancelled = 0; server.failNext = false; server.gate = null; });
 
   it('says it is loading runs until the first answer, and offers to try again when loading fails', async () => {
     const user = userEvent.setup();
@@ -121,5 +123,13 @@ describe('the run and results step', () => {
     const rows = await screen.findAllByRole('row');
     expect(rows[0]).not.toHaveTextContent('Energy class');
     expect(screen.getAllByText(new RegExp(reason.replace(/[.']/g, '.'))).length).toBe(1);
+  });
+  it("won't start a run while the study still needs something, and links to the steps", async () => {
+    readiness.needs = [{ step: 'weather', text: 'Choose a weather year.' }, { step: 'buildings', text: 'Pick at least one building.' }];
+    renderResults();
+    expect(await screen.findByText('This study needs a few things before it can run:')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Weather' }).closest('li')?.textContent).toBe('Weather: Choose a weather year.');
+    expect(screen.getByRole('button', { name: 'Run study' })).toBeDisabled();
+    expect(server.started).toBe(0);
   });
 });
