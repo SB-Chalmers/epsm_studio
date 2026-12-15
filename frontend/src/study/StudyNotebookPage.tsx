@@ -461,7 +461,7 @@ function ResultsStep({ study, buildings }: { study: SavedStudy; buildings: Build
             : <td data-label="Result" colSpan={columns.length + (rated ? 1 : 0)}>{item.status === 'failed' ? `Failed: ${item.error || 'no reason given'}` : 'Not run yet'}</td>}
         </tr>)}</tbody>
       </table></div>
-      {rated && <p className="pc-help">Energy class: Boverket's A to G scale from 1 October 2026, from the simulated year. It counts space heating, hot water and ventilation fans. Cooling and lighting in shared spaces are not modelled, so a declaration can come out one class worse. It is an estimate, not an energy declaration.</p>}
+      {rated && <p className="pc-help">Energy class: Boverket's A to G scale from 1 October 2026, from the simulated year. It counts space heating, hot water and ventilation fans, and assumes the hot water is heated by the same system and energy carrier as the space heating. Cooling and lighting in shared spaces are not modelled, so a declaration can come out one class worse. It is an estimate, not an energy declaration.</p>}
       <div className="study-run-actions">
         <a className="pc-button" href={client.csvUrl(latest.id)} download><Download size={15}/>Download results (CSV)</a>
         {cases.some(item => item.hasFiles) && <a className="pc-button" href={client.filesUrl(latest.id)} download><Download size={15}/>Download result files</a>}

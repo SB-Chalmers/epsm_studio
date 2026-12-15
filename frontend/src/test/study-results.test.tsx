@@ -88,5 +88,6 @@ describe('the run and results step', () => {
     expect(rows[1]).toHaveTextContent('C · 86 kWh/m²');
     expect(rows[2]).toHaveTextContent("Not available: Choose the site's municipality on the project page");
     expect(screen.getByText(/not an energy declaration/)).toBeInTheDocument();
+    expect(screen.getByText(/hot water is heated by the same system and energy carrier as the space heating/)).toBeInTheDocument();
   });
 });

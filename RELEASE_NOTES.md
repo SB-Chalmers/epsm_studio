@@ -23,8 +23,9 @@ Studio now saves work on a server and runs studies with the EPSM packages.
 - **Energy class.** Name the site's municipality on the project page, and each
   case in Run and results shows Boverket's energy class (A to G, the rules from
   1 October 2026) and its energy performance number, from EPSM. The CSV has both
-  too. It is an estimate: cooling and lighting in shared spaces are not modelled
-  (#24).
+  too. It is an estimate: cooling and lighting in shared spaces are not modelled,
+  and hot water is taken as heated by the same system as the space heating, as the
+  note beside the class says (#24, #149).
 - **Footprint check.** On the Buildings page, EPSM Core checks the footprint
   you draw as you edit it and shows its footprint area, floor area and volume,
   or Core's reason for refusing the outline. An outline Core accepts is one a
