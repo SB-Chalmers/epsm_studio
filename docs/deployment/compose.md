@@ -36,6 +36,7 @@ Keep the real files outside the repository, readable only by the deploy user
 | `STUDIO_SAML_IDP_METADATA` | The identity provider's metadata URL |
 | `STUDIO_SAML_FORM_ACTION` | The identity provider's address, allowed in the page's form-action policy |
 | `STUDIO_SECRETS_DIR` | A host directory holding `saml.key` and `saml.crt` |
+| `STUDIO_WORKERS` | Worker containers (default 1); see [sizing](cutover.md#sizing-the-workers) |
 | `STUDIO_WORKER_CONCURRENCY` | Runs each worker container carries out at once |
 
 ### Certificates

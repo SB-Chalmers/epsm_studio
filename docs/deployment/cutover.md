@@ -36,6 +36,48 @@ P="docker compose -p studio-production --env-file /etc/studio/production.env -f 
 | Outbound HTTPS from the VM to ghcr.io, the SAML IdP, SMHI and Open-Meteo | Sanjay, Chalmers IT | `curl -sI https://ghcr.io` and the hosts in the [backend README](../../backend/README.md) |
 | Users told the date, and that work in the old deployment after `<freeze time>` won't carry over | Sanjay | Message sent |
 
+### Sizing the workers
+
+Measured with the [classroom load test](load-test.md) on 15 Dec 2026. Each
+case runs single-threaded in its own process, so a *slot* (one run at a time
+in one worker) needs about one CPU core:
+
+- A case takes about 7 s on EPSM RC and 12 s on EnergyPlus for a small
+  apartment block. A Compare study with two versions on both engines is about
+  a minute of worker time; a 200-sample Explore study on RC is about half an
+  hour.
+- A worker container uses 0.5 to 1.2 GB, and up to 4 GB while it prepares a
+  study of a few hundred cases (less after the next pin update, #142).
+- Run files take about 12 MB per case. They are deleted with their project.
+
+For the VM:
+
+| | Recommended |
+| --- | --- |
+| Slots in all (worker containers × `STUDIO_WORKER_CONCURRENCY`) | number of vCPUs minus 1, which leaves a core for PostgreSQL, the backend and the proxy |
+| Memory | 2 GB for the rest of Studio, plus 1.5 GB per slot, plus 3 GB per worker container for preparing large studies. 8 vCPUs: 16 GB |
+| Disk for run files | 100 GB. A class of 30 with small studies uses a few GB per session |
+| `STUDIO_MAX_CASES_PER_RUN` | 200 until #142 is in the worker (default 500) |
+
+With 7 slots, a class of 30 that all start a small Compare study at once
+(about 180 cases) has every result in about 5 minutes; with 4 slots, about
+8. Runs take turns every `STUDIO_RUN_SLICE_SECONDS` (2 minutes), so a student
+with a large study doesn't hold up the others, but the class as a whole still
+waits for its total worker time. Before a large class, run the load test on
+staging with the expected mix.
+
+Set the slots in the env file: `STUDIO_WORKERS` worker containers, each
+carrying out `STUDIO_WORKER_CONCURRENCY` runs at once. Prefer more containers
+to a high concurrency in one, so a container that is preparing a large study
+holds fewer slots. For 8 vCPUs:
+
+```sh
+STUDIO_WORKERS=2
+STUDIO_WORKER_CONCURRENCY=3
+```
+
+`deploy/deploy.sh` and `$P up -d` keep that number of workers.
+
 ### Certificate: decide which way
 
 Studio's proxy (Caddy) can get its certificate in one of two ways (`STUDIO_TLS`,

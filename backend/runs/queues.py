@@ -25,6 +25,9 @@ class RunQueue(Protocol):
     def withdraw(self, run: Run) -> None:
         """Take a run off the queue if no worker has picked it up yet."""
 
+    def others_waiting(self) -> bool:
+        """Whether another run is waiting for a worker."""
+
 
 @cache
 def run_queue() -> RunQueue:
@@ -46,6 +49,11 @@ class ProcrastinateQueue:
         if run.queue_job_id:
             app.job_manager.cancel_job_by_id(int(run.queue_job_id))
 
+    def others_waiting(self) -> bool:
+        from procrastinate.contrib.django.models import ProcrastinateJob
+
+        return ProcrastinateJob.objects.filter(queue_name="runs", task_name="runs.run_study", status="todo").exists()
+
 
 class InlineQueue:
     """Run straight away in the web process once the transaction commits. Tests and demos only."""
@@ -57,3 +65,6 @@ class InlineQueue:
 
     def withdraw(self, run: Run) -> None:
         return None
+
+    def others_waiting(self) -> bool:
+        return False

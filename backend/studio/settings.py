@@ -89,6 +89,9 @@ STUDIO_CASE_TIMEOUT_SECONDS = float(os.environ.get("STUDIO_CASE_TIMEOUT_SECONDS"
 STUDIO_WEATHER_EPW = os.environ.get("STUDIO_WEATHER_EPW") or None
 if STUDIO_WEATHER_EPW and DEPLOYED:
     raise ImproperlyConfigured(f"STUDIO_WEATHER_EPW is for development and test, not {STUDIO_ENV}.")
+# A run gives its worker to the next waiting run after this long, and carries on
+# when its turn comes again, so one large study can't hold a worker for hours.
+STUDIO_RUN_SLICE_SECONDS = float(os.environ.get("STUDIO_RUN_SLICE_SECONDS", "120"))
 STUDIO_STALLED_AFTER_SECONDS = float(os.environ.get("STUDIO_STALLED_AFTER_SECONDS", "60"))
 
 # ---------------------------------------------------------------- sign-in

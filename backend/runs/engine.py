@@ -11,6 +11,7 @@ from __future__ import annotations
 import shutil
 import subprocess
 import sys
+from collections.abc import Collection
 from dataclasses import dataclass, field
 from importlib import metadata
 from pathlib import Path
@@ -29,6 +30,10 @@ class NotReady(Exception):
 class CaseOutcome:
     finished: bool
     message: str = ""
+
+
+def too_many_cases(total: int) -> str:
+    return f"This study has {total} cases. Studio runs at most {settings.STUDIO_MAX_CASES_PER_RUN} in one run."
 
 
 @dataclass(frozen=True)
@@ -83,8 +88,8 @@ class Engine(Protocol):
 
     def versions(self) -> dict[str, str]: ...
 
-    def cases(self, directory: Path) -> list[CaseRecord]:
-        """Every case of the run in plan order, with results where they exist."""
+    def cases(self, directory: Path, only: Collection[int] | None = None) -> list[CaseRecord]:
+        """The run's cases in plan order, with results where they exist: every case, or those in ``only``."""
 
 
 class EpsmWorkflowsEngine:
@@ -106,6 +111,16 @@ class EpsmWorkflowsEngine:
             spec = WorkflowSpec.from_dict(workflow)
         except ValueError as error:
             raise NotReady(f"The study could not be read: {error}") from error
+        # Preparing costs time and memory for every case, so refuse an oversized
+        # study from its design before preparing it.
+        try:
+            variants = len(spec.samples()) + (1 if workflow.get("baseline") else 0)
+        except ValueError as error:
+            raise NotReady(f"The study could not be read: {error}") from error
+        estimate = variants * max(len(workflow.get("subjects") or []), 1) * max(len(workflow.get("weather") or []), 1)
+        estimate *= max(len(workflow.get("engines") or []), 1)
+        if estimate > settings.STUDIO_MAX_CASES_PER_RUN:
+            raise NotReady(too_many_cases(estimate))
         try:
             # Turns drawn buildings into Core buildings and fetches the chosen
             # SMHI weather with smhi2epw, into this run's own directory.
@@ -148,7 +163,7 @@ class EpsmWorkflowsEngine:
         counts = execution.status(directory / "plan")
         return Progress(counts["total"], counts["succeeded"], counts["failed"])
 
-    def cases(self, directory: Path) -> list[CaseRecord]:
+    def cases(self, directory: Path, only: Collection[int] | None = None) -> list[CaseRecord]:
         import json
 
         from epsm_workflows import execution
@@ -157,6 +172,8 @@ class EpsmWorkflowsEngine:
         results = execution.read_results(plan, require_success=False)
         records = []
         for index, result in enumerate(results):
+            if only is not None and index not in only:
+                continue
             case = json.loads((plan / "cases" / f"{index:06d}.json").read_text())
             axes = case.get("inputs", {}).get("axes", {})
             status, error, energy, bundle = "unfinished", "", None, ""

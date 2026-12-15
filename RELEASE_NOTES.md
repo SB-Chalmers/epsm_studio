@@ -21,6 +21,12 @@ Studio now saves work on a server and runs studies with the EPSM packages.
   automated accessibility check runs on every journey page, and a full-journey
   test runs after each deploy (#128, #135, #136, #137).
 - **Worker image.** EnergyPlus 24.2 is now part of the worker image (#129).
+- **Many students at once.** Long runs take turns with waiting runs every
+  2 minutes (`STUDIO_RUN_SLICE_SECONDS`), oversized studies are refused before
+  they are prepared, progress is saved per case, and run files are deleted with
+  their project. `manage.py classroom_load` simulates a class; worker sizing is
+  in the cutover runbook, and `STUDIO_WORKERS` sets the number of worker
+  containers (#140).
 - **Demo mode.** The frontend still runs on its own with example data saved in
   the browser. It no longer simulates runs (#77, #85).
 - **Delivery.** Frontend, backend and worker images are published to ghcr.io on
