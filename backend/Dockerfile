@@ -4,7 +4,10 @@
 # Migrations are not run at start; run `python manage.py migrate` as a release step.
 
 FROM python:3.13-slim AS build
-ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
+ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1 GIT_LFS_SKIP_SMUDGE=1
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends git ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
 WORKDIR /src
 COPY backend/pyproject.toml ./
 COPY backend/studio ./studio
@@ -12,7 +15,11 @@ COPY backend/accounts ./accounts
 COPY backend/health ./health
 COPY backend/workspace ./workspace
 COPY backend/runs ./runs
+COPY backend/constructions ./constructions
 RUN python -m venv /venv && /venv/bin/pip install .
+# EPSM Data, at the worker's pin, checks the constructions students make.
+COPY worker/epsm-packages.json worker/install_epsm.py ./
+RUN /venv/bin/python install_epsm.py epsm-packages.json epsm_data
 
 FROM python:3.13-slim
 ARG VERSION=dev

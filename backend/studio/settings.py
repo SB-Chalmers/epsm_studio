@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     "health",
     "workspace",
     "runs",
+    "constructions",
     "procrastinate.contrib.django",
     "djangosaml2",
 ]

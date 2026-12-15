@@ -64,7 +64,7 @@ const MEASURE_TYPES: Record<string, string> = {
   seal_envelope: 'Air sealing',
 };
 
-const STATES: Record<string, string> = { existing: 'as built', standard: 'standard renovation', advanced: 'advanced renovation' };
+export const STATES: Record<string, string> = { existing: 'as built', standard: 'standard renovation', advanced: 'advanced renovation' };
 
 const sentence = (text: string) => text ? text.charAt(0).toUpperCase() + text.slice(1).replace(/_/g, ' ') : text;
 
@@ -100,26 +100,27 @@ function layersOf(components: string[], data: DataCatalogueExport): { name: stri
 }
 
 function constructions(data: DataCatalogueExport): CatalogueItem[] {
-  const usedIn = new Map<string, string[]>();
+  const usedIn = new Map<string, { archetype: string; state: string; label: string }[]>();
   for (const [code, archetype] of Object.entries(data.catalogue.archetypes)) {
     for (const [state, info] of Object.entries(archetype.states)) {
       const set = data.catalogue.construction_sets[info.construction_set_id];
       for (const element of Object.values(set?.elements ?? {})) {
-        const where = `${describeBuildingType(code) ?? archetype.name}, ${STATES[state] ?? state}`;
-        usedIn.set(element, [...(usedIn.get(element) ?? []), where]);
+        const label = `${describeBuildingType(code) ?? archetype.name}, ${STATES[state] ?? state}`;
+        usedIn.set(element, [...(usedIn.get(element) ?? []), { archetype: code, state, label }]);
       }
     }
   }
   return Object.entries(data.catalogue.elements).flatMap(([id, element]) => {
     if (element.role === 'WINDOW') return [];
-    const where = usedIn.get(id) ?? [];
+    const bases = usedIn.get(id) ?? [];
+    const where = bases.map(base => base.label);
     const description = where.length ? `Used in: ${where.slice(0, 3).join('; ')}${where.length > 3 ? ` and ${where.length - 3} more` : ''}.` : '';
     const layers = layersOf(element.components, data);
     const part = BUILDING_PARTS[element.role] ?? sentence(element.role.toLowerCase());
     // Some elements only carry their role as a name ("Ext Wall"); name those by where they are used.
     const generic = element.name.trim().toLowerCase().replace(/\s+/g, '_') === element.role.toLowerCase();
     const name = !generic ? element.name : where.length ? `${part}, ${where[0].charAt(0).toLowerCase()}${where[0].slice(1)}${where.length > 1 ? ` and ${where.length - 1} more` : ''}` : `${part} ${id.slice(-6)}`;
-    return [{ id, name, kind: 'construction' as const, category: part, description, source: dataRelease(data), version: data.epsm_data_version, properties: { thicknessMm: Math.round(layers.reduce((sum, layer) => sum + layer.thickness, 0) * 1000) }, layers }];
+    return [{ id, name, kind: 'construction' as const, category: part, description, source: dataRelease(data), version: data.epsm_data_version, properties: { thicknessMm: Math.round(layers.reduce((sum, layer) => sum + layer.thickness, 0) * 1000) }, layers, role: element.role, usedIn: bases }];
   });
 }
 

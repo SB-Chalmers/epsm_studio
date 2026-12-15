@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Download, Play, Plus, RotateCcw, Square, X } from 'lucide-react';
-import { EmptyState, Notice, PageHeading } from '../components/UI';
+import { EmptyState, Notice, NumberField, PageHeading } from '../components/UI';
 import { downloadStudyBundle, studyBundleFilename } from './bundle';
 import { engineChoices, setEngine, studyEngines, syncEngineSettings } from './engines';
 import { inputMode, inputProblems, MAX_SAMPLES, setInput, setSamples, startingValues, studyInputChoices, studyInputs, studySamples, variantCount, type InputMode, type InputValues, type StudyInput } from './inputs';
@@ -10,6 +10,10 @@ import { outputGroups, outputProblems, resultColumns, setOutput, studyOutputName
 import { findRecipe } from './recipes';
 import { studioClient } from '../data/client';
 import { ACTIVE, describeRun, runClient, type Run, type RunCase } from '../data/runs';
+import { AUTHORING_UNAVAILABLE, constructionClient, type SavedConstruction } from '../data/constructions';
+import { BUILDING_PARTS, STATES } from '../data/epsmData';
+import { describeBuildingType } from '../domain/catalogueLabels';
+import { chosenConstructions, constructionId, describeConstruction, removeConstruction, setConstruction } from './constructions';
 import type { Building, Point } from '../domain/types';
 import { buildingChoice, setSubject, studySubjectIds, syncSubjects } from './subjects';
 import type { SavedStudy } from './store';
@@ -257,6 +261,7 @@ function InputsStep({ study, onChange }: { study: SavedStudy; onChange: Document
           {values && <InputValuesFields input={input} values={values} onChange={next => apply(input.binding, next)}/>}
         </div>;
       })}
+      {mode === 'versions' && <ConstructionsInput study={study} onChange={onChange}/>}
     </fieldset>
     {samples !== null && <div className="pc-field">
       <label htmlFor="study-samples">Samples</label>
@@ -265,6 +270,34 @@ function InputsStep({ study, onChange }: { study: SavedStudy; onChange: Document
     </div>}
     {problems.map(problem => <p key={problem} className="pc-help" role="alert">{problem}</p>)}
     <p className="pc-help" role="status">{describeVariants(mode, variants, buildings, cases)}</p>
+  </div>;
+}
+
+/** The student's own constructions, made in the Material Database, as versions to compare. */
+function ConstructionsInput({ study, onChange }: { study: SavedStudy; onChange: DocumentChange }) {
+  const [saved, setSaved] = useState<SavedConstruction[] | null>(null);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    let live = true;
+    if (constructionClient) void constructionClient.list().then(found => { if (live) setSaved(found); }, failure => { if (live) setError(String(failure instanceof Error ? failure.message : failure)); });
+    return () => { live = false; };
+  }, []);
+  const chosen = chosenConstructions(study.document);
+  const chosenIds = new Set(chosen.map(constructionId));
+  const missing = chosen.filter(choice => !saved?.some(item => item.id === constructionId(choice)));
+  return <div className="study-option study-input">
+    <span><strong>Your constructions</strong><small>Each one is a version with the constructions of the building type it was copied from, and your change. Pick ones copied from the same building type and age as your buildings.</small></span>
+    {!constructionClient && <p className="pc-help">{AUTHORING_UNAVAILABLE}</p>}
+    {error && <p className="pc-help" role="alert">{error}</p>}
+    {saved?.map(item => <label key={item.id}>
+      <input type="checkbox" checked={chosenIds.has(item.id)} onChange={event => void onChange(current => setConstruction(current, item, event.target.checked))}/>
+      <span><strong>{item.name}</strong><small>{BUILDING_PARTS[item.part] ?? item.part}, copied from {describeBuildingType(item.archetype) ?? item.archetype}, {STATES[item.state] ?? item.state}. U-value {item.uValue.toFixed(2)} W/(m²·K), was {item.baseUValue.toFixed(2)}.</small></span>
+    </label>)}
+    {saved && !saved.length && <p className="pc-help">You have no constructions yet. In the <Link to="/materials?tab=construction">Material Database</Link>, open a construction and choose Copy and edit.</p>}
+    {saved && missing.map(choice => <div key={constructionId(choice)} className="study-input-value">
+      <span>{describeConstruction(choice, saved)}</span>
+      <button type="button" className="pc-button" onClick={() => void onChange(current => removeConstruction(current, constructionId(choice)))}><X size={14}/>Remove</button>
+    </div>)}
   </div>;
 }
 
@@ -305,17 +338,6 @@ function nextValue(input: StudyInput, taken: number[]): number {
   return input.start;
 }
 
-/** A number input that saves when the student leaves it, and only a finite number. */
-function NumberField({ id, value, min, max, step, onCommit }: { id: string; value: number; min: number; max: number; step: number; onCommit: (value: number) => void }) {
-  const [text, setText] = useState(String(value));
-  useEffect(() => { setText(String(value)); }, [value]);
-  const commit = () => {
-    const parsed = Number(text);
-    if (text.trim() === '' || !Number.isFinite(parsed)) { setText(String(value)); return; }
-    if (parsed !== value) onCommit(parsed);
-  };
-  return <input id={id} className="pc-input" type="number" inputMode="decimal" value={text} min={min} max={max} step={step} onChange={event => setText(event.target.value)} onBlur={commit} onKeyDown={event => { if (event.key === 'Enter') commit(); }}/>;
-}
 
 function DownloadStep({ study, buildings }: { study: SavedStudy; buildings: Building[] }) {
   const [error, setError] = useState('');
