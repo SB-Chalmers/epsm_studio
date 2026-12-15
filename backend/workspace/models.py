@@ -29,6 +29,8 @@ class Project(models.Model):
     route = models.CharField(max_length=20, choices=[("custom", "custom"), ("map", "map")])
     site_type = models.CharField(max_length=20, choices=[("hypothetical", "hypothetical"), ("actual", "actual")])
     location = models.JSONField()
+    # Four-digit Swedish municipality code of the site: Boverket's Fgeo for the energy class.
+    municipality_code = models.CharField(max_length=4, blank=True, default="")
     context_preset = models.CharField(max_length=40, default="none")
     target_boundary = models.JSONField(null=True, blank=True)
     context_boundary = models.JSONField(null=True, blank=True)

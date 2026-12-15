@@ -98,9 +98,10 @@ class EpsmWorkflowsEngine:
     def prepare(self, document: dict[str, Any], directory: Path) -> int:
         from epsm_workflows import WorkflowSpec
 
+        directory.mkdir(parents=True, exist_ok=True)
+        write_rating_inputs(document, directory)
         if (directory / "plan" / "manifest.json").exists():
             return self.progress(directory).total
-        directory.mkdir(parents=True, exist_ok=True)
         workflow = document["workflow"]
         stand_in = getattr(settings, "STUDIO_WEATHER_EPW", None)
         if stand_in:
@@ -170,6 +171,7 @@ class EpsmWorkflowsEngine:
 
         plan = directory / "plan"
         results = execution.read_results(plan, require_success=False)
+        rating = read_rating_inputs(directory)
         records = []
         for index, result in enumerate(results):
             if only is not None and index not in only:
@@ -183,7 +185,8 @@ class EpsmWorkflowsEngine:
                 reference = result.get("result")
                 if status == "succeeded" and isinstance(reference, dict) and reference.get("path"):
                     bundle = f"plan/{reference['path']}"
-                    energy = energy_summary(directory / bundle)
+                    building = str(axes.get("building_id", ""))
+                    energy = energy_summary(directory / bundle, rating.get(building))
             records.append(
                 CaseRecord(
                     index=index,
@@ -210,11 +213,69 @@ class EpsmWorkflowsEngine:
         return found
 
 
-def energy_summary(bundle: Path) -> dict[str, Any]:
+RATING_FILE = "energy-class-inputs.json"
+"""Per building, what Boverket's energy class needs and the study's cases don't carry."""
+
+
+def write_rating_inputs(document: dict[str, Any], directory: Path) -> None:
+    """Keep each building's type and the site's municipality for the energy class of its cases."""
+    import json
+
+    municipality = str((document.get("site") or {}).get("municipality_code") or "")
+    types = {}
+    for subject in (document.get("workflow") or {}).get("subjects") or []:
+        model = ((subject or {}).get("source") or {}).get("model") or {}
+        if isinstance(subject.get("id"), str) and isinstance(model.get("type"), str):
+            types[subject["id"]] = {"building_type": model["type"], "municipality_code": municipality}
+    (directory / RATING_FILE).write_text(json.dumps(types))
+
+
+def read_rating_inputs(directory: Path) -> dict[str, dict[str, str]]:
+    import json
+
+    path = directory / RATING_FILE
+    return json.loads(path.read_text()) if path.exists() else {}
+
+
+def energy_class(data: dict[str, Any], rating: dict[str, str] | None) -> dict[str, Any]:
+    """Boverket's energy performance number and class for one saved energy result, from epsm.
+
+    Returns epsm's answer, or ``{"unavailable": reason}`` in plain words. Studio does
+    no energy arithmetic here: ``EnergyResult.energy_class`` weights and classifies.
+    """
+    if not rating or not rating.get("municipality_code"):
+        return {"unavailable": "Choose the site's municipality on the project page to see the energy class."}
+    try:
+        from epsm.results import EnergyResult
+    except ImportError:
+        return {"unavailable": "The energy class needs EPSM on the Studio worker."}
+    if not hasattr(EnergyResult, "energy_class"):
+        return {"unavailable": "This Studio worker's EPSM version can't give the energy class yet."}
+    result = EnergyResult(
+        engine=data.get("engine", ""),
+        scalars=data.get("scalars") or {},
+        hourly={},
+        units=data.get("units") or {},
+        diagnostics=data.get("diagnostics") or {},
+        artifacts={},
+        delivered_by_carrier=data.get("delivered_by_carrier") or {},
+        requirements=data.get("requirements") or [],
+        boundary=data.get("boundary", "space_heating_and_fans"),
+        annual=data.get("annual", True),
+    )
+    try:
+        return result.energy_class(rating["building_type"], municipality_code=rating["municipality_code"])
+    except (ValueError, KeyError) as error:
+        return {"unavailable": str(error)}
+
+
+def energy_summary(bundle: Path, rating: dict[str, str] | None = None) -> dict[str, Any]:
     """The energy part of a saved evaluation bundle, without its hourly arrays.
 
     Completeness and the annual total follow ``epsm.results.EnergyResult``: a total is
-    given only for complete, whole-year results, and is otherwise None.
+    given only for complete, whole-year results, and is otherwise None. With
+    ``rating`` (the building's type and the site's municipality), it also carries
+    Boverket's energy class from ``energy_class``.
     """
     from epsm.io import load_bundle_metadata
 
@@ -224,6 +285,7 @@ def energy_summary(bundle: Path) -> dict[str, Any]:
     complete = not requirements and (data.get("diagnostics") or {}).get("accepted", True)
     annual = data.get("annual", True)
     return {
+        "energy_class": energy_class(data, rating),
         "engine": data.get("engine", ""),
         "complete": complete,
         "annual": annual,

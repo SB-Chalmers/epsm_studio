@@ -102,6 +102,16 @@ insulation. Compare versions *within* one engine: that difference is what your
 change does. The gap *between* engines shows how much two models of the same
 building disagree, not which one is right.
 
+When the project names its municipality (on the project page), the table also
+gives each case's **energy class**: Boverket's A to G scale from 1 October 2026,
+and the energy performance number behind it in kWh/m² per year. It is an
+estimate from the simulated year, not an energy declaration. It counts space
+heating, hot water and ventilation fans, but not cooling or lighting in shared
+spaces, which the model doesn't include, so a declaration can come out one class
+worse. Hot water is assumed to be heated by the same system and energy carrier as the
+space heating; a building with a separate electric water heater would get a different
+number.
+
 If a case failed, its row says why. *Not available* means an engine can't
 calculate that output, not that it is zero.
 

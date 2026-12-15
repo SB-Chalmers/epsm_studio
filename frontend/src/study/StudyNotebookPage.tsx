@@ -386,6 +386,14 @@ function resultValue(item: RunCase, name: string): string {
   return Object.keys(item.values).length ? 'Not recorded' : 'Not a full year';
 }
 
+/** The case's Boverket energy class, or why there is none. */
+export function classValue(item: RunCase): string {
+  const rated = item.energyClass;
+  if (!rated) return 'Not available';
+  if ('unavailable' in rated) return `Not available: ${rated.unavailable}`;
+  return `${rated.letter} · ${whole.format(rated.etal_kwh_m2)} kWh/m²`;
+}
+
 function ResultsStep({ study, buildings }: { study: SavedStudy; buildings: Building[] }) {
   const [runs, setRuns] = useState<Run[] | null>(null);
   const [cases, setCases] = useState<RunCase[]>([]);
@@ -430,6 +438,7 @@ function ResultsStep({ study, buildings }: { study: SavedStudy; buildings: Build
   }
   const buildingName = (id: string) => buildings.find(building => building.id === id)?.name ?? id;
   const columns = resultColumns(latest?.outputs ?? studyOutputNames(study.document));
+  const rated = cases.some(item => item.energyClass);
   return <div className="study-fields">
     <div className="study-run">
       {latest ? <p role="status">{describeRun(latest)}</p> : <p>This study has not run yet.</p>}
@@ -443,15 +452,16 @@ function ResultsStep({ study, buildings }: { study: SavedStudy; buildings: Build
     {cases.length > 0 && latest && <>
       <p className="pc-help">Results of the latest run, for the whole year: one column per output the study records.</p>
       <div className="pc-table-wrap"><table className="pc-table study-results">
-        <thead><tr><th scope="col">Building</th><th scope="col">Version</th><th scope="col">Engine</th>{columns.map(column => <th key={column.name} scope="col">{column.title}</th>)}</tr></thead>
+        <thead><tr><th scope="col">Building</th><th scope="col">Version</th><th scope="col">Engine</th>{columns.map(column => <th key={column.name} scope="col">{column.title}</th>)}{rated && <th scope="col">Energy class</th>}</tr></thead>
         <tbody>{cases.map(item => <tr key={item.index}>
           <td data-label="Building">{buildingName(item.buildingId)}</td>
           <td data-label="Version">{versionTitle(item, saved)}</td>
           <td data-label="Engine">{engineTitle(item.engine)}</td>
-          {item.status === 'succeeded' ? columns.map(column => <td key={column.name} data-label={column.title}>{resultValue(item, column.name)}</td>)
-            : <td data-label="Result" colSpan={columns.length}>{item.status === 'failed' ? `Failed: ${item.error || 'no reason given'}` : 'Not run yet'}</td>}
+          {item.status === 'succeeded' ? <>{columns.map(column => <td key={column.name} data-label={column.title}>{resultValue(item, column.name)}</td>)}{rated && <td data-label="Energy class">{classValue(item)}</td>}</>
+            : <td data-label="Result" colSpan={columns.length + (rated ? 1 : 0)}>{item.status === 'failed' ? `Failed: ${item.error || 'no reason given'}` : 'Not run yet'}</td>}
         </tr>)}</tbody>
       </table></div>
+      {rated && <p className="pc-help">Energy class: Boverket's A to G scale from 1 October 2026, from the simulated year. It counts space heating, hot water and ventilation fans, and assumes the hot water is heated by the same system and energy carrier as the space heating. Cooling and lighting in shared spaces are not modelled, so a declaration can come out one class worse. It is an estimate, not an energy declaration.</p>}
       <div className="study-run-actions">
         <a className="pc-button" href={client.csvUrl(latest.id)} download><Download size={15}/>Download results (CSV)</a>
         {cases.some(item => item.hasFiles) && <a className="pc-button" href={client.filesUrl(latest.id)} download><Download size={15}/>Download result files</a>}

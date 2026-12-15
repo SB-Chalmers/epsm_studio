@@ -167,9 +167,11 @@ def test_cases_and_csv_show_each_case_and_its_energy(django_capture_on_commit_ca
     assert response["Content-Type"].startswith("text/csv")
     rows = response.content.decode().splitlines()
     assert rows[0].startswith(
-        "case,building,version,engine,weather,status,space_heating_demand_kwh,delivered_energy_kwh,boundary"
+        "case,building,version,engine,weather,status,space_heating_demand_kwh,delivered_energy_kwh,"
+        "energy_performance_kwh_m2,energy_class,boundary"
     )
-    assert rows[1].startswith("1,b1,baseline,epsm_rc,smhi-2024,succeeded,1200.0,1000.0")
+    assert rows[1].startswith("1,b1,baseline,epsm_rc,smhi-2024,succeeded,1200.0,1000.0,98.5,D,")
+    assert cases[0]["energyClass"]["letter"] == "D" and cases[1]["energyClass"] is None
     assert "Engine stopped" in rows[2]
     sam = signed_in("demo-sam")
     assert sam.get(f"/api/runs/{run['id']}/cases").status_code == 404
@@ -191,7 +193,8 @@ def test_csv_has_one_column_per_output_the_study_records(django_capture_on_commi
     run = start(client, f"/api/projects/{project['id']}/studies/{study['id']}", django_capture_on_commit_callbacks)
     rows = client.get(f"/api/runs/{run['id']}/results.csv").content.decode().splitlines()
     assert rows[0] == (
-        "case,building,version,engine,weather,status,cooling_demand_kwh,space_heating_demand_kwh,boundary,complete,error"
+        "case,building,version,engine,weather,status,cooling_demand_kwh,space_heating_demand_kwh,"
+        "energy_performance_kwh_m2,energy_class,boundary,complete,error"
     )
     assert rows[1].startswith("1,b1,baseline,epsm_rc,smhi-2024,succeeded,,1200.0,")
 
@@ -331,3 +334,71 @@ def test_the_classroom_load_test_cleans_up_only_its_accounts():
     users.create(username="someone-else")
     call_command("classroom_load", "--from-study", "x", "--cleanup")
     assert list(users.values_list("username", flat=True)) == ["someone-else"]
+
+
+def test_a_run_carries_the_site_municipality(django_capture_on_commit_callbacks):
+    client = signed_in()
+    project = new_project(client)
+    patch = {"expectedRevision": project["revision"], "municipalityCode": "1480"}
+    response = client.patch(f"/api/projects/{project['id']}", patch, content_type="application/json")
+    assert response.status_code == 200 and response.json()["municipalityCode"] == "1480"
+    body = {"recipeId": "compare", "document": {**STUDY, "test": {"cases": ["ok"]}}}
+    study = client.post(f"/api/projects/{project['id']}/studies", body, content_type="application/json").json()
+    run = start(client, f"/api/projects/{project['id']}/studies/{study['id']}", django_capture_on_commit_callbacks)
+    document = Run.objects.get(id=run["id"]).document
+    assert document["site"] == {"municipality_code": "1480"}
+    assert document["workflow"] == STUDY["workflow"]
+
+
+def test_rating_inputs_name_each_buildings_type_and_the_municipality(tmp_path):
+    from runs.engine import read_rating_inputs, write_rating_inputs
+
+    model = {"type": "multi_family", "construction_year": 1965, "heating": "district_heat"}
+    document = {
+        "site": {"municipality_code": "1480"},
+        "workflow": {"subjects": [{"id": "b1", "source": {"kind": "drawn", "model": model}}, {"id": "b2"}]},
+    }
+    write_rating_inputs(document, tmp_path)
+    assert read_rating_inputs(tmp_path) == {"b1": {"building_type": "multi_family", "municipality_code": "1480"}}
+    assert read_rating_inputs(tmp_path / "missing") == {}
+
+
+def test_energy_class_comes_from_epsm_or_says_why_not(monkeypatch):
+    import sys
+    import types
+
+    from runs.engine import energy_class
+
+    rating = {"building_type": "multi_family", "municipality_code": "1480"}
+    assert "municipality" in energy_class({}, {**rating, "municipality_code": ""})["unavailable"]
+    assert "municipality" in energy_class({}, None)["unavailable"]
+
+    seen = {}
+
+    class EnergyResult:
+        def __init__(self, **fields):
+            seen["fields"] = fields
+
+        def energy_class(self, building_type, *, municipality_code):
+            if building_type == "barn":
+                raise ValueError("Unsupported energy class category: 'barn'")
+            return {"letter": "C", "building_type": building_type, "municipality_code": municipality_code}
+
+    monkeypatch.setitem(sys.modules, "epsm.results", types.SimpleNamespace(EnergyResult=EnergyResult))
+    data = {
+        "engine": "epsm_rc",
+        "scalars": {"dhw_carrier_input_kwh": 1.0},
+        "delivered_by_carrier": {"electricity": 2.0},
+    }
+    assert energy_class(data, rating) == {"letter": "C", "building_type": "multi_family", "municipality_code": "1480"}
+    assert seen["fields"]["delivered_by_carrier"] == {"electricity": 2.0} and seen["fields"]["hourly"] == {}
+    assert energy_class(data, {**rating, "building_type": "barn"}) == {
+        "unavailable": "Unsupported energy class category: 'barn'"
+    }
+
+    class Older:
+        def __init__(self, **fields):
+            pass
+
+    monkeypatch.setitem(sys.modules, "epsm.results", types.SimpleNamespace(EnergyResult=Older))
+    assert "can't give the energy class yet" in energy_class(data, rating)["unavailable"]

@@ -46,7 +46,7 @@ to the user.
 | `GET /api/projects/{id}/studies/{studyId}/runs` | The study's runs, newest first |
 | `GET /api/runs/{runId}` | One run: status, reason, cases done, package versions |
 | `POST /api/runs/{runId}/cancel`, `POST /api/runs/{runId}/retry` | Cancel a run; run its failed and unfinished cases again |
-| `GET /api/runs/{runId}/cases` | One row per case: building, version, engine, status or reason, delivered energy |
+| `GET /api/runs/{runId}/cases` | One row per case: building, version, engine, status or reason, delivered energy, and Boverket's energy class from EPSM (or why there is none) |
 | `GET /api/runs/{runId}/results.csv` | The same as CSV, energy in kWh per year |
 | `GET /api/runs/{runId}/files.zip` | The saved evaluation bundles of the finished cases |
 | `POST /api/constructions/check` | Apply layer edits to one building part of a building type (`archetype`, `state`, `part`, `edits`) and return its layers and U-value, or EPSM Data's message |
@@ -98,7 +98,14 @@ buildings (the file's comment says which). All of those repositories are
 public, so the build needs no token. When you change a pin, install the pinned
 packages and run `scripts/export_output_catalogue.py` and
 `scripts/update_data_catalogue.py`, so the Outputs step and the Material
-Database match what the worker runs.
+Database match what the worker runs. `scripts/update_municipalities.py` writes
+the project page's municipality list from epsm_db and epsm_data.
+
+Each case's energy class comes from epsm's `EnergyResult.energy_class`, with
+the building's type from the study and the project's municipality, which the
+run copies into its document as `site.municipality_code`. Studio does no energy
+arithmetic. A worker whose epsm has no `energy_class` says so on each case
+instead of giving a class.
 
 ## Configuration
 
