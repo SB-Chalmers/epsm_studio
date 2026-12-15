@@ -261,6 +261,8 @@ const isRecord = (value: ReferenceJson | undefined): value is ReferenceDatasetJs
 /** The reference datasets as Material Database records, one per dataset. */
 export function referenceItems(data: DataCatalogueExport): CatalogueItem[] {
   const reference = data.reference ?? {};
+  const order = Object.keys(DATASETS);
+  const rank = (item: CatalogueItem) => { const at = order.indexOf(item.id.replace(/^reference:/, '')); return at < 0 ? order.length : at; };
   return Object.entries(reference).flatMap(([folder, files]) => Object.entries(files).map(([file, value]) => {
     const key = `${folder}/${file}`;
     const dataset = isRecord(value) ? value : {};
@@ -270,7 +272,7 @@ export function referenceItems(data: DataCatalogueExport): CatalogueItem[] {
       id: `reference:${key}`, name: known?.name ?? file.charAt(0).toUpperCase() + file.slice(1).replace(/_/g, ' '), kind: 'reference' as const,
       category: known?.category ?? 'Other', description: text && text.length > 180 ? `${text.slice(0, 177).trimEnd()}…` : text ?? '', source: dataRelease(data), version: data.epsm_data_version, properties: {},
     };
-  }));
+  })).sort((a, b) => rank(a) - rank(b));
 }
 
 /** The dataset behind a reference record. */
