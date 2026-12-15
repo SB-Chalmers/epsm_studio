@@ -28,8 +28,6 @@ jobs:
           dockerfile: frontend/Dockerfile
         - image: backend
           dockerfile: backend/Dockerfile
-        # The worker installs private EPSM packages: EPSM_PACKAGES_TOKEN must
-        # be a repository secret that can read them.
         - image: worker
           dockerfile: worker/Dockerfile
     steps:
@@ -59,8 +57,6 @@ jobs:
         build-args: |
           VERSION=${{ github.ref_name }}
           REVISION=${{ github.sha }}
-        secrets: |
-          github_token=${{ secrets.EPSM_PACKAGES_TOKEN }}
         cache-from: type=gha,scope=${{ matrix.image }}
         cache-to: type=gha,mode=max,scope=${{ matrix.image }}
     - uses: actions/attest-build-provenance@v2

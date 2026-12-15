@@ -25,13 +25,9 @@ gh attestation verify oci://ghcr.io/sb-chalmers/epsm-studio-frontend@sha256:<dig
 ```
 
 New packages on ghcr.io start private. Set the package's visibility in the
-organization's package settings once, after the first publish. Keep the worker
-package private while it contains packages from private repositories, such as
-epsm_rc.
-
-The worker build installs EPSM packages from private repositories, so the
-repository needs an `EPSM_PACKAGES_TOKEN` secret: a fine-grained token with
-read access to their contents.
+organization's package settings once, after the first publish. The worker
+build installs EPSM packages from public repositories, so it needs no token and
+all three packages can be public.
 
 ## Build and run locally
 
