@@ -63,7 +63,7 @@ export const BUILDING_PARTS: Record<string, string> = {
   WINDOW: 'Window',
 };
 
-const MEASURE_TYPES: Record<string, string> = {
+export const MEASURE_TYPES: Record<string, string> = {
   insulate_wall: 'Wall insulation',
   insulate_roof: 'Roof or attic insulation',
   insulate_basement: 'Basement or ground-floor insulation',

@@ -73,3 +73,14 @@
 .epsm-pocket-cad .study-run-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .epsm-pocket-cad .study-results { width: 100%; }
 .epsm-pocket-cad .study-results td:last-child, .epsm-pocket-cad .study-results th:last-child { text-align: right; }
+.epsm-pocket-cad .study-legend { font-size: 13px; font-weight: 550; margin-bottom: 4px; padding: 0; }
+.epsm-pocket-cad .study-measure-group { border: 0; margin: 0; padding: 0; display: grid; gap: 6px; }
+.epsm-pocket-cad .study-measure-group legend { font-size: 12px; color: var(--epsm-color-muted); margin-bottom: 4px; padding: 0; }
+.epsm-pocket-cad .study-measure-group label { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; cursor: pointer; }
+.epsm-pocket-cad .study-own-package { justify-content: space-between; align-items: center; padding: 12px 16px; border: 1px solid var(--epsm-color-text); background: var(--epsm-color-surface); }
+.epsm-pocket-cad .study-own-package > span { display: grid; gap: 4px; }
+.epsm-pocket-cad .study-own-package small { font-size: 12px; line-height: 1.6; color: var(--epsm-color-muted); }
+.epsm-pocket-cad .study-results details ul { margin: 6px 0 0; padding-left: 16px; font-size: 12px; }
+.epsm-pocket-cad .result-groups { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; border: 0; margin: 0; padding: 0; font-size: 13px; }
+.epsm-pocket-cad .result-groups legend { float: left; margin-right: 6px; padding: 0; color: var(--epsm-color-muted); }
+.epsm-pocket-cad .result-groups label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
