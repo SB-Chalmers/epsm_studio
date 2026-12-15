@@ -91,7 +91,11 @@ def execute(run_id: str, *, retry_failed: bool = False) -> str | None:
     try:
         return _execute(run, retry_failed=retry_failed)
     except Exception:
-        logger.exception("Run %s stopped with an error", run.id)
+        logger.exception(
+            "Run %s stopped with an error",
+            run.id,
+            extra={"epsm_event": "studio.run.error", "epsm_context": {"run_id": str(run.id)}},
+        )
         finish(run, Run.FAILED, "Studio could not finish this run because of an error on the server.")
         return run.status
 
@@ -133,5 +137,18 @@ def _execute(run: Run, *, retry_failed: bool) -> str:
         finish(run, Run.FAILED, f"{run.cases_total - run.cases_succeeded} cases did not finish.")
     else:
         finish(run, Run.COMPLETED)
-    logger.info("Run %s ended %s", run.id, run.status)
+    logger.info(
+        "Run %s ended %s",
+        run.id,
+        run.status,
+        extra={
+            "epsm_event": "studio.run.ended",
+            "epsm_context": {"run_id": str(run.id)},
+            "epsm_details": {
+                "status": run.status,
+                "cases_total": run.cases_total,
+                "cases_succeeded": run.cases_succeeded,
+            },
+        },
+    )
     return run.status
