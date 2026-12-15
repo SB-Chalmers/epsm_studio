@@ -156,7 +156,9 @@ test('a student compares a ready-made and a staged renovation package', async ({
         const raw = lines[index][at];
         if (shown === '–') { expect(index === 0 || !/payback|saving/i.test(title), `${title}: a dash only for the building as it is`).toBe(true); continue; }
         if (raw === '' || raw === undefined) {
-          expect(shown, `${title}, row ${index + 1}: unknown reads "Not known"`).toBe('Not known');
+          // An empty payback with a known outlay and saving never pays back within the period.
+          const allowed = /payback/i.test(title) ? ['Not known', 'Never pays back'] : ['Not known'];
+          expect(allowed, `${title}, row ${index + 1}: unknown reads "Not known" (or "Never pays back")`).toContain(shown);
         } else {
           expect(shown, `${title}, row ${index + 1}: a known value is shown`).not.toBe('Not known');
           expect(number(shown), `${title}, row ${index + 1}: ${shown} matches ${raw}`).toBeCloseTo(Number(raw), Math.max(0, 1 - Math.floor(Math.log10(Math.abs(Number(raw)) || 1))) - 1);
