@@ -45,3 +45,22 @@ html,body,#root{margin:0;min-height:100%;background:#fbfbf9}body{min-width:320px
 }
 /* Home's recent studies fit a phone: no sideways scroll, the date column goes, long project names wrap. */
 @media(max-width:640px){.epsm-pocket-cad .pc-table-wrap>.pc-table.recent-studies{min-width:0;width:100%}.epsm-pocket-cad .recent-studies .recent-updated{display:none}.epsm-pocket-cad .recent-studies .recent-project{overflow-wrap:anywhere}.epsm-pocket-cad .recent-studies th,.epsm-pocket-cad .recent-studies td{padding-left:8px;padding-right:8px}}
+/* Reference data: the list runs full width and a chosen dataset opens in its place (#168). */
+.epsm-pocket-cad .catalogue-layout.reference-layout{grid-template-columns:minmax(0,1fr)}
+.epsm-pocket-cad .reference-panel{margin-top:24px;min-width:0}.epsm-pocket-cad .reference-panel h2{scroll-margin-top:96px}
+.epsm-pocket-cad .reference-panel h2{font-size:22px;line-height:1.3}
+.epsm-pocket-cad .reference-panel h2:focus{outline:none}
+.epsm-pocket-cad .reference-panel h3{font-size:14px;margin:28px 0 8px}
+.epsm-pocket-cad .reference-dataset details{margin:4px 0}
+.epsm-pocket-cad .reference-dataset summary{cursor:pointer;font-size:11px;color:var(--epsm-color-muted)}
+.epsm-pocket-cad .reference-properties{max-width:880px;margin:12px 0}
+.epsm-pocket-cad .reference-properties dd{max-width:none;text-align:left;flex:1 1 60%}
+.epsm-pocket-cad .reference-properties dt{flex:0 0 34%}
+.epsm-pocket-cad .reference-properties dd .reference-properties{margin:0}
+.epsm-pocket-cad .reference-table{max-height:480px;overflow:auto;margin:8px 0}
+.epsm-pocket-cad .reference-table .pc-table{min-width:0;font-size:11px}
+.epsm-pocket-cad .reference-table td,.epsm-pocket-cad .reference-table th{vertical-align:top;white-space:normal;overflow-wrap:anywhere;max-width:340px}
+.epsm-pocket-cad .reference-dataset .monthly{min-width:0;font-size:11px;margin:4px 0}
+.epsm-pocket-cad .reference-sources{font-size:12px;line-height:1.6;padding-left:18px;overflow-wrap:anywhere}.epsm-pocket-cad .reference-dataset{overflow-wrap:anywhere}
+.epsm-pocket-cad .reference-sources li{margin:6px 0}
+@media(max-width:640px){.epsm-pocket-cad .reference-properties>div{flex-direction:column;gap:4px}.epsm-pocket-cad .reference-properties dt{flex:none}.epsm-pocket-cad .reference-dataset .monthly{display:block;overflow-x:auto}}

@@ -38,6 +38,11 @@ choose **Save construction**. It now appears under **Your constructions**.
 
 ![The construction editor with the stone wool layer at 200 mm and the new U-value](assets/guide/03-construction.webp)
 
+The **Reference data** view of the Material Database shows the assumptions
+behind a run that are not materials: operating profiles (Sveby), ventilation
+and heating systems, the renovation cost model, service lives, end-of-life
+factors, energy carriers and the energy-class rules. Each one lists its sources.
+
 A saved construction is the whole set of constructions of the building type it
 was copied from, with your one change. Use it with buildings of that same type
 and age; otherwise the other parts (roof, windows, floor) change too.

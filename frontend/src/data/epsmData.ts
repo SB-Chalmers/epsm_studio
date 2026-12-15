@@ -48,6 +48,8 @@ export interface DataCatalogueExport {
     components: Record<string, ExportComponent>;
     materials: Record<string, Json>;
   };
+  /** EPSM Data's reference datasets, by folder and file name, as it ships them. */
+  reference?: Record<string, Record<string, ReferenceJson>>;
 }
 
 /** Building parts, as EPSM Data names them (`role`, `application`), in words. */
@@ -228,11 +230,64 @@ function buildingTypes(data: DataCatalogueExport, names: Map<string, string>): C
   }));
 }
 
+export type ReferenceJson = null | boolean | number | string | ReferenceJson[] | { [key: string]: ReferenceJson };
+/** One reference dataset as EPSM Data ships it. */
+export type ReferenceDatasetJson = { [key: string]: ReferenceJson };
+
+/** Each dataset's place and plain name; anything the export adds later is listed under its file name. */
+const DATASETS: Record<string, { name: string; category: string }> = {
+  'profiles/sveby_residential_v2': { name: 'Sveby operating profile, homes (version 2)', category: 'Operating profiles' },
+  'profiles/sveby_office_v1': { name: 'Sveby operating profile, offices', category: 'Operating profiles' },
+  'profiles/sveby_school_v1': { name: 'Sveby operating profile, schools', category: 'Operating profiles' },
+  'profiles/generic_other': { name: 'Operating profile for other buildings', category: 'Operating profiles' },
+  'profiles/dhw_epc_normal_use_v1': { name: 'Hot water for normal use (energy declarations)', category: 'Operating profiles' },
+  'profiles/measured_use_v1': { name: 'Operation as measured in the building stock', category: 'Operating profiles' },
+  'profiles/epc_comparison_v1': { name: 'Comparing with energy declarations', category: 'Operating profiles' },
+  'profiles/ventilation_templates': { name: 'Ventilation systems by era', category: 'Ventilation and heating' },
+  'profiles/heating_delivery_v1': { name: 'Heating systems and their seasonal performance', category: 'Ventilation and heating' },
+  'renovation/existing_equipment': { name: 'Heat generators already in buildings', category: 'Ventilation and heating' },
+  'profiles/facade_assumptions': { name: 'Window share of each facade', category: 'Building assumptions' },
+  'renovation/cost_model': { name: 'Renovation cost model', category: 'Costs' },
+  'lifecycle/cost_indices': { name: 'Building cost index (SCB)', category: 'Costs' },
+  'lifecycle/service_lives': { name: 'Service lives of building parts', category: 'Service lives and end of life' },
+  'lifecycle/end_of_life': { name: 'End-of-life climate factors (C1–C4)', category: 'Service lives and end of life' },
+  'lifecycle/carrier_scenarios': { name: 'Energy carriers: climate factors and prices by year', category: 'Energy carriers' },
+  'profiles/energy_class_bfs_2026_10': { name: 'Energy classes A to G (BFS 2026:10)', category: 'Energy class rules' },
+  'profiles/fgeo_bfs_2026_9': { name: 'Geographical factor Fgeo by municipality (BFS 2026:9)', category: 'Energy class rules' },
+};
+
+const isRecord = (value: ReferenceJson | undefined): value is ReferenceDatasetJson => typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/** The reference datasets as Material Database records, one per dataset. */
+export function referenceItems(data: DataCatalogueExport): CatalogueItem[] {
+  const reference = data.reference ?? {};
+  const order = Object.keys(DATASETS);
+  const rank = (item: CatalogueItem) => { const at = order.indexOf(item.id.replace(/^reference:/, '')); return at < 0 ? order.length : at; };
+  return Object.entries(reference).flatMap(([folder, files]) => Object.entries(files).map(([file, value]) => {
+    const key = `${folder}/${file}`;
+    const dataset = isRecord(value) ? value : {};
+    const known = DATASETS[key];
+    const text = [dataset.basis, dataset.purpose, dataset.standard_name].find(item => typeof item === 'string' && item.length > 20) as string | undefined;
+    return {
+      id: `reference:${key}`, name: known?.name ?? file.charAt(0).toUpperCase() + file.slice(1).replace(/_/g, ' '), kind: 'reference' as const,
+      category: known?.category ?? 'Other', description: text && text.length > 180 ? `${text.slice(0, 177).trimEnd()}…` : text ?? '', source: dataRelease(data), version: data.epsm_data_version, properties: {},
+    };
+  })).sort((a, b) => rank(a) - rank(b));
+}
+
+/** The dataset behind a reference record. */
+export function referenceDataset(data: DataCatalogueExport, id: string): ReferenceDatasetJson | null {
+  const [folder, file] = id.replace(/^reference:/, '').split('/');
+  const reference = data.reference ?? {};
+  const value = reference[folder]?.[file];
+  return isRecord(value) ? value : null;
+}
+
 /** Every record of the export, as the Database tab lists them. */
 export function catalogueItems(data: DataCatalogueExport): CatalogueItem[] {
   const built = constructions(data);
   const names = new Map(built.map(item => [item.id, item.name]));
-  return [...materials(data), ...built, ...renovations(data), ...packages(data), ...buildingTypes(data, names)];
+  return [...materials(data), ...built, ...renovations(data), ...packages(data), ...buildingTypes(data, names), ...referenceItems(data)];
 }
 
 let loaded: Promise<{ data: DataCatalogueExport; items: CatalogueItem[] }> | null = null;

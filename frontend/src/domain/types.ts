@@ -17,7 +17,7 @@ export interface CatalogueItem { id: string; name: string; kind: CatalogueKind; 
   /** A material's climate record from Boverket's climate database, or why it has none. */
   climate?: CatalogueClimateRecord | { missing: string };
 }
-export type CatalogueKind = 'material' | 'construction' | 'renovation' | 'package' | 'building-type';
+export type CatalogueKind = 'material' | 'construction' | 'renovation' | 'package' | 'building-type' | 'reference';
 export interface CatalogueBuildingPart { role: string; label: string; construction: string; recordId: string; recordKind: 'construction' | 'material'; uValue?: number }
 export interface CatalogueClimateRecord { id: string; name: string; category?: string; values: { label: string; value: number; unit: string }[]; serviceLife?: string; version?: string }
 export interface Project { id: string; ownerId: string; name: string; description: string; createdAt: string; updatedAt: string; revision: number; route: 'custom' | 'map'; siteType: 'hypothetical' | 'actual'; location: Point; /** Four-digit municipality code of the site, for Boverket's energy class. Empty when not chosen. */ municipalityCode?: string; /** 'location' when Studio picked the municipality from the site's location, 'user' once the user chose it. */ municipalitySource?: '' | 'location' | 'user'; contextPreset: 'none' | 'rural' | 'urban_lowrise_dense' | 'urban_highrise_dense'; targetBoundary: Point[] | null; contextBoundary: Point[] | null; buildings: Building[]; contextBuildings: Building[]; }

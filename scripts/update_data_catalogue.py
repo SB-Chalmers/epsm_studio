@@ -32,7 +32,7 @@ TARGET = ROOT / "frontend" / "src" / "data" / "epsm-data-catalogue.json"
 U_VALUES = ROOT / "frontend" / "src" / "data" / "epsm-data-u-values.json"
 PINS = ROOT / "worker" / "epsm-packages.json"
 # Fields that identify the export's content; the rest is the content itself.
-IDENTITY = ("format", "format_version", "epsm_data_version", "source_revision", "content_sha256", "renovation_sha256")
+IDENTITY = ("format", "format_version", "epsm_data_version", "source_revision", "content_sha256", "renovation_sha256", "reference_sha256")
 
 
 def export(target: Path) -> dict:
