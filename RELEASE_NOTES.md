@@ -50,6 +50,9 @@ Studio now saves work on a server and runs studies with the EPSM packages.
 - **More of EPSM Data in the Material Database.** Building types by era and
   state with their constructions and U-values, the renovation packages with
   their steps, and each material's Boverket climate record (#152).
+- **What a study still needs.** The step list marks each step as done or as
+  needing something. Download and Run and results list what is missing, each
+  with a link to its step, and Run study waits until nothing is (#161).
 - **Reference data in the Material Database.** A read-only **Reference data**
   tab shows EPSM Data's operating profiles, ventilation and heating templates,
   the renovation cost model (in SEK at 2024 prices, without VAT) and cost index,

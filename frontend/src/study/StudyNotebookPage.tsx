@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Download, Play, Plus, RotateCcw, Square, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, CircleAlert, Download, Play, Plus, RotateCcw, Square, X } from 'lucide-react';
+import { studyNeeds, type StudyNeed } from './readiness';
 import { EmptyState, Loading, Notice, NumberField, PageHeading } from '../components/UI';
 import { downloadStudyBundle, studyBundleFilename } from './bundle';
 import { engineChoices, setEngine, studyEngines, syncEngineSettings } from './engines';
@@ -95,6 +96,8 @@ export function StudyNotebookPage() {
   const previous = steps[index - 1];
   const base = `/projects/${projectId}/studies/${studyId}`;
   const recipe = findRecipe(study.recipeId);
+  const needs = studyNeeds(study.document, { hasLocation: Boolean(location) });
+  const stepState = (id: string) => id === 'download' || id === 'results' ? null : needs.some(need => need.step === id) ? 'needs' : 'done';
   async function update(change: (document: SavedStudy['document']) => SavedStudy['document']) {
     if (!study) return;
     const changed = { ...study, document: change(study.document) };
@@ -109,14 +112,14 @@ export function StudyNotebookPage() {
       <nav aria-label="Study steps">
         <ol className="study-steps">
           {steps.map((item, position) => <li key={item.id}>
-            <Link to={`${base}/${item.id}`} aria-current={item.id === current.id ? 'step' : undefined}><span>{position + 1}</span>{item.title}</Link>
+            <Link to={`${base}/${item.id}`} aria-current={item.id === current.id ? 'step' : undefined} data-state={stepState(item.id) ?? undefined}><span>{position + 1}</span>{item.title}<StepMark state={stepState(item.id)}/></Link>
           </li>)}
         </ol>
         {/* On a phone the list above is hidden: one line with the current step and a menu to jump to any other. */}
         <div className="study-steps-compact">
           <label htmlFor="study-step-select">Step {index + 1} of {steps.length}</label>
           <select id="study-step-select" className="pc-input" value={current.id} onChange={event => navigate(`${base}/${event.target.value}`)}>
-            {steps.map((item, position) => <option key={item.id} value={item.id}>{position + 1}. {item.title}</option>)}
+            {steps.map((item, position) => <option key={item.id} value={item.id}>{position + 1}. {item.title}{stepState(item.id) === 'needs' ? ' (needs something)' : stepState(item.id) === 'done' ? ' ✓' : ''}</option>)}
           </select>
         </div>
       </nav>
@@ -131,8 +134,8 @@ export function StudyNotebookPage() {
         {current.id === 'weather' && <WeatherStep study={study} location={location} projectId={projectId} onChange={update}/>}
         {current.id === 'engines' && <EnginesStep study={study} onChange={update}/>}
         {current.id === 'outputs' && <OutputsStep study={study} onChange={update}/>}
-        {current.id === 'download' && <DownloadStep study={study} buildings={buildings ?? []}/>}
-        {current.id === 'results' && <ResultsStep study={study} buildings={buildings ?? []}/>}
+        {current.id === 'download' && <DownloadStep study={study} buildings={buildings ?? []} needs={<StudyNeeds needs={needs} steps={steps} base={base} purpose="download"/>}/>}
+        {current.id === 'results' && <ResultsStep study={study} buildings={buildings ?? []} ready={!needs.length} needs={<StudyNeeds needs={needs} steps={steps} base={base} purpose="run"/>}/>}
         <div className="study-step-actions">
           {previous && <Link className="pc-button" to={`${base}/${previous.id}`}><ArrowLeft size={15}/>Back</Link>}
           {next && <button type="button" className="pc-button pc-button--primary" onClick={() => navigate(`${base}/${next.id}`)}>Continue to {next.title.toLowerCase()}<ArrowRight size={15}/></button>}
@@ -140,6 +143,24 @@ export function StudyNotebookPage() {
       </section>
     </div>
   </div>;
+}
+
+/** A step's mark in the step list: done, or still needing something. */
+function StepMark({ state }: { state: 'done' | 'needs' | null }) {
+  if (state === 'done') return <span className="step-mark step-mark--done"><Check size={13} aria-hidden="true"/><span className="visually-hidden">(done)</span></span>;
+  if (state === 'needs') return <span className="step-mark step-mark--needs"><CircleAlert size={13} aria-hidden="true"/><span className="visually-hidden">(needs something)</span></span>;
+  return null;
+}
+
+/** What the study still needs before it runs, each with a link to its step. */
+export function StudyNeeds({ needs, steps, base, purpose }: { needs: StudyNeed[]; steps: StudyStep[]; base: string; purpose: 'download' | 'run' }) {
+  if (!needs.length) return null;
+  const title = (id: string) => steps.find(item => item.id === id)?.title ?? id;
+  return <Notice tone="warning">
+    <p><strong>{purpose === 'run' ? 'This study needs a few things before it can run:' : "This study can't run yet. It still needs:"}</strong></p>
+    <ul className="study-needs">{needs.map((need, i) => <li key={i}><Link to={`${base}/${need.step}`}>{title(need.step)}</Link>: {need.text}</li>)}</ul>
+    {purpose === 'download' && <p>You can still download it to carry on later.</p>}
+  </Notice>;
 }
 
 function QuestionStep({ study, onChange }: { study: SavedStudy; onChange: (change: (document: SavedStudy['document']) => SavedStudy['document']) => Promise<void> }) {
@@ -356,7 +377,7 @@ function nextValue(input: StudyInput, taken: number[]): number {
 }
 
 
-function DownloadStep({ study, buildings }: { study: SavedStudy; buildings: Building[] }) {
+function DownloadStep({ study, buildings, needs }: { study: SavedStudy; buildings: Building[]; needs: ReactNode }) {
   const [error, setError] = useState('');
   const download = () => {
     try { downloadStudyBundle(study.document); setError(''); } catch (e) { setError(e instanceof Error ? e.message : 'The study could not be downloaded.'); }
@@ -373,6 +394,7 @@ function DownloadStep({ study, buildings }: { study: SavedStudy; buildings: Buil
         : <div><dt>Outputs</dt><dd>{resultColumns(studyOutputNames(study.document)).map(column => column.title).join(', ')}</dd></div>}
       <div><dt>File</dt><dd>{studyBundleFilename(study.document)}</dd></div>
     </dl>
+    {needs}
     {error && <Notice tone="danger">{error}</Notice>}
     <div><button type="button" className="pc-button pc-button--primary" onClick={download}><Download size={15}/>Download study bundle</button></div>
     <p className="pc-help">The file opens in the EPSM Python packages.{runClient ? ' You can also run it here in the next step.' : ''}</p>
@@ -413,7 +435,7 @@ export function classValue(item: RunCase): string {
   return `${rated.letter} · ${whole.format(rated.etal_kwh_m2)} kWh/m²`;
 }
 
-function ResultsStep({ study, buildings }: { study: SavedStudy; buildings: Building[] }) {
+function ResultsStep({ study, buildings, ready = true, needs = null }: { study: SavedStudy; buildings: Building[]; ready?: boolean; needs?: ReactNode }) {
   const [runs, setRuns] = useState<Run[] | null>(null);
   const [cases, setCases] = useState<RunCase[]>([]);
   const [error, setError] = useState('');
@@ -450,7 +472,7 @@ function ResultsStep({ study, buildings }: { study: SavedStudy; buildings: Build
     return () => { live = false; if (timer) clearTimeout(timer); };
   }, [study.projectId, study.id, latest?.id, latest?.status, attempt]);
 
-  if (!runClient) return <Notice>Running studies needs the Studio server, and this is the browser demo. Download the study bundle and run it with the EPSM Python packages.</Notice>;
+  if (!runClient) return <>{needs}<Notice>Running studies needs the Studio server, and this is the browser demo. Download the study bundle and run it with the EPSM Python packages.</Notice></>;
   const client = runClient;
   async function act(action: () => Promise<Run>) {
     setBusy(true);
@@ -464,10 +486,11 @@ function ResultsStep({ study, buildings }: { study: SavedStudy; buildings: Build
   const rated = cases.some(item => item.energyClass && !('unavailable' in item.energyClass));
   const unrated = [...new Set(cases.flatMap(item => item.energyClass && 'unavailable' in item.energyClass ? [item.energyClass.unavailable] : []))];
   return <div className="study-fields">
+    {!ready && !active && needs}
     <div className="study-run">
       {runs === null ? (loadError ? null : <Loading label="Loading runs…"/>) : latest ? <p role="status">{describeRun(latest)}</p> : <p>This study has not run yet.</p>}
       <div className="study-run-actions">
-        {!active && <button type="button" className="pc-button pc-button--primary" disabled={busy || runs === null} onClick={() => void act(() => client.start(study.projectId, study.id))}><Play size={15}/>{latest ? 'Run again' : 'Run study'}</button>}
+        {!active && <button type="button" className="pc-button pc-button--primary" disabled={busy || runs === null || !ready} onClick={() => void act(() => client.start(study.projectId, study.id))}><Play size={15}/>{latest ? 'Run again' : 'Run study'}</button>}
         {active && latest && !latest.cancelRequested && <button type="button" className="pc-button" disabled={busy} onClick={() => void act(() => client.cancel(latest.id))}><Square size={15}/>Cancel run</button>}
         {latest && (latest.status === 'failed' || latest.status === 'cancelled') && <button type="button" className="pc-button" disabled={busy} onClick={() => void act(() => client.retry(latest.id))}><RotateCcw size={15}/>Retry unfinished cases</button>}
       </div>

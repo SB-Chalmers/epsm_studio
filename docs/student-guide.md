@@ -51,7 +51,9 @@ and age; otherwise the other parts (roof, windows, floor) change too.
 
 From **Home**, choose **Compare**, then **Compare versions of a building**.
 Studio takes you through the study one step at a time. You can go back to any
-step from the list on the left.
+step from the list on the left. A tick in the list means a step is done; a
+round mark means it still needs something. Download and Run and results list
+what is missing, with a link to each step.
 
 1. **Your question.** Name the study and write the question it answers.
 
