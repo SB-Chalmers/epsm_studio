@@ -65,6 +65,7 @@ class FakeEngine:
                     "delivered_by_carrier": {"district_heating": 1000.0 + index},
                     "scalars": {"space_heating_demand_kwh": 1200.0},
                     "units": {},
+                    "energy_class": {"etal_kwh_m2": 98.5, "letter": "D", "uses": ["space_heating", "hot_water"]},
                 }
             records.append(
                 CaseRecord(
