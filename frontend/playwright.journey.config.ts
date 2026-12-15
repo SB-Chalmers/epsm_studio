@@ -24,5 +24,6 @@ export default defineConfig({
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  // Screenshots for the guides are taken at twice the pixel density.
+  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], ...(process.env.STUDIO_JOURNEY_SCREENSHOTS ? { deviceScaleFactor: 2 } : {}) } }],
 });

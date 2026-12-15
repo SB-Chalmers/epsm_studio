@@ -11,7 +11,7 @@ from __future__ import annotations
 import shutil
 import subprocess
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from importlib import metadata
 from pathlib import Path
 from typing import Any, Protocol
@@ -44,6 +44,22 @@ class CaseRecord:
     error: str = ""
     energy: dict[str, Any] | None = None
     bundle: str = ""
+    # What this case changes from the building as it is: per input binding, the
+    # value, or for a construction set the saved construction it came from.
+    parameters: dict[str, Any] = field(default_factory=dict)
+
+
+def parameter_summary(parameters: dict[str, Any]) -> dict[str, Any]:
+    """Keep a case's input values short enough to store and show: a whole
+    construction set becomes the `version_id` of the construction it came from."""
+    summary = {}
+    for binding, value in parameters.items():
+        if isinstance(value, dict):
+            value = {"version_id": value["version_id"]} if isinstance(value.get("version_id"), str) else None
+        elif not isinstance(value, (str, int, float, bool)) and value is not None:
+            value = None
+        summary[binding] = value
+    return summary
 
 
 @dataclass(frozen=True)
@@ -162,6 +178,7 @@ class EpsmWorkflowsEngine:
                     error=error,
                     energy=energy,
                     bundle=bundle,
+                    parameters=parameter_summary(case.get("inputs", {}).get("parameters") or {}),
                 )
             )
         return records

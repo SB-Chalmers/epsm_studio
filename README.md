@@ -36,6 +36,7 @@ Run `npm test` and `npm run build` from `frontend/` to check the application.
 
 ## Documentation
 
+- [Student guide](docs/student-guide.md) and [teacher guide](docs/teacher-guide.md)
 - [How Studio works](docs/architecture.md)
 - [Frontend setup and checks](frontend/README.md)
 - [Backend, API and workers](backend/README.md)
@@ -43,6 +44,7 @@ Run `npm test` and `npm run build` from `frontend/` to check the application.
 - [Design manual](docs/design/README.md)
 - [Detailed guide and contributing](docs/guide.md)
 - [Container images](docs/images.md)
+- [Accessibility](docs/accessibility.md)
 - [Release notes](RELEASE_NOTES.md)
 
 ## How to cite

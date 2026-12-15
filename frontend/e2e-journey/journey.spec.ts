@@ -6,24 +6,36 @@
  * engines, weather and that construction, run it on the workers, check every
  * result, and download the bundle, the CSV and the result files. The project
  * and construction it makes are deleted at the end, also when it fails
- * (set STUDIO_JOURNEY_KEEP=1 to keep them for a look).
+ * (set STUDIO_JOURNEY_KEEP=1 to keep them for a look). With
+ * STUDIO_JOURNEY_SCREENSHOTS=<folder> it saves a screenshot of each step,
+ * which is how the student guide's pictures are made.
  *
  * Sign-in: with STUDIO_STORAGE_STATE, a browser state saved after signing in
  * (SAML); otherwise the development sign-in (`/api/dev/sign-in`, development
  * and test servers only). See docs/deployment/journey-test.md.
  */
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
-import { readFile } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 
 const stamp = new Date().toISOString().slice(0, 16).replace('T', ' ');
-const projectName = `Journey check ${stamp}`;
-const constructionName = `Journey wall ${stamp}`;
+const screenshots = process.env.STUDIO_JOURNEY_SCREENSHOTS;
+// The guide's pictures read better with plain names; both are deleted afterwards either way.
+const projectName = screenshots ? 'Apartment block 1980' : `Journey check ${stamp}`;
+const constructionName = screenshots ? 'Wall with 200 mm stone wool' : `Journey wall ${stamp}`;
 const created: { project?: string; construction?: string } = {};
 
 async function csrf(request: APIRequestContext): Promise<string> {
   const state = await request.storageState();
   const cookie = state.cookies.find(item => item.name === 'csrftoken')?.value;
   return cookie ?? ((await (await request.get('/api/csrf')).json()) as { csrfToken: string }).csrfToken;
+}
+
+async function shot(page: Page, name: string) {
+  if (!screenshots) return;
+  await mkdir(screenshots, { recursive: true });
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: join(screenshots, `${name}.png`) });
 }
 
 async function signIn(page: Page) {
@@ -57,24 +69,32 @@ test('a student goes from a drawn building to downloaded results', async ({ page
     await page.getByRole('button', { name: /Draw your own building/ }).click();
     await page.getByRole('button', { name: 'Hypothetical site', exact: true }).click();
     await page.getByLabel('Project name · required').fill(projectName);
+    await shot(page, '01-new-project');
     await page.getByRole('button', { name: 'Create project and check buildings' }).click();
     await expect(page.getByRole('heading', { name: 'Buildings', exact: true })).toBeVisible();
     created.project = page.url().match(/\/projects\/([^/]+)\//)![1];
+    await shot(page, '02-buildings');
   });
 
   await test.step('make a construction in the Material Database', async () => {
     await page.goto('/materials?tab=construction');
     await page.getByLabel('Category').selectOption('External wall');
-    await page.locator('tbody .table-link').first().click();
+    // A wall of the drawn building's own type and age (a 1980 multi-family
+    // building), so the study's two versions differ only in that wall.
+    await page.locator('tbody tr', { hasText: 'Used in: Multi-family building, Swedish era 3, as built' }).first().locator('.table-link').click();
     await page.getByRole('link', { name: 'Copy and edit' }).click();
     await expect(page.getByText(/^U-value/)).toBeVisible();
     const before = await page.getByText(/^U-value/).textContent();
-    const thickness = page.getByLabel('Thickness (mm)').first();
+    // Thicken the insulation layer (the first layer if none is named as insulation).
+    const layers = page.locator('.study-input', { has: page.getByLabel('Thickness (mm)') });
+    const insulation = layers.filter({ has: page.locator('strong', { hasText: /wool|insulation|cellulose/i }) });
+    const thickness = ((await insulation.count()) ? insulation : layers).first().getByLabel('Thickness (mm)');
     const value = Number(await thickness.inputValue());
     await thickness.fill(String(value + 100));
     await thickness.press('Enter');
     await expect(page.getByText(/^U-value/)).not.toHaveText(before!);
     await page.getByLabel('Name', { exact: true }).fill(constructionName);
+    await shot(page, '03-construction');
     await page.getByRole('button', { name: 'Save construction' }).click();
     await expect(page).toHaveURL(/tab=mine/);
     created.construction = new URL(page.url()).searchParams.get('selected') ?? undefined;
@@ -85,21 +105,27 @@ test('a student goes from a drawn building to downloaded results', async ({ page
     await page.goto(`/studies/new?project=${encodeURIComponent(created.project!)}&intent=compare`);
     await page.getByRole('button', { name: /Compare versions of a building/ }).click();
     await expect(page.getByRole('heading', { name: 'Your question' })).toBeVisible();
-    await page.getByLabel('Study name').fill('Journey check');
+    await page.getByLabel('Study name').fill(screenshots ? 'Thicker wall insulation' : 'Journey check');
     await page.getByLabel('Study name').blur();
+    await shot(page, '04-question');
     await page.getByRole('button', { name: 'Continue to buildings' }).click();
     const building = page.getByRole('checkbox').first();
     await expect(building, 'The drawn building can join a study').toBeEnabled();
     await building.check();
+    await shot(page, '05-buildings');
     await page.getByRole('button', { name: 'Continue to versions' }).click();
     await page.getByRole('checkbox', { name: new RegExp(constructionName) }).check();
     await expect(page.getByRole('status').filter({ hasText: '2 versions of each building' })).toBeVisible();
+    await shot(page, '06-versions');
     await page.getByRole('button', { name: 'Continue to weather' }).click();
     await page.getByLabel('Weather year').selectOption(String(new Date().getFullYear() - 1));
+    await shot(page, '07-weather');
     await page.getByRole('button', { name: 'Continue to simulation engines' }).click();
     await page.getByRole('checkbox', { name: /EnergyPlus/ }).check();
+    await shot(page, '08-engines');
     await page.getByRole('button', { name: 'Continue to outputs' }).click();
     await page.getByRole('button', { name: 'Continue to download' }).click();
+    await shot(page, '09-download');
     const download = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Download study bundle' }).click();
     const bundle = JSON.parse(await readFile(await (await download).path(), 'utf8'));
@@ -115,6 +141,7 @@ test('a student goes from a drawn building to downloaded results', async ({ page
     await expect(status, 'The run finished').toHaveText('Finished. All 4 cases ran.');
     const rows = page.locator('table.study-results tbody tr');
     await expect(rows).toHaveCount(4);
+    await shot(page, '10-results');
     console.log((await rows.allInnerTexts()).map(row => row.replace(/\s+/g, ' ')).join('\n'));
     for (const row of await rows.all()) {
       await expect(row).not.toContainText(/Failed|Not run yet|Not a full year/);

@@ -150,6 +150,7 @@ def case_out(case: RunCase) -> dict:
         "index": case.index,
         "buildingId": case.building_id,
         "scenarioId": case.scenario_id,
+        "parameters": case.parameters,
         "engine": case.engine,
         "weatherId": case.weather_id,
         "status": case.status,

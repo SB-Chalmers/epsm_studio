@@ -5,7 +5,7 @@ import { ArrowLeft, ArrowRight, Download, Play, Plus, RotateCcw, Square, X } fro
 import { EmptyState, Notice, NumberField, PageHeading } from '../components/UI';
 import { downloadStudyBundle, studyBundleFilename } from './bundle';
 import { engineChoices, setEngine, studyEngines, syncEngineSettings } from './engines';
-import { inputMode, inputProblems, MAX_SAMPLES, setInput, setSamples, startingValues, studyInputChoices, studyInputs, studySamples, variantCount, type InputMode, type InputValues, type StudyInput } from './inputs';
+import { findInput, inputMode, inputProblems, MAX_SAMPLES, setInput, setSamples, startingValues, studyInputChoices, studyInputs, studySamples, variantCount, type InputMode, type InputValues, type StudyInput } from './inputs';
 import { outputGroups, outputProblems, resultColumns, setOutput, studyOutputNames, studyOutputs, unavailableBecause, type OutputGroup, type Resolution } from './outputs';
 import { findRecipe } from './recipes';
 import { studioClient } from '../data/client';
@@ -13,7 +13,7 @@ import { ACTIVE, describeRun, runClient, type Run, type RunCase } from '../data/
 import { AUTHORING_UNAVAILABLE, constructionClient, type SavedConstruction } from '../data/constructions';
 import { BUILDING_PARTS, STATES } from '../data/epsmData';
 import { describeBuildingType } from '../domain/catalogueLabels';
-import { chosenConstructions, constructionId, describeConstruction, removeConstruction, setConstruction } from './constructions';
+import { chosenConstructions, CONSTRUCTION_BINDING, constructionId, describeConstruction, removeConstruction, setConstruction } from './constructions';
 import type { Building, Point } from '../domain/types';
 import { buildingChoice, setSubject, studySubjectIds, syncSubjects } from './subjects';
 import type { SavedStudy } from './store';
@@ -361,7 +361,20 @@ function DownloadStep({ study, buildings }: { study: SavedStudy; buildings: Buil
 }
 
 const engineTitle = (id: string) => engineChoices.find(engine => engine.id === id)?.title ?? id;
-const versionTitle = (id: string) => (!id || id === 'baseline' ? 'As it is' : id);
+/** A version as the student set it up: "As it is", or what it changes. */
+export function versionTitle(item: Pick<RunCase, 'scenarioId' | 'parameters'>, saved: SavedConstruction[]): string {
+  if (!item.scenarioId || item.scenarioId === 'baseline') return 'As it is';
+  const changes = Object.entries(item.parameters ?? {}).map(([binding, value]) => {
+    if (binding === CONSTRUCTION_BINDING) {
+      const id = typeof value === 'object' && value !== null ? (value as { version_id?: unknown }).version_id : undefined;
+      return saved.find(construction => construction.id === id)?.name ?? 'Own construction';
+    }
+    const input = findInput(binding);
+    if (!input) return `${binding} ${String(value)}`;
+    return typeof value === 'number' ? `${input.title} ${tenths.format(value)}${input.unit ? ` ${input.unit}` : ''}` : `${input.title} ${String(value)}`;
+  });
+  return changes.length ? changes.join(', ') : item.scenarioId;
+}
 const whole = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 0 });
 const tenths = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 1 });
 
@@ -378,6 +391,14 @@ function ResultsStep({ study, buildings }: { study: SavedStudy; buildings: Build
   const [cases, setCases] = useState<RunCase[]>([]);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [saved, setSaved] = useState<SavedConstruction[]>([]);
+  const usesConstructions = cases.some(item => item.parameters && CONSTRUCTION_BINDING in item.parameters);
+  useEffect(() => {
+    let live = true;
+    // Names for the versions that use the student's own constructions; without them the table says "Own construction".
+    if (usesConstructions && constructionClient) void constructionClient.list().then(found => { if (live) setSaved(found); }, () => undefined);
+    return () => { live = false; };
+  }, [usesConstructions]);
   const latest = runs?.[0] ?? null;
   const active = latest ? ACTIVE.includes(latest.status) : false;
 
@@ -425,7 +446,7 @@ function ResultsStep({ study, buildings }: { study: SavedStudy; buildings: Build
         <thead><tr><th scope="col">Building</th><th scope="col">Version</th><th scope="col">Engine</th>{columns.map(column => <th key={column.name} scope="col">{column.title}</th>)}</tr></thead>
         <tbody>{cases.map(item => <tr key={item.index}>
           <td data-label="Building">{buildingName(item.buildingId)}</td>
-          <td data-label="Version">{versionTitle(item.scenarioId)}</td>
+          <td data-label="Version">{versionTitle(item, saved)}</td>
           <td data-label="Engine">{engineTitle(item.engine)}</td>
           {item.status === 'succeeded' ? columns.map(column => <td key={column.name} data-label={column.title}>{resultValue(item, column.name)}</td>)
             : <td data-label="Result" colSpan={columns.length}>{item.status === 'failed' ? `Failed: ${item.error || 'no reason given'}` : 'Not run yet'}</td>}

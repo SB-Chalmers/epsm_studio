@@ -69,6 +69,6 @@ export function OwnConstructions({ selectedId, onSelect }: { selectedId: string 
         <button type="button" className="pc-button" onClick={() => void remove(selected)}><Trash2 size={14}/>Delete</button>
       </div>
       {problem && <Notice tone="danger">{problem}</Notice>}
-    </ResponsiveInspector> : <aside className="record-inspector empty-inspector"><h2>Your own constructions.</h2><p>Select one to rename or delete it.</p></aside>}
+    </ResponsiveInspector> : <aside className="record-inspector empty-inspector" aria-label="Details"><h2>Your own constructions.</h2><p>Select one to rename or delete it.</p></aside>}
   </div>;
 }

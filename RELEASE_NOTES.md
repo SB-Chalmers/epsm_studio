@@ -15,6 +15,12 @@ Studio now saves work on a server and runs studies with the EPSM packages.
   notebook shows each run's status and results. Results download as CSV
   (delivered energy in kWh per year) or as the saved evaluation bundles. Failed
   and unfinished cases can be retried (#96, #100).
+- **Guides and accessibility.** A [student guide](docs/student-guide.md) and a
+  [teacher guide](docs/teacher-guide.md). Results name each version ("As it is",
+  the construction's name or the input value) instead of an internal ID. An
+  automated accessibility check runs on every journey page, and a full-journey
+  test runs after each deploy (#128, #135, #136, #137).
+- **Worker image.** EnergyPlus 24.2 is now part of the worker image (#129).
 - **Demo mode.** The frontend still runs on its own with example data saved in
   the browser. It no longer simulates runs (#77, #85).
 - **Delivery.** Frontend, backend and worker images are published to ghcr.io on
