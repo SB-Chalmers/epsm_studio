@@ -30,7 +30,8 @@ Studio now saves work on a server and runs studies with the EPSM packages.
   you draw as you edit it and shows its footprint area, floor area and volume,
   or Core's reason for refusing the outline. An outline Core accepts is one a
   study can run (#55).
-- **Worker image.** EnergyPlus 24.2 is now part of the worker image (#129).
+- **Worker image.** EnergyPlus 24.2 is now part of the worker image (#129). It is the
+  official re-release of 24.2.0 (build 94a887817b), the build every EPSM package uses (#187).
 - **Many students at once.** Long runs take turns with waiting runs every
   2 minutes (`STUDIO_RUN_SLICE_SECONDS`), oversized studies are refused before
   they are prepared, progress is saved per case, and run files are deleted with
