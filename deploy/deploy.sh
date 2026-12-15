@@ -28,9 +28,11 @@ if [ "$version" != "-" ]; then
   cp -p "$env_file" "$env_file.previous"
   for image in frontend backend worker; do
     ref="ghcr.io/sb-chalmers/epsm-studio-$image:$version"
-    digest=$(docker buildx imagetools inspect "$ref" --format '{{json .Manifest}}' |
-      sed -n 's/.*"digest":"\(sha256:[0-9a-f]\{64\}\)".*/\1/p' | head -n 1)
-    [ -n "$digest" ] || { echo "No digest found for $ref"; exit 1; }
+    digest=$(docker buildx imagetools inspect "$ref" --format '{{.Manifest.Digest}}')
+    case $digest in
+      sha256:*) ;;
+      *) echo "No digest found for $ref"; exit 1 ;;
+    esac
     variable=$(echo "STUDIO_${image}_IMAGE" | tr '[:lower:]' '[:upper:]')
     sed -i "s|^$variable=.*|$variable=ghcr.io/sb-chalmers/epsm-studio-$image@$digest|" "$env_file"
     echo "$variable=ghcr.io/sb-chalmers/epsm-studio-$image@$digest"
