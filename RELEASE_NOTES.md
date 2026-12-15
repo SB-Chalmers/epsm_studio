@@ -79,6 +79,10 @@ Studio now saves work on a server and runs studies with the EPSM packages.
   with its hot-water assumption, with fresh screenshots (#180). The journey
   tests now delete what they made on an HTTPS server too; before, Django's
   Referer check refused the delete silently (#183).
+- **Second accessibility pass.** On a phone, result cards no longer cut off
+  their right-hand column; each package's *Its measures* link names its
+  package for screen readers; a finished package run says every package ran
+  (#185).
 
 ## 0.3.0 and earlier
 
