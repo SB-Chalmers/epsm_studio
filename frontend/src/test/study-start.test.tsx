@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { createStudyStore } from '../study/store';
 import { STUDY_OUTPUTS } from '../study/document';
+import { RC_SETTINGS } from '../study/engines';
 import { recipesFor, studyRecipes } from '../study/recipes';
 
 const { memory, storage } = vi.hoisted(() => {
@@ -31,6 +32,8 @@ import { StartStudyPage } from '../study/StartStudyPage';
 import { StudyNotebookPage } from '../study/StudyNotebookPage';
 import { studyStore } from '../study/studyStore';
 
+const RC = { epsm_rc: { settings: RC_SETTINGS } };
+
 function Where() { const location = useLocation(); return <output data-testid="where">{location.pathname}{location.search}</output>; }
 function renderAt(path: string) {
   return render(<MemoryRouter initialEntries={[path]}><Routes>
@@ -48,9 +51,9 @@ describe('study store', () => {
     let n = 0;
     const store = createStudyStore(storage, () => new Date(`2026-11-30T08:0${n}:00Z`), () => `id${++n}`);
     const first = await store.create('p1', 'compare');
-    expect(first.document.workflow).toEqual({ format: 'epsm-workflow/1', template: 'comparative', baseline: true, sampling: { method: 'grid' }, outputs: STUDY_OUTPUTS });
+    expect(first.document.workflow).toEqual({ format: 'epsm-workflow/1', template: 'comparative', baseline: true, sampling: { method: 'grid' }, outputs: STUDY_OUTPUTS, engine_settings: RC });
     const assess = await store.create('p1', 'assess');
-    expect(assess.document.workflow).toEqual({ format: 'epsm-workflow/1', template: 'lhs', sampling: { method: 'explicit' }, outputs: STUDY_OUTPUTS });
+    expect(assess.document.workflow).toEqual({ format: 'epsm-workflow/1', template: 'lhs', sampling: { method: 'explicit' }, outputs: STUDY_OUTPUTS, engine_settings: RC });
     expect((await store.list('p1')).map(s => s.id)).toEqual(['id2', 'id1']);
     expect(await store.list('p2')).toEqual([]);
     await store.save({ ...first, document: { ...first.document, metadata: { name: 'Renamed' } } });
