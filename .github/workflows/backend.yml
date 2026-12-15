@@ -8,6 +8,7 @@ name: Backend checks
     - main
     paths:
     - backend/**
+    - frontend/package.json
     - worker/epsm-packages.json
     - .github/workflows/backend.yml
 permissions:

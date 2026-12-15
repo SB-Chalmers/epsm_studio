@@ -236,3 +236,12 @@ def test_weather_stand_in_replaces_every_weather_request(monkeypatch, settings, 
         EpsmWorkflowsEngine().prepare(document, tmp_path / "run")
     assert seen["weather"] == [{"id": "smhi-2024", "request": {"kind": "epw", "path": "/data/gbg.epw"}}]
     assert document["workflow"]["weather"][0]["request"] == request
+
+
+def test_a_finished_run_logs_an_event_with_its_run(django_capture_on_commit_callbacks, caplog):
+    client = signed_in()
+    with caplog.at_level("INFO", logger="runs.runner"):
+        run = start(client, new_study(client, cases=["ok"]), django_capture_on_commit_callbacks)
+    [record] = [r for r in caplog.records if getattr(r, "epsm_event", None) == "studio.run.ended"]
+    assert record.epsm_context == {"run_id": run["id"]}
+    assert record.epsm_details == {"status": "completed", "cases_total": 1, "cases_succeeded": 1}
