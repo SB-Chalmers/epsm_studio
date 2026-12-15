@@ -195,14 +195,6 @@ def to_epsm(document: dict[str, Any]) -> list:
     return packages
 
 
-def options(document: dict[str, Any]) -> dict[str, Any]:
-    value = block(document) or {}
-    return {
-        "period": value.get("period_years", DEFAULT_PERIOD_YEARS),
-        "discount_rate": value.get("discount_rate", DEFAULT_DISCOUNT_RATE),
-    }
-
-
 def package_ids(document: dict[str, Any], names: dict[str, str] | None = None) -> dict[tuple[str, int], str]:
     """Data package id per (package name, stage), for standard packages and stages.
 
