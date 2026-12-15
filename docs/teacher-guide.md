@@ -9,10 +9,36 @@ building to downloaded results.
 Studio lets students ask energy questions about buildings without writing
 code: draw a building or pick one on a map, compare versions of it (their own
 wall, air tightness, orientation, window properties), vary inputs over a
-range, or test how uncertain inputs spread the result. The EPSM packages do
+range, test how uncertain inputs spread the result, or compare renovation
+packages for energy, climate impact and cost over a period. The EPSM packages do
 all the modelling, the same packages researchers use from Python. Two engines
 calculate every case: EPSM RC, a fast simplified hourly model
 (ISO 52016-1), and EnergyPlus, a detailed whole-building simulation.
+
+## A ready-made example for the first lesson
+
+Share this link with the class (with your Studio address in front):
+
+```text
+https://<Studio address>/examples/renovation-packages
+```
+
+Each student who opens it, after signing in, gets their own copy of a
+project with a three-storey 1980 apartment block in Gothenburg and a study,
+*Which renovation package pays off?*, already set up: EPSM Data's Envelope,
+Heat pump and Deep renovation packages, plus the envelope now and a heat pump
+ten years later, with last year's weather and EPSM RC. It opens at **Run and
+results** with every step done, so students press **Run study** and have
+results in about a minute. **Open the teaching example** on Home does the
+same. Opening the link again goes back to the same project instead of making
+another copy.
+
+![Home with the teaching example card](assets/guide/teaching-example.webp)
+
+![The teaching example opened at Run and results, ready to run](assets/guide/teaching-example-ready.webp)
+
+It is an ordinary project, so a good first exercise is to change one thing
+(another package, a later second stage, a longer period) and run it again.
 
 ## Setting up a course assignment
 
@@ -27,16 +53,20 @@ workspace. A brief that works well names:
 - **The question.** For example: "How much does 200 mm of extra wall
   insulation lower the heating demand of a 1980 apartment block, and how does
   that compare with changing the windows?"
-- **The study type.** *Compare versions* for a few chosen alternatives, *Vary
-  inputs over a range* for "which input matters most", *Test uncertain inputs*
-  for "how sure are we".
+- **The study type.** *Compare versions* for a few chosen alternatives,
+  *Compare renovation packages* for energy, climate impact and cost of whole
+  renovations (also in stages), *Vary inputs over a range* for "which input
+  matters most", *Test uncertain inputs* for "how sure are we".
+- **The municipality**, if the brief asks for energy classes. Studio picks it
+  from the site's location and students can change it on the project page.
 - **The weather year**, so that results are comparable between students.
 - **What to hand in.** The study bundle (Download step) holds the whole study
   set-up in one file. The results CSV holds the numbers. Ask for both, plus the
   student's own reading of the results.
 
 Try the brief yourself first, with your own account. Studio checks every input
-as students enter it, but a brief that asks for something Studio can't do
+as students enter it, marks each study step as done or still needing
+something, and lists what is missing before a study can run. A brief that asks for something Studio can't do
 (an output an engine doesn't calculate, a construction from another building
 type) is easier to fix before the course starts.
 
@@ -59,7 +89,15 @@ minute or two; a range study with hundreds of samples takes longer, and many
 students starting large studies at once share the same workers. Keep course
 studies small, or ask the Studio administrators ahead of a large class.
 
-## The teaching example
+### The assumptions behind a run
+
+The Material Database's **Reference data** view shows what a run assumes
+beyond materials: operating profiles (Sveby), ventilation and heating
+systems, the renovation cost model and cost index, service lives, end-of-life
+factors, energy carrier scenarios and Boverket's energy-class rules, each with
+its sources. Point students there when they ask where a number comes from.
+
+## The epsm_studies worked example
 
 Each epsm_studies release includes a worked example,
 `epsm-studies-teaching-example-renovation-paired-<version>.zip`, on the
@@ -99,10 +137,21 @@ Make sure students read results as model results:
 - **A typical building, not a real one.** Constructions, heating systems and
   use come from the EPSM Data archetype for the building type and age. A real
   building of that age can differ a lot.
-- **What is included.** Space heating demand, and delivered energy for space
-  heating and ventilation fans. Domestic hot water, household electricity and
-  latent cooling are not simulated. An output that an engine can't calculate
-  shows as *Not available*, never as zero.
+- **What is included.** The engines simulate space heating demand, and
+  delivered energy for space heating and ventilation fans. The **energy
+  class** adds domestic hot water, from the typical use for the building type,
+  and assumes it is heated by the same system and energy carrier as the space
+  heating; a building with a separate electric water heater would get a
+  different number. Cooling and lighting in shared spaces are left out, so a
+  real energy declaration can come out one class worse. Household electricity
+  and latent cooling are not simulated. The energy class is an estimate from
+  the simulated year, not an energy declaration. An output that an engine
+  can't calculate shows as *Not available*, never as zero.
+- **Package results.** Climate impact and costs are totals over the study's
+  period; costs are in SEK at 2024 prices, without VAT, and future costs are
+  discounted (3 % a year, real, unless the student changes it). A value EPSM
+  could not count reads *Not known* and a row's **Notes** say what it leaves
+  out: read those rows as incomplete, not as zero.
 - **One weather year.** A single measured year can be warmer or colder than
   usual; typical years hide a wide spread between years.
 

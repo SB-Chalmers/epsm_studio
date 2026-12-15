@@ -81,9 +81,14 @@ STUDIO_URL=http://localhost:8080 npm run test:journey
 ```
 
 Set `STUDIO_JOURNEY_SCREENSHOTS=<folder>` to save a screenshot of each step at
-twice the pixel density, with plain example names. That is how the pictures in
-the [student guide](../student-guide.md) are made: convert them to WebP into
-`docs/assets/guide/` after a change to the journey.
+twice the pixel density, with plain example names, plus a few extra pages for
+the guides (the project's municipality, a study that still needs something,
+Reference data, the package step and its results). That is how the pictures
+in the [student guide](../student-guide.md) and [teacher
+guide](../teacher-guide.md) are made: convert them to WebP into
+`docs/assets/guide/` after a change to the journey. The two
+`teaching-example` pictures are of Home's teaching example card and the
+example it opens.
 
 Set `STUDIO_JOURNEY_KEEP=1` to keep the project and construction for a look
 afterwards. Playwright writes screenshots of a failure to
