@@ -1,0 +1,30 @@
+# Release notes
+
+## Unreleased
+
+Studio now saves work on a server and runs studies with the EPSM packages.
+
+- **Sign-in and saved work.** Sign in with your organisation's SAML identity.
+  Projects, studies and display settings are saved with your account on the
+  Studio server (#93, #94, #95).
+- **Study journey.** Start a study with one choice and follow a short notebook:
+  buildings, weather, simulation engines, versions and varied inputs for Compare
+  and Explore studies. Download the study as a bundle at any point
+  (#51, #52, #54, #82, #98, #104, #105).
+- **Runs and results.** A study runs on workers through EPSM Workflows. The study
+  notebook shows each run's status and results. Results download as CSV
+  (delivered energy in kWh per year) or as the saved evaluation bundles. Failed
+  and unfinished cases can be retried (#96, #100).
+- **Demo mode.** The frontend still runs on its own with example data saved in
+  the browser. It no longer simulates runs (#77, #85).
+- **Delivery.** Frontend, backend and worker images are published to ghcr.io on
+  release tags. Server compose files, a deploy script, a smoke test and runbooks
+  for install, upgrade, cutover and rollback are in `deploy/` and
+  `docs/deployment/` (#83, #101, #102, #109, #111).
+- **Wording.** Plain language across Studio, and Material Database values shown
+  with labels and units (#79, #80).
+
+## 0.3.0 and earlier
+
+Earlier versions were frontend prototypes. Their notes are on the
+[GitHub releases](https://github.com/SB-Chalmers/epsm_studio/releases).
