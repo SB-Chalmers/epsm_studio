@@ -438,7 +438,9 @@ function ResultsStep({ study, buildings }: { study: SavedStudy; buildings: Build
   }
   const buildingName = (id: string) => buildings.find(building => building.id === id)?.name ?? id;
   const columns = resultColumns(latest?.outputs ?? studyOutputNames(study.document));
-  const rated = cases.some(item => item.energyClass);
+  // The column appears only when some case has a class; otherwise one note says why.
+  const rated = cases.some(item => item.energyClass && !('unavailable' in item.energyClass));
+  const unrated = [...new Set(cases.flatMap(item => item.energyClass && 'unavailable' in item.energyClass ? [item.energyClass.unavailable] : []))];
   return <div className="study-fields">
     <div className="study-run">
       {latest ? <p role="status">{describeRun(latest)}</p> : <p>This study has not run yet.</p>}
@@ -451,6 +453,7 @@ function ResultsStep({ study, buildings }: { study: SavedStudy; buildings: Build
     {error && <Notice tone="danger">{error}</Notice>}
     {cases.length > 0 && latest && <>
       <p className="pc-help">Results of the latest run, for the whole year: one column per output the study records.</p>
+      {!rated && unrated.length > 0 && <p className="pc-help">Energy class: not available. {unrated.join(' ')}</p>}
       <div className="pc-table-wrap"><table className="pc-table study-results">
         <thead><tr><th scope="col">Building</th><th scope="col">Version</th><th scope="col">Engine</th>{columns.map(column => <th key={column.name} scope="col">{column.title}</th>)}{rated && <th scope="col">Energy class</th>}</tr></thead>
         <tbody>{cases.map(item => <tr key={item.index}>

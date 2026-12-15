@@ -90,4 +90,15 @@ describe('the run and results step', () => {
     expect(screen.getByText(/not an energy declaration/)).toBeInTheDocument();
     expect(screen.getByText(/hot water is heated by the same system and energy carrier as the space heating/)).toBeInTheDocument();
   });
+
+  it('leaves out the energy class column when no case has a class, and says why once', async () => {
+    server.runs = [run('completed', { reason: '' })];
+    const reason = "Choose the site's municipality on the project page to see the energy class.";
+    const base = { buildingId: 'b1', engine: 'epsm_rc', weatherId: 'smhi-2024', status: 'succeeded' as const, error: '', values: { delivered_energy: 12000 }, annualDeliveredEnergyKwh: 12000, missing: [], deliveredByCarrierKwh: {}, complete: true, boundary: 'space_heating_and_fans', hasFiles: false, energyClass: { unavailable: reason } };
+    server.cases = [{ ...base, index: 0, scenarioId: 'baseline' }, { ...base, index: 1, scenarioId: 'baseline', engine: 'energyplus' }];
+    renderResults();
+    const rows = await screen.findAllByRole('row');
+    expect(rows[0]).not.toHaveTextContent('Energy class');
+    expect(screen.getAllByText(new RegExp(reason.replace(/[.']/g, '.'))).length).toBe(1);
+  });
 });
