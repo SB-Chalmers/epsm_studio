@@ -7,7 +7,7 @@ Each bundle must
 - validate against the published study schema: epsm_studies' envelope composed
   with epsm_workflows' generated workflow schema;
 - load with ``StudySpec.from_dict`` and ``WorkflowSpec.from_dict``;
-- pass ``WorkflowSpec.validate()`` with no diagnostics other than inputs that
+- pass ``WorkflowSpec.check()`` with no diagnostics other than inputs that
   are resolved when a run starts (buildings and weather).
 """
 
@@ -27,7 +27,7 @@ def problems(bundle: dict, validator: jsonschema.protocols.Validator) -> list[st
     if found:
         return found
     StudySpec.from_dict(bundle)
-    report = WorkflowSpec.from_dict(bundle["workflow"]).validate()
+    report = WorkflowSpec.from_dict(bundle["workflow"]).check()
     return [
         f"workflow: {item['code']}: {item.get('message', '')}"
         for item in report["diagnostics"]
