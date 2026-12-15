@@ -4,7 +4,7 @@ import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Download, Play, Plus, RotateCcw, Square, X } from 'lucide-react';
 import { EmptyState, Notice, PageHeading } from '../components/UI';
 import { downloadStudyBundle, studyBundleFilename } from './bundle';
-import { engineChoices, setEngine, studyEngines } from './engines';
+import { engineChoices, setEngine, studyEngines, syncEngineSettings } from './engines';
 import { inputMode, inputProblems, MAX_SAMPLES, setInput, setSamples, startingValues, studyInputChoices, studyInputs, studySamples, variantCount, type InputMode, type InputValues, type StudyInput } from './inputs';
 import { findRecipe } from './recipes';
 import { studioClient } from '../data/client';
@@ -62,7 +62,7 @@ export function StudyNotebookPage() {
       const current = project?.buildings ?? [];
       setBuildings(current);
       setLocation(project?.location ?? null);
-      const synced = syncWeather(syncSubjects(found.document, current), project?.location);
+      const synced = syncEngineSettings(syncWeather(syncSubjects(found.document, current), project?.location));
       setStudy(synced === found.document ? found : await studyStore.save({ ...found, document: synced }));
     }
     open().catch((e: unknown) => { if (live) setError(e instanceof Error ? e.message : 'The study could not be opened.'); });
@@ -177,7 +177,7 @@ function EnginesStep({ study, onChange }: { study: SavedStudy; onChange: (change
       const last = on && chosen.length === 1;
       return <label key={engine.id} className="study-option">
         <input type="checkbox" checked={on} disabled={last} onChange={event => void onChange(document => setEngine(document, engine.id, event.target.checked))}/>
-        <span><strong>{engine.title}</strong><small>{engine.description}</small></span>
+        <span><strong>{engine.title}</strong><small>{engine.description}</small>{engine.leavesOut && <small>{engine.leavesOut}</small>}</span>
       </label>;
     })}
     <p className="pc-help">A study needs at least one engine.</p>

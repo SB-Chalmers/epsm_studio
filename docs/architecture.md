@@ -52,6 +52,11 @@ it in the Python packages.
    buildings), `prepare()` and then runs each case with
    `epsm_workflows.execution`. It records progress and one `RunCase` row per
    case, with its energy summary and evaluation bundle.
+   EPSM RC refuses to run without explicit settings, so a study that uses it
+   carries `engine_settings.epsm_rc`: RC's `epsm_rc_5r1c_v1` policy with the
+   same acknowledgements as the epsm_workflows campaign (unlimited supply
+   airflow, the conductance-multiplier ground, no self-shadowing). The engines
+   step says what that leaves out.
 3. The frontend polls the run and shows one row per building, version and engine:
    heating demand and delivered energy, plus CSV and result-file downloads.
 
@@ -70,9 +75,6 @@ separate compose projects on one server, with no shared state. See
 
 - A run with real SMHI weather and the worker image has not completed end to
   end. It needs a published worker image and network access to SMHI.
-- Window U-value and window-to-wall ratio inputs are left out until
-  epsm_workflows applies them to record-assembled buildings
-  (SB-Chalmers/epsm_workflows#66).
 - Delivered energy stays incomplete for mechanically ventilated buildings until
   record models get fan power (SB-Chalmers/epsm#142).
 - The Boverket energy class (#24) is not scoped yet.

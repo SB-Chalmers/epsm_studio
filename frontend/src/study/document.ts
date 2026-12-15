@@ -4,6 +4,8 @@
  * epsm_workflows `epsm-workflow/1` document. Studio writes only the fields a
  * student has chosen; the packages fill their own defaults and validate.
  */
+import { syncEngineSettings } from './engines';
+
 export type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 export type JsonRecord = { [key: string]: Json };
 
@@ -51,13 +53,13 @@ export const STUDY_OUTPUTS: JsonRecord[] = [
 
 /** Start a study with only the student's choices; everything else stays package defaults. */
 export function newStudyDocument({ name, question = '', template }: NewStudy): StudyDocument {
-  return {
+  return syncEngineSettings({
     format: 'epsm-study-spec/1',
     metadata: { name },
     protocol: { question },
     workflow: { format: 'epsm-workflow/1', template, ...structuredClone(TEMPLATE_START[template]), outputs: structuredClone(STUDY_OUTPUTS) },
     reporting: {},
-  };
+  });
 }
 
 /** Throw if a value can't be written as plain JSON (for example NaN, Infinity or undefined). */
