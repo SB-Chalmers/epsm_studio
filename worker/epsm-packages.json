@@ -1,13 +1,13 @@
 {
-  "comment": "EPSM packages in the worker image: dev revisions of 15 Dec 2026 (evening), after core#206 (faster prepare) and the D13 renames (WorkflowSpec.check), tested together locally with EnergyPlus 24.2 and epsm_rc through the journey test and the classroom load test (studio#142). Update all of them together. epsm_workflows moved to 857d42f (workflows#107, renovation section) for package studies (studio#151). epsm_data moved to 1d069d6 (data#196, municipality boundaries) so projects get a municipality from their location (studio#170).",
+  "comment": "EPSM packages in the worker image: the dev heads of 15 Dec 2026, 23:10 UTC, tested together locally with EnergyPlus 24.2 and epsm_rc through the journey test. Update all of them together. They include epsm#219 (a period given as a number of years starts in 2027, so package studies without stages get replacement carbon, carbon total and global cost; studio#176) and the D13 rename WorkflowSpec.validate() -> check(cases=False) (studio#145). After a change, rerun scripts/export_output_catalogue.py, scripts/update_data_catalogue.py and scripts/update_municipalities.py.",
   "packages": {
-    "epsm": "20bffbc3143852acda01d8ff5dfab245215f28b9",
-    "epsm_data": "1d069d62a3a8826202be725b0e17758e8728add6",
-    "epsm_core": "8f1455ee84864c008bb57efa79eb9e58bb6b439d",
-    "epsm_rc": "9acbbffb01a20e52d69b4a3c5d6c7b1f6ab626b4",
-    "epsm_lca": "80937d9df0c0ab67cb94c927df85bb124868b2ae",
-    "epsm_db": "c80bc6d5da2fd516fe5a87b1048d8da7d1de677c",
-    "epsm_workflows": "857d42ff7c07d0755ba48053268e01fbaa2c74bb",
+    "epsm": "63e7cd3d7479eeef86256de8f362248e28ee1676",
+    "epsm_data": "c969b71002710f10ac8a2224ad7e2acd3989fc4c",
+    "epsm_core": "6c1573d255155b106b70d7e1684cb4ca3d08427c",
+    "epsm_rc": "2bbdfc72c42aa354830ea476d3af9f55b429ac8d",
+    "epsm_lca": "908bf628c0d244cb54050dad01f2ca2540802992",
+    "epsm_db": "2e361dba5f887f12542d578ba60f78c2cc60b294",
+    "epsm_workflows": "618eb3e2575a3513cf877d80c7dccb250e9bedeb",
     "smhi2epw": "73c8e62330e7d8e011c970e835e07a1d7c8b073f"
   }
 }

@@ -1,6 +1,6 @@
 {
  "epsm_data_version": "0.9.0rc2",
- "source_revision": "1d069d62a3a8826202be725b0e17758e8728add6",
+ "source_revision": "c969b71002710f10ac8a2224ad7e2acd3989fc4c",
  "note": "Archetype.envelope_u_values: ground and basement parts are the material layers only, without the soil.",
  "archetypes": {
   "mf_se01": {
