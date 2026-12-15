@@ -35,7 +35,7 @@ Keep the real files outside the repository, readable only by the deploy user
 | `DJANGO_SECRET_KEY`, `POSTGRES_PASSWORD` | Generated per environment |
 | `STUDIO_SAML_IDP_METADATA` | The identity provider's metadata URL |
 | `STUDIO_SAML_FORM_ACTION` | The identity provider's address, allowed in the page's form-action policy |
-| `STUDIO_SECRETS_DIR` | A host directory holding `saml.key` and `saml.crt` |
+| `STUDIO_SECRETS_DIR` | A host directory holding `saml.key` and `saml.crt`, owned by uid 10001 (the containers' user) |
 | `STUDIO_WORKERS` | Worker containers (default 1); see [sizing](cutover.md#sizing-the-workers) |
 | `STUDIO_WORKER_CONCURRENCY` | Runs each worker container carries out at once |
 
@@ -84,7 +84,10 @@ results and downloads), run the [journey test](journey-test.md) from your own
 machine after an upgrade.
 
 **First install.** Copy the env template (see above), fill it in, create the
-secrets directory with `saml.key` and `saml.crt`, then run `deploy.sh`.
+secrets directory with `saml.key` and `saml.crt` (owned by uid 10001, the user
+the backend and worker run as: `sudo chown -R 10001:10001 <dir>`), then run
+`deploy.sh`. To rehearse an install on your own machine first, see
+[rehearsal.md](rehearsal.md).
 
 **Upgrade.** Run `deploy.sh` with the new version. Read the release notes
 first: they say when a release changes the database.

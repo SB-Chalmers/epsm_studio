@@ -62,6 +62,12 @@ Studio now saves work on a server and runs studies with the EPSM packages.
 - **Compare renovation packages.** A new Compare study runs each building as it
   is and with EPSM Data's packages, the student's own measures or a renovation
   in stages, and shows energy, climate impact, cost and payback (#151).
+- **Server day rehearsed.** The cutover runbook was run end to end with SAML
+  sign-in and real runs, and now starts with a copy-paste checklist of every
+  command for the VM. The rehearsal fixed the frontend image build, made the
+  SAML key readable by the containers and added the SAML metadata to the smoke
+  test. Release verification builds all three images. To rehearse on your own
+  machine, see docs/deployment/rehearsal.md (#178).
 
 ## 0.3.0 and earlier
 

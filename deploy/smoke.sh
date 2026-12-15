@@ -29,5 +29,6 @@ check() {
 check "backend is up"            /api/health  '"status"'
 check "database and migrations"  /api/ready   '"ready"'
 check "sign-in options"          /api/sign-in '"saml"'
+check "SAML metadata and key"    /saml2/metadata/ 'EntityDescriptor'
 check "frontend"                 /            '<div id="root">'
 echo "Studio at $base passed the smoke test."
