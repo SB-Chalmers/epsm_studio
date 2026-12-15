@@ -201,7 +201,9 @@ test('catalogue search, construction layers and the mobile inspector support key
   await page.reload();
   await expect(drawer).toBeVisible();
   await expect(drawer.getByRole('heading', { name: 'Construction layers' })).toBeVisible();
-  await drawer.getByRole('button', { name: 'Close record' }).click();
+  // On a phone the dialog has one close control (#160).
+  await expect(drawer.getByRole('button', { name: 'Close record' })).toBeHidden();
+  await drawer.getByRole('button', { name: 'Close inspector' }).click();
   await expect(drawer).toHaveCount(0);
   const size = await page.evaluate(() => ({ width: innerWidth, scrollWidth: document.documentElement.scrollWidth }));
   expect(size.scrollWidth).toBeLessThanOrEqual(size.width);

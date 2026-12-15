@@ -24,3 +24,21 @@ html,body,#root{margin:0;min-height:100%;background:#fbfbf9}body{min-width:320px
 .epsm-pocket-cad .responsive-inspector-dialog::backdrop { background: #272b2b55; }
 .epsm-pocket-cad .record-id{font-family:var(--epsm-font-mono,ui-monospace,monospace);font-size:10px;color:var(--epsm-color-muted);overflow-wrap:anywhere}
 .epsm-pocket-cad .package-steps{padding-left:18px;margin:12px 0;font-size:11px;line-height:1.6}.epsm-pocket-cad .package-steps>li{margin-bottom:10px}.epsm-pocket-cad .package-steps ul{padding-left:14px;margin:4px 0 0}.epsm-pocket-cad .building-parts{font-size:11px;margin:12px 0}.epsm-pocket-cad .building-parts td:last-child{text-align:right;white-space:nowrap}.epsm-pocket-cad .building-parts .table-link{text-align:left}.epsm-pocket-cad .record-basis{font-size:11px;line-height:1.7;margin:18px 0;color:var(--epsm-color-muted)}.epsm-pocket-cad .record-basis summary{cursor:pointer;color:var(--epsm-color-text)}
+.epsm-pocket-cad .pager{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0;font-size:12px;color:var(--epsm-color-muted)}
+@media(min-width:641px){.epsm-pocket-cad .catalogue-layout>.record-inspector{position:sticky;top:84px;align-self:start;max-height:calc(100vh - 110px);overflow-y:auto}}
+@media(max-width:640px){
+.epsm-pocket-cad .section-tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
+.epsm-pocket-cad .section-tabs .pc-tab{flex:0 0 auto;white-space:nowrap}
+.epsm-pocket-cad .catalogue-layout .pc-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.epsm-pocket-cad .catalogue-layout .pc-table,.epsm-pocket-cad .catalogue-layout .pc-table tbody,.epsm-pocket-cad .catalogue-layout .pc-table tr,.epsm-pocket-cad .catalogue-layout .pc-table th,.epsm-pocket-cad .catalogue-layout .pc-table td{display:block;width:100%}
+.epsm-pocket-cad .catalogue-layout .pc-table tr{padding:12px 0;border-bottom:1px solid var(--epsm-color-divider)}
+.epsm-pocket-cad .catalogue-layout .pc-table th,.epsm-pocket-cad .catalogue-layout .pc-table td{padding:2px 0;border:0;white-space:normal;overflow-wrap:anywhere}
+.epsm-pocket-cad .catalogue-layout .pc-table td{font-size:11px;color:var(--epsm-color-muted)}
+.epsm-pocket-cad .catalogue-layout .pc-table .table-link{text-align:left;white-space:normal;display:block}
+.epsm-pocket-cad .catalogue-layout .pc-table .cell-detail{white-space:normal;display:block}
+.epsm-pocket-cad .catalogue-layout .pc-table caption{display:block;width:100%;text-align:left}
+.epsm-pocket-cad .catalogue-layout .pc-table-wrap{overflow-x:visible}
+.epsm-pocket-cad .catalogue-layout .pc-table{min-width:0}
+.epsm-pocket-cad .responsive-inspector-dialog .record-close{display:none}
+.epsm-pocket-cad .pager{flex-wrap:wrap;justify-content:center}
+}
