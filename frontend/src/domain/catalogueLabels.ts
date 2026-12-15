@@ -12,10 +12,22 @@ const valueLabels: Record<string, ValueLabel> = {
   conductivity: { label: 'Thermal conductivity', unit: 'W/(m·K)' },
   density: { label: 'Density', unit: 'kg/m³' },
   specificHeat: { label: 'Specific heat capacity', unit: 'J/(kg·K)' },
+  specific_heat: { label: 'Specific heat capacity', unit: 'J/(kg·K)' },
+  solar_absorptance: { label: 'Share of sunlight absorbed', percent: true },
+  thermal_absorptance: { label: 'Thermal emissivity' },
+  visible_absorptance: { label: 'Share of visible light absorbed', percent: true },
   uValue: { label: 'U-value', unit: 'W/(m²·K)' },
+  u_value: { label: 'U-value', unit: 'W/(m²·K)' },
+  window_u_w_m2k: { label: 'Window U-value', unit: 'W/(m²·K)' },
   insulationMm: { label: 'Added insulation', unit: 'mm' },
+  thicknessMm: { label: 'Total thickness', unit: 'mm' },
   shgc: { label: 'Solar heat gain (g-value)' },
+  vt: { label: 'Share of visible light let through', percent: true },
   recovery: { label: 'Heat recovery', percent: true },
+  sensible_recovery_effectiveness: { label: 'Heat recovery', percent: true },
+  mechanical_vent_l_s_m2: { label: 'Mechanical ventilation', unit: 'L/(s·m²) of floor' },
+  seasonal_cop: { label: 'Seasonal coefficient of performance (COP)' },
+  serviceLifeYears: { label: 'Service life', unit: 'years' },
 };
 
 /** A value with its plain label and unit, for example "Thermal conductivity: 0.037 W/(m·K)". */
@@ -29,6 +41,7 @@ export function describeValue(key: string, value: string | number): { label: str
 
 const buildingTypes: Record<string, string> = {
   mf: 'Multi-family building',
+  sf: 'Single-family house',
   office: 'Office building',
   school: 'School',
 };
@@ -38,7 +51,7 @@ const buildingTypes: Record<string, string> = {
  * example "Multi-family building, Swedish era 2". Returns null for anything else.
  */
 export function describeBuildingType(code: string): string | null {
-  const match = /^(mf|office|school)[ _]se\.?(\d{2})$/i.exec(code.trim());
+  const match = /^(mf|sf|office|school)[ _]se\.?(\d{2})$/i.exec(code.trim());
   if (!match) return null;
   return `${buildingTypes[match[1].toLowerCase()]}, Swedish era ${Number(match[2])}`;
 }

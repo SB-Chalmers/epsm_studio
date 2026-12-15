@@ -47,6 +47,16 @@ chose and leaves everything else to the packages:
 The student can download the document as a study bundle at any point and open
 it in the Python packages.
 
+## The Material Database
+
+The Database tab shows EPSM Data's catalogue export (`epsm-catalogue --export`,
+the file EPSM Data attaches to each release) at the worker's epsm_data pin,
+kept in `frontend/src/data/epsm-data-catalogue.json`. Studio keeps EPSM Data's
+IDs, names and values, and adds only plain names for building parts, measure
+types and building-type codes (`frontend/src/data/epsmData.ts`). After changing
+the epsm_data pin, run `scripts/update_data_catalogue.py`; CI checks that the
+file matches the pin.
+
 ## A run
 
 1. The student starts a run. The backend copies the study document into a

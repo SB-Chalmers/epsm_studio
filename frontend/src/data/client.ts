@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 import { openDB } from 'idb';
 import type { Account, DraftPatch, Project, Settings, StudioClient } from '../domain/types';
-import { accounts, catalogue, defaultSettings, sample, seedProjects } from './fixtures';
+import { loadDataCatalogue } from './epsmData';
+import { accounts, defaultSettings, sample, seedProjects } from './fixtures';
 import { createHttpStudioClient } from './httpClient';
 
 export { StudioError } from './errors';
@@ -68,7 +69,7 @@ export function createStudioClient(options: ClientOptions = {}): StudioClient {
     createProject: input => transact(state => { const account = owner(state); if (!input.name.trim()) invalid('Give your project a name.'); const stamp = new Date(now()).toISOString(); const project: Project = { id: uid('project'), ownerId: account.id, name: input.name.trim(), description: input.description ?? '', route: input.route, siteType: input.siteType, createdAt: stamp, updatedAt: stamp, revision: 1, location: copy(input.location ?? sample.location), contextPreset: input.contextPreset ?? 'none', targetBoundary: copy(input.targetBoundary ?? null), contextBoundary: copy(input.contextBoundary ?? null), buildings: copy(input.buildings ?? []), contextBuildings: copy(input.contextBuildings ?? []) }; state.projects.push(project); return project; }),
     updateProject: (id: string, patch: DraftPatch, expectedRevision: number) => transact(state => { const project = projectFor(state, id); if (project.revision !== expectedRevision) throw new StudioError('REVISION_CONFLICT', 'This draft changed in another view. Reload it before saving.'); if (patch.name !== undefined && !patch.name.trim()) invalid('Give your project a name.'); const allowed: DraftPatch = {}; for (const key of ['name', 'description', 'location', 'contextPreset', 'targetBoundary', 'contextBoundary', 'buildings', 'contextBuildings'] as const) if (key in patch) Object.assign(allowed, { [key]: copy(patch[key]) }); Object.assign(project, allowed); project.revision++; touch(project); return project; }),
     deleteProject: id => transact(state => { projectFor(state, id); state.projects = state.projects.filter(item => item.id !== id); }),
-    getCatalogue: () => transact(() => catalogue),
+    getCatalogue: async () => structuredClone((await loadDataCatalogue()).items),
     getSampleBuildings: () => transact(() => sample),
   };
 }

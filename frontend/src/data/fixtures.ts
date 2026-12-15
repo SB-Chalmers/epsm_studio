@@ -1,24 +1,12 @@
 // SPDX-License-Identifier: MIT
 // Explicit demo fixtures. Scientific libraries and live services are not called here.
-import type { Account, Building, CatalogueItem, EvidenceValue, Point, Project, Settings } from '../domain/types';
+import type { Account, Building, EvidenceValue, Point, Project, Settings } from '../domain/types';
 
 export const accounts: Account[] = [
   { id: 'demo-alex', name: 'Alex Lind', initials: 'AL', email: 'alex.lind@chalmers.se' },
   { id: 'demo-sam', name: 'Sam Berg', initials: 'SB', email: 'sam.berg@chalmers.se' },
 ];
 export const defaultSettings: Settings = { density: 'comfortable', reducedMotion: false };
-export const catalogue: CatalogueItem[] = [
-  { id: 'mat-mineral-wool', name: 'Mineral wool', kind: 'material', category: 'Insulation', description: 'Insulation made from stone or glass fibres.', source: 'Example values', version: 'example', properties: { conductivity: .037, density: 35, specificHeat: 840 } },
-  { id: 'mat-concrete', name: 'Concrete', kind: 'material', category: 'Structure', description: 'Heavy material for load-bearing walls and floors.', source: 'Example values', version: 'example', properties: { conductivity: 1.7, density: 2300, specificHeat: 880 } },
-  { id: 'mat-timber', name: 'Timber', kind: 'material', category: 'Structure', description: 'Generic timber for structure.', source: 'Example values', version: 'example', properties: { conductivity: .13, density: 500, specificHeat: 1600 } },
-  { id: 'wall-mf-1970', name: 'MF SE.02 · external wall', kind: 'construction', category: 'External wall', description: 'A typical outside wall for this kind of building. The real wall may differ.', source: 'Example values', version: 'example', properties: { uValue: .45 }, layers: [{ name: 'Render', thickness: .020 }, { name: 'Mineral wool', thickness: .080 }, { name: 'Concrete', thickness: .180 }] },
-  { id: 'roof-mf-1970', name: 'MF SE.02 · top floor', kind: 'construction', category: 'Roof', description: 'A typical roof for this kind of building.', source: 'Example values', version: 'example', properties: { uValue: .3 }, layers: [{ name: 'Mineral wool', thickness: .140 }, { name: 'Concrete', thickness: .180 }] },
-  { id: 'floor-mf-1970', name: 'MF SE.02 · ground floor', kind: 'construction', category: 'Ground floor', description: 'A typical ground floor for this kind of building.', source: 'Example values', version: 'example', properties: { uValue: .4 }, layers: [{ name: 'Concrete', thickness: .180 }, { name: 'Insulation', thickness: .070 }] },
-  { id: 'measure-envelope', name: 'Insulate envelope', kind: 'renovation', category: 'Envelope', description: 'Adds insulation to the outside walls.', source: 'Example values', version: 'example', properties: { insulationMm: 150, conductivity: .037 } },
-  { id: 'measure-windows', name: 'Replace windows', kind: 'renovation', category: 'Windows', description: 'Replaces whole windows. Airtightness is set separately.', source: 'Example values', version: 'example', properties: { uValue: 1.1, shgc: .55 } },
-  { id: 'measure-ftx', name: 'Install FTX', kind: 'renovation', category: 'Systems', description: 'Adds ventilation with heat recovery (FTX).', source: 'Example values', version: 'example', properties: { recovery: .75 } },
-  { id: 'measure-unknown', name: 'Experimental façade', kind: 'renovation', category: 'Envelope', description: 'A new kind of façade. Its climate impact from materials is unknown.', source: 'Example values, no source', version: 'example', properties: { insulationMm: 200 }, incompleteCarbon: true },
-];
 const evidence = (value: string | number | null, origin: EvidenceValue['origin'] = 'catalogue', source = 'Illustrative catalogue assumption'): EvidenceValue => ({ value, origin, source });
 const rectangle = (x: number, y: number, w = .00048, h = .00027): Point[] => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
 export function demoBuilding(index: number): Building {
