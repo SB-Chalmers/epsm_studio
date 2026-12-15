@@ -9,7 +9,7 @@ import type { DataCatalogueExport } from '../data/epsmData';
 import type { PackageRow, RunCase } from '../data/runs';
 import type { StudyDocument } from '../study/document';
 import { inputMode } from '../study/inputs';
-import { PackageResults, PackagesStep, renovationOptions, rowNotes, rowValue } from '../study/PackagesStep';
+import { PackageResults, PackagesStep, paybackValue, renovationOptions, rowNotes, rowValue } from '../study/PackagesStep';
 import { addOwnPackage, isPackageStudy, removePackage, renovationProblems, setStandardPackage, studyRenovation } from '../study/renovation';
 import { recipeDocument } from '../study/store';
 import { stepsFor } from '../study/StudyNotebookPage';
@@ -78,6 +78,9 @@ describe('package results', () => {
     expect(rowValue(null)).toBe('Not known');
     expect(rowValue(0)).toBe('0');
     expect(rowValue(1234.5)).toBe('1,235');
+    expect(paybackValue(null, 2873650, 18000)).toBe('Never pays back');
+    expect(paybackValue(null, null, 18000)).toBe('Not known');
+    expect(paybackValue(22.7, 1, 1)).toBe('22.7');
   });
 
   it('says what a row leaves out', () => {
@@ -85,7 +88,7 @@ describe('package results', () => {
     expect(rowNotes(partial)).toEqual(['Partly counted: climate impact of replacements (B4).', 'Not counted: replacement cost.', 'One year of weather.']);
   });
 
-  it('lists the building as it is, then each package and stage', () => {
+  it('lists the building as it is, then each package and stage, by topic', async () => {
     const item: RunCase = {
       index: 0, buildingId: 'b1', scenarioId: '', engine: 'epsm_rc', weatherId: 'w', status: 'succeeded', error: '', values: {}, annualDeliveredEnergyKwh: null, missing: [], deliveredByCarrierKwh: {}, complete: null, boundary: '', hasFiles: false,
       rows: [row({}), row({ package: 'Envelope', package_id: 'envelope', stage: 1 }), row({ package: 'Deep renovation', package_id: 'deep', stage: 1, year: 2027, delivered_kwh_m2: 70, energy_saving_kwh: 8000, investment: null, coverage: { ...row({}).coverage, investment: 'excluded' } }), row({ package: 'Deep renovation', stage: 2, year: 2035 })],
@@ -98,5 +101,10 @@ describe('package results', () => {
     expect(lines[2]).toHaveTextContent('Deep renovation, stage 1 (2027)');
     expect(within(lines[2]).getAllByText('Not known').length).toBeGreaterThan(0);
     expect(within(lines[2]).getByRole('link', { name: 'measures' })).toHaveAttribute('href', '/materials?tab=package&selected=deep');
+    expect(screen.getAllByRole('columnheader')).toHaveLength(12);
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Cost' }));
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Climate impact' }));
+    expect(screen.getAllByRole('columnheader').map(cell => cell.textContent)).toEqual(['Building', 'Engine', 'Package', 'Delivered energy, kWh/m² a year', 'Energy saving, kWh a year', 'Notes']);
+    expect(screen.getByRole('checkbox', { name: 'Energy' })).toBeDisabled();
   });
 });
