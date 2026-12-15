@@ -43,6 +43,7 @@ Run `npm test` and `npm run build` from `frontend/` to check the application.
 - [Design manual](docs/design/README.md)
 - [Detailed guide and contributing](docs/guide.md)
 - [Container images](docs/images.md)
+- [Release notes](RELEASE_NOTES.md)
 
 ## How to cite
 
