@@ -1,7 +1,10 @@
 # Studio's HTTPS proxy for staging and production (deploy/compose.yml).
 # STUDIO_HOSTNAME is the public name, for example epsm.chalmers.se.
-# STUDIO_TLS is an email address for automatic Let's Encrypt certificates, or
-# "internal" for a local certificate (local rehearsals only).
+# STUDIO_TLS is one of:
+#   an email address, for automatic Let's Encrypt certificates;
+#   "/certs/<certificate> /certs/<key>", for certificate files from Chalmers IT,
+#     kept in the host folder STUDIO_TLS_DIR (mounted read-only at /certs);
+#   "internal", for a local certificate (local rehearsals only).
 {$STUDIO_HOSTNAME} {
 	tls {$STUDIO_TLS}
 	encode zstd gzip
