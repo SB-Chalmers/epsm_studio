@@ -251,11 +251,13 @@ def test_a_case_keeps_a_short_summary_of_what_it_changes():
     from runs.engine import parameter_summary
 
     construction_set = {"elements": {"EXTERNAL_WALL": {}}, "version_id": "c-1", "valid_from_year": None}
-    assert parameter_summary({
-        "envelope.construction_set": construction_set,
-        "hvac.airflow.envelope_infiltration_l_s_m2": 0.8,
-        "unknown.list": [1, 2],
-    }) == {
+    assert parameter_summary(
+        {
+            "envelope.construction_set": construction_set,
+            "hvac.airflow.envelope_infiltration_l_s_m2": 0.8,
+            "unknown.list": [1, 2],
+        }
+    ) == {
         "envelope.construction_set": {"version_id": "c-1"},
         "hvac.airflow.envelope_infiltration_l_s_m2": 0.8,
         "unknown.list": None,
