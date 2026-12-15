@@ -45,14 +45,46 @@ its own IP address, or a shared front proxy. This is decided on Studio day
 To replace the old deployment on epsm.chalmers.se, follow the
 [cutover runbook](cutover.md).
 
-## Releasing a version
+## Install, upgrade and roll back
 
-1. Put the new image digests in the env file.
-2. `docker compose ... pull`
-3. Back up (below).
-4. `docker compose ... run --rm migrate`: migrations run only as this step.
-5. `docker compose ... up -d`
-6. Check `https://<hostname>/api/ready` answers `{"status": "ready"}`.
+Images are published to ghcr.io when a `v*` tag is pushed ([images](../images.md)).
+[`deploy/deploy.sh`](../../deploy/deploy.sh) installs or upgrades one environment
+to a released version:
+
+```sh
+deploy/deploy.sh studio-production /etc/studio/production.env 0.4.0 https://epsm.chalmers.se
+```
+
+It looks up the frontend, backend and worker digests for the tag, writes them
+into the env file (keeping the old one as `production.env.previous`), pulls,
+backs up (except on a first install), runs migrations, starts everything and
+runs [`deploy/smoke.sh`](../../deploy/smoke.sh). The smoke test checks
+`/api/health`, `/api/ready`, `/api/sign-in` and the frontend through the proxy,
+and fails naming the first check that didn't pass. Run it on its own at any
+time:
+
+```sh
+deploy/smoke.sh https://epsm.chalmers.se
+```
+
+**First install.** Copy the env template (see above), fill it in, create the
+secrets directory with `saml.key` and `saml.crt`, then run `deploy.sh`.
+
+**Upgrade.** Run `deploy.sh` with the new version. Read the release notes
+first: they say when a release changes the database.
+
+**Roll back.** Put the previous env file back and deploy its digests (`-` keeps
+the images in the env file):
+
+```sh
+cp /etc/studio/production.env.previous /etc/studio/production.env
+deploy/deploy.sh studio-production /etc/studio/production.env - https://epsm.chalmers.se
+```
+
+If the failed version had already migrated the database, restore the backup
+that `deploy.sh` took before it (below), and then deploy the previous images.
+
+**Retire the old deployment.** See step 7 of the [cutover runbook](cutover.md).
 
 The worker image needs outbound HTTPS to the SMHI and Open-Meteo hosts listed
 in the [backend README](../../backend/README.md) for study weather.
@@ -78,3 +110,9 @@ On 14 Dec 2026, staging (`staging.localhost`, ports 18080/18443) and production
 project created in staging did not appear in production. A queued run went
 from the staging backend to the staging worker. A staging backup was taken, the
 project and run files were deleted, and the restore brought both back.
+
+On 15 Dec 2026, `deploy.sh` with `-` (locally built images, `STUDIO_SKIP_PULL=1`)
+did a first install of a fresh project, then an upgrade that took a backup
+first. The smoke test passed both times and failed, naming `/api/health`, once
+the backend was stopped. Looking up digests by tag needs published images, so
+that part runs on the first release.
