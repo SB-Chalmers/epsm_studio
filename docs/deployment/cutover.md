@@ -191,7 +191,19 @@ curl -s -o /dev/null -w "%{http_code} %{redirect_url}\n" http://epsm.chalmers.se
 echo | openssl s_client -connect epsm.chalmers.se:443 -servername epsm.chalmers.se 2>/dev/null | openssl x509 -noout -subject -issuer -enddate
 ```
 
-Then sign in through Chalmers SAML in a private window. When the checks pass,
+Then sign in through Chalmers SAML in a private window, and run the journey
+test from your own machine ([journey-test.md](journey-test.md)): it creates a
+project, runs a small study on both engines with SMHI weather and downloads the
+results, then deletes what it made.
+
+```sh
+cd epsm_studio/frontend
+npx playwright open --save-storage=signed-in.json https://epsm.chalmers.se   # sign in, close the window
+STUDIO_URL=https://epsm.chalmers.se STUDIO_STORAGE_STATE=signed-in.json npm run test:journey
+rm signed-in.json
+```
+
+When the checks pass,
 stop the old web server from starting again at boot:
 
 ```sh

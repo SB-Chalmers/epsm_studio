@@ -16,6 +16,8 @@ from importlib import metadata
 from pathlib import Path
 from typing import Any, Protocol
 
+from django.conf import settings
+
 EPSM_PACKAGES = ("epsm", "epsm_core", "epsm_data", "epsm_rc", "epsm_lca", "epsm_workflows", "smhi2epw")
 
 
@@ -78,8 +80,14 @@ class EpsmWorkflowsEngine:
         if (directory / "plan" / "manifest.json").exists():
             return self.progress(directory).total
         directory.mkdir(parents=True, exist_ok=True)
+        workflow = document["workflow"]
+        stand_in = getattr(settings, "STUDIO_WEATHER_EPW", None)
+        if stand_in:
+            # Development and test only (settings.STUDIO_WEATHER_EPW): one EPW for every weather entry.
+            weather = [{**item, "request": {"kind": "epw", "path": stand_in}} for item in workflow.get("weather") or []]
+            workflow = {**workflow, "weather": weather}
         try:
-            spec = WorkflowSpec.from_dict(document["workflow"])
+            spec = WorkflowSpec.from_dict(workflow)
         except ValueError as error:
             raise NotReady(f"The study could not be read: {error}") from error
         try:

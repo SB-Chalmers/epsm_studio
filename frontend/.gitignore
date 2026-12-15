@@ -3,3 +3,7 @@ dist/
 *.local
 *.tsbuildinfo
 !index.html
+test-results/
+playwright-report/
+signed-in.json
+*.storage-state.json

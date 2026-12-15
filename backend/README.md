@@ -107,6 +107,7 @@ All settings come from environment variables (`studio/settings.py`):
 | `DATABASE_URL` | staging, production | `postgres://user:password@host:5432/name` |
 | `DJANGO_CSRF_TRUSTED_ORIGINS` | when served over HTTPS | For example `https://epsm.chalmers.se` |
 | `STUDIO_RUNS_DIR` | worker | Where plan directories are kept (`/data/runs` in the images) |
+| `STUDIO_WEATHER_EPW` | development, test only | Path to an EPW used for every weather request in a run, for machines without SMHI access (see docs/deployment/journey-test.md). Staging and production refuse it |
 | `STUDIO_MAX_ACTIVE_RUNS` | optional | Runs one person can have waiting or running (default 2) |
 | `STUDIO_MAX_CASES_PER_RUN` | optional | Default 500 |
 | `STUDIO_CASE_TIMEOUT_SECONDS` | optional | Time limit per case (default 3600) |
