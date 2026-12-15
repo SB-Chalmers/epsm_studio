@@ -7,7 +7,7 @@ Usage:
 
 Studio cannot call Python, so the Outputs step reads
 ``frontend/src/study/output-catalogue.json``. This script builds it from Core's
-release catalogue (``epsm_core.release_output_capabilities()``, with Core's
+release catalogue (``epsm_core.outputs.release_output_capabilities()``, with Core's
 labels and descriptions) and records, for each engine, whether the output is
 available and, if not, what it needs (``epsm_rc.output_capabilities()`` for
 EPSM RC). Run it with the packages in ``worker/epsm-packages.json`` installed,
@@ -47,7 +47,7 @@ def _rows(catalogue: dict) -> dict[tuple[str, str], dict]:
 
 def engine_catalogues() -> dict[str, dict[tuple[str, str], dict]]:
     """Each installed engine's outputs, keyed by name and resolution."""
-    from epsm_core import release_output_capabilities
+    from epsm_core.outputs import release_output_capabilities
 
     engines = {"energyplus": _rows(release_output_capabilities("energyplus"))}
     try:
