@@ -14,6 +14,7 @@ name: Study bundles
     - scripts/export_output_catalogue.py
     - scripts/update_data_catalogue.py
     - frontend/src/data/epsm-data-catalogue.json
+    - frontend/src/data/epsm-data-u-values.json
     - worker/epsm-packages.json
     - .github/workflows/study-bundles.yml
   workflow_dispatch: null

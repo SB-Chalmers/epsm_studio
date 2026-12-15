@@ -57,6 +57,13 @@ types and building-type codes (`frontend/src/data/epsmData.ts`). After changing
 the epsm_data pin, run `scripts/update_data_catalogue.py`; CI checks that the
 file matches the pin.
 
+It lists materials (with their Boverket climate record, or EPSM Data's reason
+for having none), constructions, building types by era and state, single
+renovation measures and the ready-made renovation packages with their steps.
+The building types' U-values come from EPSM Data itself
+(`Archetype.envelope_u_values`): the same script writes them to
+`frontend/src/data/epsm-data-u-values.json`, so Studio does not compute them.
+
 On the Buildings page, the footprint editor sends the outline, storeys and
 storey height to the backend, where EPSM Core reads and extrudes it
 (`backend/footprints/`) the same way Workflows does for a drawn building. The

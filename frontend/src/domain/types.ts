@@ -7,7 +7,19 @@ export interface BuildingComponent { id: string; name: string; footprint: Point[
 export interface Building { id: string; name: string; footprint: Point[]; coordinateSpace: 'geographic' | 'local'; included: boolean; fields: Record<PropertyKey, EvidenceValue>; components: BuildingComponent[]; epc: { reviewed?: boolean; status: 'qualified' | 'shared' | 'conflict' | 'missing'; label: string; observedEnergy: number | null; }; }
 export interface Account { id: string; name: string; initials: string; email: string; }
 export interface Settings { density: 'comfortable' | 'compact'; reducedMotion: boolean; }
-export interface CatalogueItem { id: string; name: string; kind: 'material' | 'construction' | 'renovation'; category: string; description: string; source: string; version: string; properties: Record<string, string | number>; layers?: { name: string; thickness: number }[]; incompleteCarbon?: boolean; role?: string; usedIn?: { archetype: string; state: string; label: string }[]; }
+export interface CatalogueItem { id: string; name: string; kind: CatalogueKind; category: string; description: string; source: string; version: string; properties: Record<string, string | number>; layers?: { name: string; thickness: number }[]; incompleteCarbon?: boolean; role?: string; usedIn?: { archetype: string; state: string; label: string }[];
+  /** A renovation package's steps, each with the measures it can use. */
+  steps?: { label: string; measures: { id: string; name: string }[] }[];
+  /** How EPSM Data arrived at the record, where it says so. */
+  basis?: string;
+  /** A building type's parts: the construction EPSM Data gives each and its nominal U-value. */
+  parts?: CatalogueBuildingPart[];
+  /** A material's climate record from Boverket's climate database, or why it has none. */
+  climate?: CatalogueClimateRecord | { missing: string };
+}
+export type CatalogueKind = 'material' | 'construction' | 'renovation' | 'package' | 'building-type';
+export interface CatalogueBuildingPart { role: string; label: string; construction: string; recordId: string; recordKind: 'construction' | 'material'; uValue?: number }
+export interface CatalogueClimateRecord { id: string; name: string; category?: string; values: { label: string; value: number; unit: string }[]; serviceLife?: string; version?: string }
 export interface Project { id: string; ownerId: string; name: string; description: string; createdAt: string; updatedAt: string; revision: number; route: 'custom' | 'map'; siteType: 'hypothetical' | 'actual'; location: Point; /** Four-digit municipality code of the site, for Boverket's energy class. Empty when not chosen. */ municipalityCode?: string; contextPreset: 'none' | 'rural' | 'urban_lowrise_dense' | 'urban_highrise_dense'; targetBoundary: Point[] | null; contextBoundary: Point[] | null; buildings: Building[]; contextBuildings: Building[]; }
 export type ProjectInput = Pick<Project, 'name' | 'route' | 'siteType'> & Partial<Pick<Project, 'description' | 'location' | 'municipalityCode' | 'contextPreset' | 'targetBoundary' | 'contextBoundary' | 'buildings' | 'contextBuildings'>>;
 export type DraftPatch = Partial<Pick<Project, 'name' | 'description' | 'location' | 'municipalityCode' | 'contextPreset' | 'targetBoundary' | 'contextBoundary' | 'buildings' | 'contextBuildings'>>;
