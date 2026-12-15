@@ -5,7 +5,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Run, RunCase } from '../data/runs';
 
-const server = vi.hoisted(() => ({ runs: [] as Run[], cases: [] as RunCase[], started: 0, cancelled: 0 }));
+const server = vi.hoisted(() => ({ runs: [] as Run[], cases: [] as RunCase[], started: 0, cancelled: 0, failNext: false, gate: null as Promise<void> | null }));
 const study = vi.hoisted(() => ({
   id: 's1', projectId: 'p1', recipeId: 'assess', updatedAt: '',
   document: { format: 'epsm-study-spec/1', metadata: { name: 'Heating' }, protocol: { question: '' }, workflow: { format: 'epsm-workflow/1', template: 'lhs' }, reporting: {} },
@@ -22,7 +22,11 @@ vi.mock('../data/runs', async importOriginal => {
   return {
     ...original,
     runClient: {
-      list: async () => server.runs,
+      list: async () => {
+        if (server.gate) await server.gate;
+        if (server.failNext) { server.failNext = false; throw new Error('Studio could not be reached.'); }
+        return server.runs;
+      },
       start: async () => { server.started += 1; server.runs = [run('queued', { cases: { total: 0, succeeded: 0, failed: 0 } })]; return server.runs[0]; },
       get: async () => server.runs[0],
       cases: async () => server.cases,
@@ -40,7 +44,24 @@ const renderResults = () => render(<MemoryRouter initialEntries={['/projects/p1/
 
 describe('the run and results step', () => {
   afterEach(cleanup);
-  beforeEach(() => { server.runs = []; server.cases = []; server.started = 0; server.cancelled = 0; });
+  beforeEach(() => { server.runs = []; server.cases = []; server.started = 0; server.cancelled = 0; server.failNext = false; server.gate = null; });
+
+  it('says it is loading runs until the first answer, and offers to try again when loading fails', async () => {
+    const user = userEvent.setup();
+    let open = () => {};
+    server.gate = new Promise(resolve => { open = resolve; });
+    server.failNext = true;
+    renderResults();
+    expect(await screen.findByText('Loading runs…')).toBeInTheDocument();
+    expect(screen.queryByText('This study has not run yet.')).not.toBeInTheDocument();
+    server.gate = null;
+    open();
+    expect(await screen.findByText('Studio could not be reached.')).toBeInTheDocument();
+    expect(screen.queryByText('This study has not run yet.')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByText('This study has not run yet.')).toBeInTheDocument();
+    expect(screen.queryByText('Studio could not be reached.')).not.toBeInTheDocument();
+  });
 
   it('starts a run and lets the student cancel it while it waits', async () => {
     const user = userEvent.setup();

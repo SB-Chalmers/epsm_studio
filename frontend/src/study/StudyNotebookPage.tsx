@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Download, Play, Plus, RotateCcw, Square, X } from 'lucide-react';
-import { EmptyState, Notice, NumberField, PageHeading } from '../components/UI';
+import { EmptyState, Loading, Notice, NumberField, PageHeading } from '../components/UI';
 import { downloadStudyBundle, studyBundleFilename } from './bundle';
 import { engineChoices, setEngine, studyEngines, syncEngineSettings } from './engines';
 import { findInput, inputMode, inputProblems, MAX_SAMPLES, setInput, setSamples, startingValues, studyInputChoices, studyInputs, studySamples, variantCount, type InputMode, type InputValues, type StudyInput } from './inputs';
@@ -88,7 +88,7 @@ export function StudyNotebookPage() {
   const index = steps.findIndex(item => item.id === step);
   if (index < 0) return <Navigate to={`/projects/${projectId}/studies/${studyId}/${studySteps[0].id}`} replace/>;
   if (error) return <EmptyState title="Study not found" action={<Link className="pc-button" to={`/projects/${projectId}`}>Back to the project</Link>}>{error}</EmptyState>;
-  if (!study) return <p role="status">Opening your study…</p>;
+  if (!study) return <Loading label="Opening your study…"/>;
 
   const current = steps[index];
   const next = steps[index + 1];
@@ -112,9 +112,16 @@ export function StudyNotebookPage() {
             <Link to={`${base}/${item.id}`} aria-current={item.id === current.id ? 'step' : undefined}><span>{position + 1}</span>{item.title}</Link>
           </li>)}
         </ol>
+        {/* On a phone the list above is hidden: one line with the current step and a menu to jump to any other. */}
+        <div className="study-steps-compact">
+          <label htmlFor="study-step-select">Step {index + 1} of {steps.length}</label>
+          <select id="study-step-select" className="pc-input" value={current.id} onChange={event => navigate(`${base}/${event.target.value}`)}>
+            {steps.map((item, position) => <option key={item.id} value={item.id}>{position + 1}. {item.title}</option>)}
+          </select>
+        </div>
       </nav>
       <section className="study-step" aria-labelledby="study-step-title">
-        <p className="eyebrow">STEP {index + 1} OF {steps.length}</p>
+        <p className="eyebrow study-step-count">STEP {index + 1} OF {steps.length}</p>
         <h2 id="study-step-title">{current.title}</h2>
         <p className="study-instruction">{current.instruction}</p>
         {current.id === 'question' && <QuestionStep study={study} onChange={update}/>}
@@ -411,6 +418,8 @@ function ResultsStep({ study, buildings }: { study: SavedStudy; buildings: Build
   const [cases, setCases] = useState<RunCase[]>([]);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [loadError, setLoadError] = useState('');
+  const [attempt, setAttempt] = useState(0);
   const [saved, setSaved] = useState<SavedConstruction[]>([]);
   const usesConstructions = cases.some(item => item.parameters && CONSTRUCTION_BINDING in item.parameters);
   useEffect(() => {
@@ -432,13 +441,14 @@ function ResultsStep({ study, buildings }: { study: SavedStudy; buildings: Build
         const found = await client.list(study.projectId, study.id);
         if (!live) return;
         setRuns(found);
+        setLoadError('');
         setCases(found[0] ? await client.cases(found[0].id) : []);
         if (live && found[0] && ACTIVE.includes(found[0].status)) timer = setTimeout(() => void load(), 3000);
-      } catch (e) { if (live) setError(e instanceof Error ? e.message : 'The runs could not be loaded.'); }
+      } catch (e) { if (live) setLoadError(e instanceof Error ? e.message : 'The runs could not be loaded.'); }
     }
     void load();
     return () => { live = false; if (timer) clearTimeout(timer); };
-  }, [study.projectId, study.id, latest?.id, latest?.status]);
+  }, [study.projectId, study.id, latest?.id, latest?.status, attempt]);
 
   if (!runClient) return <Notice>Running studies needs the Studio server, and this is the browser demo. Download the study bundle and run it with the EPSM Python packages.</Notice>;
   const client = runClient;
@@ -455,13 +465,14 @@ function ResultsStep({ study, buildings }: { study: SavedStudy; buildings: Build
   const unrated = [...new Set(cases.flatMap(item => item.energyClass && 'unavailable' in item.energyClass ? [item.energyClass.unavailable] : []))];
   return <div className="study-fields">
     <div className="study-run">
-      {latest ? <p role="status">{describeRun(latest)}</p> : <p>This study has not run yet.</p>}
+      {runs === null ? (loadError ? null : <Loading label="Loading runs…"/>) : latest ? <p role="status">{describeRun(latest)}</p> : <p>This study has not run yet.</p>}
       <div className="study-run-actions">
         {!active && <button type="button" className="pc-button pc-button--primary" disabled={busy || runs === null} onClick={() => void act(() => client.start(study.projectId, study.id))}><Play size={15}/>{latest ? 'Run again' : 'Run study'}</button>}
         {active && latest && !latest.cancelRequested && <button type="button" className="pc-button" disabled={busy} onClick={() => void act(() => client.cancel(latest.id))}><Square size={15}/>Cancel run</button>}
         {latest && (latest.status === 'failed' || latest.status === 'cancelled') && <button type="button" className="pc-button" disabled={busy} onClick={() => void act(() => client.retry(latest.id))}><RotateCcw size={15}/>Retry unfinished cases</button>}
       </div>
     </div>
+    {loadError && <Notice tone="danger" onRetry={() => { setLoadError(''); setAttempt(value => value + 1); }}>{loadError}</Notice>}
     {error && <Notice tone="danger">{error}</Notice>}
     {cases.length > 0 && latest && (latest.kind === 'packages' || cases.some(item => item.rows)) && <>
       <PackageResults cases={cases} buildingName={buildingName} engineTitle={engineTitle}/>

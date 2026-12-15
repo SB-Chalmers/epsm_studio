@@ -12,6 +12,7 @@
 .epsm-pocket-cad .study-steps a { display: flex; gap: 10px; align-items: center; padding: 10px 12px; font-size: 12px; color: var(--epsm-color-muted); text-decoration: none; border-left: 2px solid transparent; }
 .epsm-pocket-cad .study-steps a[aria-current=step] { color: var(--epsm-color-text); font-weight: 550; border-color: var(--epsm-color-selection); background: var(--epsm-color-surface); }
 .epsm-pocket-cad .study-steps span { font-family: var(--epsm-font-mono); font-size: 10px; }
+.epsm-pocket-cad .study-steps-compact { display: none; }
 .epsm-pocket-cad .study-step { max-width: 720px; }
 .epsm-pocket-cad .study-step h2 { font-size: 24px; letter-spacing: -.03em; }
 .epsm-pocket-cad .study-instruction { font-size: 13px; line-height: 1.7; color: var(--epsm-color-muted); margin: 8px 0 24px; }
@@ -29,7 +30,10 @@
   .epsm-pocket-cad .study-results td { border: 0; padding: 0; text-align: left !important; }
   .epsm-pocket-cad .study-results td::before { content: attr(data-label); display: block; font-size: 10px; color: var(--epsm-color-muted); }
   .epsm-pocket-cad .study-layout { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  .epsm-pocket-cad .study-steps { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+  .epsm-pocket-cad .study-steps, .epsm-pocket-cad .study-step-count { display: none; }
+  .epsm-pocket-cad .study-steps-compact { display: flex; align-items: center; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--epsm-color-divider); }
+  .epsm-pocket-cad .study-steps-compact label { font-family: var(--epsm-font-mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--epsm-color-muted); white-space: nowrap; }
+  .epsm-pocket-cad .study-steps-compact select { flex: 1; min-width: 0; }
   .epsm-pocket-cad .study-layout > nav { min-width: 0; }
   .epsm-pocket-cad .study-summary > div { grid-template-columns: 1fr; gap: 4px; }
 }

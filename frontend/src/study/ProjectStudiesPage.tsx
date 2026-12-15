@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Plus, Trash2 } from 'lucide-react';
 import type { ProjectPageProps } from '../domain/types';
-import { EmptyState, Notice, PageHeading, formatDate } from '../components/UI';
+import { EmptyState, Loading, Notice, PageHeading, formatDate } from '../components/UI';
 import { findRecipe } from './recipes';
 import type { SavedStudy } from './store';
 import { studyStore } from './studyStore';
@@ -26,8 +26,8 @@ export function ProjectStudiesPage({ project }: ProjectPageProps) {
   const start = <Link className="pc-button pc-button--primary" to={`/studies/new?project=${project.id}`}><Plus size={16}/>Start a study</Link>;
   return <>
     <PageHeading eyebrow="STUDIES" title="Your studies" description="Each study ends with a study bundle you can download." actions={studies?.length ? start : undefined}/>
-    {error && <Notice tone="danger">{error}</Notice>}
-    {studies === null ? <p role="status">Loading your studies…</p>
+    {error && <Notice tone="danger" onRetry={() => void load()}>{error}</Notice>}
+    {studies === null ? <Loading label="Loading your studies…"/>
       : studies.length ? <div className="pc-table-wrap"><table className="pc-table">
         <caption className="visually-hidden">Studies in {project.name}</caption>
         <thead><tr><th>Study</th><th>Kind</th><th>Updated</th><th><span className="visually-hidden">Actions</span></th></tr></thead>

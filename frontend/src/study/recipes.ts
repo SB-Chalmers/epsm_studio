@@ -47,7 +47,9 @@ export const studyRecipes: StudyRecipe[] = [
     id: 'packages', intent: 'compare', title: 'Compare renovation packages',
     description: "Renovate the building with EPSM Data's packages, your own measures, or in stages, and compare energy, climate impact and cost.",
     name: 'Renovation comparison', question: 'Which renovation package saves the most energy and climate impact for its cost?',
-    template: 'comparative', workflow: { renovation: { packages: [], period_years: 50, discount_rate: 0.03 } },
+    // The renovation section holds the alternatives; WorkflowSpec's comparative
+    // check asks for parameters or scenarios, which a renovation workflow refuses.
+    template: 'lhs', workflow: { sampling: { method: 'explicit' }, renovation: { packages: [], period_years: 50, discount_rate: 0.03 } },
   },
   {
     id: 'vary', intent: 'explore', title: 'Vary inputs over a range',
