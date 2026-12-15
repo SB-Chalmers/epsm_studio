@@ -56,9 +56,16 @@ class Checked:
 def epsm_data():
     try:
         import epsm_data
+        import epsm_data.catalogue
+        import epsm_data.domain
     except ImportError as error:
         raise AuthoringUnavailable("Authoring constructions needs EPSM Data on the Studio server.") from error
     return epsm_data
+
+
+def _domain():
+    """EPSM Data's domain types (building parts, materials), outside its short top level."""
+    return epsm_data().domain
 
 
 @lru_cache(maxsize=1)
@@ -73,7 +80,6 @@ def data_version() -> str:
 
 
 def _base(archetype: str, state: str, part: str):
-    data = epsm_data()
     if state not in STATES:
         raise AuthoringError(f"Choose one of the states {', '.join(STATES)}.")
     if part not in EDITABLE_PARTS:
@@ -83,7 +89,7 @@ def _base(archetype: str, state: str, part: str):
     except KeyError as error:
         raise AuthoringError(f"EPSM Data has no building type {archetype!r}.") from error
     construction_set = selected.construction_set
-    element = construction_set.elements.get(data.BuildingElement(part))
+    element = construction_set.elements.get(_domain().BuildingElement(part))
     if element is None:
         raise AuthoringError("This building type has no such building part.")
     return construction_set, element
@@ -95,19 +101,18 @@ def _renamed(name: str, thickness_m: float) -> str:
 
 
 def _new_material(spec: dict[str, Any]):
-    data = epsm_data()
     if "id" in spec:
         material = catalogue().materials.get(spec["id"])
-        if material is None or not isinstance(material, data.OpaqueMaterial):
+        if material is None or not isinstance(material, _domain().OpaqueMaterial):
             raise AuthoringError(f"EPSM Data has no opaque material {spec['id']!r}.")
         return material
     name = str(spec.get("name") or "").strip()
-    return data.OpaqueMaterial(
+    return _domain().OpaqueMaterial(
         name=name,
         json_id=f"studio:{uuid.uuid4()}",
         boverket_id=None,
         material_type="studio",
-        roughness=data.Roughness.MEDIUM_ROUGH,
+        roughness=_domain().Roughness.MEDIUM_ROUGH,
         density=spec.get("density"),
         specific_heat=spec.get("specific_heat"),
         conductivity=spec.get("conductivity"),
@@ -191,14 +196,14 @@ def check(archetype: str, state: str, part: str, edits: list[dict[str, Any]], *,
         )
         edited = element.with_changes(components=new_components, name=name.strip() or element.name)
         changes = {"version_id": uuid.UUID(str(record_id))} if record_id else {}
-        result = construction_set.with_element(data.BuildingElement(part), edited).with_changes(**changes)
+        result = construction_set.with_element(_domain().BuildingElement(part), edited).with_changes(**changes)
         u_value = edited.u_value
     except AuthoringError:
         raise
     except (ValueError, TypeError) as error:
         raise AuthoringError(str(error)) from error
     return Checked(
-        construction_set=data.construction_set_to_dict(result),
+        construction_set=data.catalogue.construction_set_to_dict(result),
         u_value=u_value,
         base_u_value=element.u_value,
         layers=layer_rows(edited),
