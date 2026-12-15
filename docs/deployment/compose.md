@@ -27,7 +27,9 @@ Keep the real files outside the repository, readable only by the deploy user
 | --- | --- |
 | `STUDIO_ENV` | `staging` or `production` |
 | `STUDIO_HOSTNAME` | The public name, for example `epsm.chalmers.se` |
-| `STUDIO_TLS` | An email address for automatic Let's Encrypt certificates, or `internal` for a local certificate (rehearsals only) |
+| `STUDIO_TLS` | How the proxy gets its certificate, see [Certificates](#certificates) |
+| `STUDIO_TLS_DIR` | A host directory holding certificate files, when `STUDIO_TLS` names them |
+| `STUDIO_BIND_ADDRESS` | The address the proxy listens on (default `0.0.0.0`; `127.0.0.1` while installing next to another web server) |
 | `STUDIO_HTTP_PORT`, `STUDIO_HTTPS_PORT` | Published ports (80 and 443 for production) |
 | `STUDIO_FRONTEND_IMAGE`, `STUDIO_BACKEND_IMAGE`, `STUDIO_WORKER_IMAGE` | Images by digest, from the images workflow's job summary |
 | `DJANGO_SECRET_KEY`, `POSTGRES_PASSWORD` | Generated per environment |
@@ -36,11 +38,19 @@ Keep the real files outside the repository, readable only by the deploy user
 | `STUDIO_SECRETS_DIR` | A host directory holding `saml.key` and `saml.crt` |
 | `STUDIO_WORKER_CONCURRENCY` | Runs each worker container carries out at once |
 
+### Certificates
+
+`STUDIO_TLS` takes one of three forms:
+
+| Value | Use |
+| --- | --- |
+| An email address | Caddy gets and renews a Let's Encrypt certificate. It needs port 80 or 443 reachable from the internet. |
+| `/certs/<certificate>.pem /certs/<key>.pem` | Certificate files, for example from Chalmers IT, kept in `STUDIO_TLS_DIR` (mounted read-only at `/certs`). They work on any port, so Studio can be tested under its real name before it takes over. Replace the files and restart the proxy when they are renewed. |
+| `internal` | A local certificate that browsers don't trust (rehearsals only) |
+
 Staging and production on the same host can't both publish ports 80 and 443.
-The example gives staging 8080 and 8443. Automatic certificates need port 80
-or 443, though, so on one host staging needs a certificate from Chalmers IT,
-its own IP address, or a shared front proxy. This is decided on Studio day
-(#61).
+The example gives staging 8080 and 8443, so on one host staging needs
+certificate files (or its own IP address, or a shared front proxy).
 
 To replace the old deployment on epsm.chalmers.se, follow the
 [cutover runbook](cutover.md).
