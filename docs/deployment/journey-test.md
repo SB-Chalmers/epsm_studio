@@ -18,6 +18,15 @@ fails. The test fails on any error the page throws. It prints the results
 table, so you can see that the numbers are plausible: the thicker wall should
 use less energy than the original on both engines.
 
+`frontend/e2e-journey/packages.spec.ts` checks the renovation-package journey
+the same way: a drawn building, a "Compare renovation packages" study with
+EPSM Data's Envelope package and a staged package (Envelope next year, Heat
+pump ten years later), one run on EPSM RC, and four result rows (the building
+as it is, Envelope, and both stages). Every energy, climate, cost and payback
+value in the table must match the results CSV, and a value the CSV leaves
+empty must read "Not known" (or "Never pays back" for a payback), never 0.
+`npm run test:journey` runs both tests.
+
 It is the check to run after a deploy, next to `deploy/smoke.sh`: the smoke
 test shows that the services answer, the journey test shows that a study
 really runs, including EnergyPlus inside the worker image and the weather
