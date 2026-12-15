@@ -103,9 +103,16 @@ export function StudyNotebookPage() {
             <Link to={`${base}/${item.id}`} aria-current={item.id === current.id ? 'step' : undefined}><span>{position + 1}</span>{item.title}</Link>
           </li>)}
         </ol>
+        {/* On a phone the list above is hidden: one line with the current step and a menu to jump to any other. */}
+        <div className="study-steps-compact">
+          <label htmlFor="study-step-select">Step {index + 1} of {steps.length}</label>
+          <select id="study-step-select" className="pc-input" value={current.id} onChange={event => navigate(`${base}/${event.target.value}`)}>
+            {steps.map((item, position) => <option key={item.id} value={item.id}>{position + 1}. {item.title}</option>)}
+          </select>
+        </div>
       </nav>
       <section className="study-step" aria-labelledby="study-step-title">
-        <p className="eyebrow">STEP {index + 1} OF {steps.length}</p>
+        <p className="eyebrow study-step-count">STEP {index + 1} OF {steps.length}</p>
         <h2 id="study-step-title">{current.title}</h2>
         <p className="study-instruction">{current.instruction}</p>
         {current.id === 'question' && <QuestionStep study={study} onChange={update}/>}
