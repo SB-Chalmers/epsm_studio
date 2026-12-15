@@ -7,10 +7,8 @@
 </picture>
 
 Explore buildings and renovation studies in a visual workspace. EPSM Studio
-brings projects, building models, scenarios and results into a web interface.
-The current frontend prototype uses demonstration data and browser storage;
-authentication, weather and calculations are illustrative, and production
-services and scientific execution are planned.
+brings projects, building models, studies and results into a web interface, and
+runs studies with the EPSM packages on a server.
 
 **[Explore the EPSM platform →](https://github.com/SB-Chalmers/epsm/blob/main/docs/platform.md)**
 <!-- /EPSM introduction -->
@@ -29,17 +27,19 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite and use the demo login. Projects and drafts are
-saved in this browser. Map tiles need internet access; the prototype runs without
-a database, server credentials or Python environment.
+Open the local URL printed by Vite and use the demo sign-in. This is demo mode:
+projects and studies are saved in this browser and studies can't be run. Map tiles
+need internet access. To run the full set-up (backend, worker, database and a test
+sign-in), see [the backend guide](backend/README.md).
 
 Run `npm test` and `npm run build` from `frontend/` to check the application.
 
 ## Documentation
 
+- [How Studio works](docs/architecture.md)
 - [Frontend setup and checks](frontend/README.md)
-- [Prototype capabilities and limits](docs/rebuild/frontend-prototype.md)
-- [Architecture and delivery plan](docs/rebuild/plan.md)
+- [Backend, API and workers](backend/README.md)
+- [Running Studio on a server](docs/deployment/compose.md)
 - [Design manual](docs/design/README.md)
 - [Detailed guide and contributing](docs/guide.md)
 - [Container images](docs/images.md)

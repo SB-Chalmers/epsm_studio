@@ -1,7 +1,6 @@
 # Contributing to EPSM Studio
 
-Studio is being rebuilt from scratch. Read the [delivery plan](docs/rebuild/plan.md)
-and [architecture](docs/rebuild/architecture.md) before extending the application.
+Read [how Studio works](docs/architecture.md) before extending the application.
 Keep planned capabilities distinct from implemented behaviour.
 
 Follow the [EPSM branch and release policy](https://github.com/SB-Chalmers/epsm_development/blob/main/docs/branches-and-releases.md):
@@ -10,8 +9,8 @@ work on a descriptive `feature/<what-it-does>` branch from `dev`, review into
 
 ## Scope and ownership
 
-- `frontend/` contains the implemented React/Vite prototype. `backend/` describes
-  the future service; it has no runnable server yet.
+- `frontend/` is the React/Vite app, `backend/` the Django API and run queue, and
+  `worker/` the image that carries out runs with the pinned EPSM packages.
 - Studio owns web routes, sessions, user permissions, drafts, scheduling and
   application persistence. Call installed EPSM packages through their public APIs
   for physical models, scientific calculations and prepared workflows.

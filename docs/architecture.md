@@ -1,0 +1,78 @@
+# How Studio works
+
+Studio is a web app for setting up building energy studies and running them with
+the EPSM packages. It has three parts, each shipped as a container image
+([images](images.md)):
+
+| Part | Code | What it does |
+| --- | --- | --- |
+| Frontend | [frontend/](../frontend/README.md) | React app: projects, buildings, the study journey, runs and results |
+| Backend | [backend/](../backend/README.md) | Django API under `/api`: accounts and SAML sign-in, private projects and studies, runs |
+| Worker | [worker/](../worker/Dockerfile) | The backend code plus the pinned EPSM packages, carrying out study runs |
+
+A Caddy proxy serves the frontend and forwards `/api` to the backend. PostgreSQL
+holds accounts, projects, studies, runs and the run queue.
+
+## Two modes
+
+The frontend is built in one of two modes. **Demo** (`npm run dev`) keeps
+everything in IndexedDB in the browser, with a demonstration sign-in and no
+server. **Server** (`VITE_STUDIO_API=server`, the image default) saves to the
+backend and signs in through SAML. Only server mode can run studies.
+
+## A study is a package document
+
+A study is an epsm_studies `epsm-study-spec/1` document that wraps an
+epsm_workflows `epsm-workflow/1` document. Studio writes only what the student
+chose and leaves everything else to the packages:
+
+- **Question**: name and research question.
+- **Buildings**: each one a `drawn` subject: footprint in metres, storeys,
+  storey height and a `model` (building type, construction year, heating, and
+  ventilation or fabric state when known). epsm_workflows assembles it with
+  epsm's `ubem_v1` record policy, the same route as Database buildings.
+- **Versions or inputs** (Compare and Explore studies): `workflow.parameters` on
+  bindings that epsm_workflows registers. Compare lists alternative values;
+  Explore gives ranges (Latin hypercube) or likely spreads (Monte Carlo).
+- **Weather**: an SMHI measurement year at the project location (`amy_batch`),
+  which smhi2epw resolves when the run starts.
+- **Engines**: EPSM RC, EnergyPlus or both.
+- **Outputs**: hourly heating demand, and delivered energy when the model can
+  give it.
+
+The student can download the document as a study bundle at any point and open
+it in the Python packages.
+
+## A run
+
+1. The student starts a run. The backend copies the study document into a
+   `Run` row, so later edits don't change it, and queues it (Procrastinate,
+   behind the `RunQueue` interface in `backend/runs/queues.py`).
+2. A worker claims the run, calls `WorkflowSpec.resolve_inputs()` (weather and
+   buildings), `prepare()` and then runs each case with
+   `epsm_workflows.execution`. It records progress and one `RunCase` row per
+   case, with its energy summary and evaluation bundle.
+3. The frontend polls the run and shows one row per building, version and engine:
+   heating demand and delivered energy, plus CSV and result-file downloads.
+
+Runs have limits (active runs per account, cases per run, time per case). A
+periodic task recovers runs whose worker died. Settings are in
+[backend/README.md](../backend/README.md#configuration).
+
+## Deployment
+
+[deploy/compose.yml](../deploy/compose.yml) runs staging and production as
+separate compose projects on one server, with no shared state. See
+[running Studio on a server](deployment/compose.md) and the
+[cutover runbook](deployment/cutover.md).
+
+## Not done yet
+
+- A run with real SMHI weather and the worker image has not completed end to
+  end. It needs the `EPSM_PACKAGES_TOKEN` secret and network access to SMHI.
+- Window U-value and window-to-wall ratio inputs are left out until
+  epsm_workflows applies them to record-assembled buildings
+  (SB-Chalmers/epsm_workflows#66).
+- Delivered energy stays incomplete for mechanically ventilated buildings until
+  record models get fan power (SB-Chalmers/epsm#142).
+- The Boverket energy class (#24) is not scoped yet.
