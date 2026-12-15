@@ -81,9 +81,8 @@ directory, then each case runs in its own process with a time limit.
 
 The worker image installs the EPSM packages pinned in
 `worker/epsm-packages.json`: dev revisions tested together for Studio's drawn
-buildings (the file's comment says which). Some of those repositories are private, so building the image needs a
-token that can read them (`EPSM_PACKAGES_TOKEN` in CI, `GITHUB_TOKEN` for
-compose).
+buildings (the file's comment says which). All of those repositories are
+public, so the build needs no token.
 
 ## Configuration
 

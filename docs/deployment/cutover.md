@@ -22,7 +22,7 @@ P="docker compose -p studio-production --env-file /etc/studio/production.env -f 
 | Step | Who | Check |
 | --- | --- | --- |
 | Release tag pushed and the images workflow is green | Sanjay | Job summary lists three digests |
-| `EPSM_PACKAGES_TOKEN` secret set, worker package private on ghcr.io | Sanjay | Worker image in the summary |
+| The three packages on ghcr.io made public (they start private) | Sanjay | `docker pull` of each digest works without signing in |
 | Studio registered as a SAML service provider, using `https://epsm.chalmers.se/saml2/metadata/` | Sanjay, Chalmers IT | IdP metadata URL known |
 | Outbound HTTPS from the server to ghcr.io, the SAML IdP, SMHI and Open-Meteo | Chalmers IT | `curl -sI https://ghcr.io` from the server |
 | Users told the date, and that work in the old deployment after `<freeze time>` won't carry over | Sanjay | Message sent |

@@ -69,7 +69,7 @@ separate compose projects on one server, with no shared state. See
 ## Not done yet
 
 - A run with real SMHI weather and the worker image has not completed end to
-  end. It needs the `EPSM_PACKAGES_TOKEN` secret and network access to SMHI.
+  end. It needs a published worker image and network access to SMHI.
 - Window U-value and window-to-wall ratio inputs are left out until
   epsm_workflows applies them to record-assembled buildings
   (SB-Chalmers/epsm_workflows#66).

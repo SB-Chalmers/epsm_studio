@@ -1,9 +1,8 @@
 # SPDX-License-Identifier: MIT
 # Studio worker image: the backend code plus the EPSM packages, running
 # Procrastinate workers that carry out study runs. Build from the repository
-# root, passing a token that can read the private EPSM repositories:
-#   docker build -f worker/Dockerfile --secret id=github_token,env=GITHUB_TOKEN \
-#     -t epsm-studio-worker .
+# root:
+#   docker build -f worker/Dockerfile -t epsm-studio-worker .
 
 FROM python:3.13-slim AS build
 ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1 GIT_LFS_SKIP_SMUDGE=1
@@ -22,7 +21,7 @@ COPY backend/workspace ./workspace
 COPY backend/runs ./runs
 COPY worker/epsm-packages.json worker/install_epsm.py ./
 RUN python -m venv /venv && /venv/bin/pip install .
-RUN --mount=type=secret,id=github_token /venv/bin/python install_epsm.py epsm-packages.json
+RUN /venv/bin/python install_epsm.py epsm-packages.json
 
 FROM python:3.13-slim
 ARG VERSION=dev
