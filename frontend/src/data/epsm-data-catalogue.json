@@ -17629,6 +17629,4251 @@
  "epsm_data_version": "0.9.0rc2",
  "format": "epsm-data-catalogue-export",
  "format_version": 1,
+ "reference": {
+  "lifecycle": {
+   "carrier_scenarios": {
+    "basis": "Yearly climate factors and energy prices by carrier for dated operating periods. Each trajectory names one source; replace a source by editing its entry or loading another file. Values with status 'missing' are not yet extracted and are reported as incomplete, never as zero.",
+    "schema_version": 1,
+    "sources": {
+     "boverket-klimatdatabas-2.07": {
+      "licence": "Public authority data; cite Boverket. Already bundled in datasets/sources/boverket.json.",
+      "note": "Electricity, Swedish mix (resource 6000000008): 2015-2017 average, IVL report C433 method. District heating, Swedish average (6000000014): 2020, Naturvårdsverket.",
+      "publisher": "Boverket",
+      "title": "Boverkets klimatdatabas",
+      "url": "https://www.boverket.se/sv/klimatdeklaration/klimatdatabas/",
+      "version": "02.07.000",
+      "year": 2026
+     },
+     "energiforetagen-miljovarden-2024": {
+      "licence": "Published statistics; no licence stated. Cite Energiföretagen.",
+      "note": "National average including combustion, transport and fuel production, g CO2e per kWh delivered heat, converted to kg. Energiföretagen advise network-specific values for a customer's own reporting.",
+      "publisher": "Energiföretagen Sverige",
+      "title": "Miljövärden, historiska medelvärden (fjärrvärme)",
+      "url": "https://www.energiforetagen.se/49dccf/globalassets/energiforetagen/statistik/fjarrvarme/miljovardering-av-fjarrvarme/2024/miljovarden-historiska-medelvarden.pdf",
+      "version": "2024 edition, dated 2025-06-18",
+      "year": 2025
+     },
+     "energimyndigheten-ls-2025": {
+      "licence": "Public authority report; cite Energimyndigheten.",
+      "note": "Electricity generation (figure 17) and district heating supply (figure 39) by scenario, 2030-2060, with 2023 statistics; converted to kgCO2e/kWh by tools/build_carrier_scenarios.py using IPCC AR5 WGIII Annex III lifecycle medians and Boverket klimatdatabas fuel factors, calibrated to Energiföretagen 2023. Raw extracts: evidence/lifecycle_sources/.",
+      "publisher": "Energimyndigheten",
+      "title": "Långsiktiga scenarier 2025",
+      "url": "https://www.energimyndigheten.se/energisystem-och-analys/framtidens-energisystem/langsiktiga-scenarier/",
+      "version": "Figurunderlag långsiktiga scenarier 2025 (replaces the 2023 edition)",
+      "year": 2025
+     },
+     "nils-holgersson": {
+      "licence": "Published survey; cite the Nils Holgersson group.",
+      "note": "National average district heating price for the reference multi-family building (193 MWh/year), 1 225 kr/MWh including VAT (p. 16); 236.4 kr/m² per year. The 2026 report gives a 4.5 % rise; its level is not used here.",
+      "publisher": "Nils Holgersson-gruppen (Fastighetsägarna, HSB, Riksbyggen, Hyresgästföreningen, Sveriges Allmännytta)",
+      "title": "Fastigheten Nils Holgerssons underbara resa genom Sverige 2025",
+      "url": "https://nilsholgersson.nu/wp-content/uploads/2025/11/NH2025_Slutrapport-med-Bilaga1-4.pdf",
+      "version": "NH2025 final report with appendices 1-4",
+      "year": 2025
+     },
+     "scb-en0301": {
+      "licence": "SCB open data, CC0 1.0; cite SCB.",
+      "note": "Total household price including network fee, energy tax and VAT, by consumption band. Raw extracts 2015-2025: evidence/lifecycle_sources/.",
+      "publisher": "Statistiska centralbyrån (SCB)",
+      "title": "Elpriser och elavtal (EN0301)",
+      "url": "https://www.scb.se/en0301",
+      "version": "latest annual",
+      "year": 2026
+     }
+    },
+    "trajectories": [
+     {
+      "carrier": "electricity",
+      "first_year": null,
+      "method": "constant",
+      "note": "Current Swedish mix held flat: the EN 15978 current-conditions case.",
+      "quantity": "climate_factor",
+      "scenario": "constant",
+      "source": "boverket-klimatdatabas-2.07",
+      "status": "sourced",
+      "unit": "kgCO2e/kWh",
+      "values": [
+       0.037
+      ]
+     },
+     {
+      "carrier": "district_heating",
+      "first_year": null,
+      "method": "constant",
+      "note": "Swedish average held flat: the EN 15978 current-conditions case.",
+      "quantity": "climate_factor",
+      "scenario": "constant",
+      "source": "boverket-klimatdatabas-2.07",
+      "status": "sourced",
+      "unit": "kgCO2e/kWh",
+      "values": [
+       0.056
+      ]
+     },
+     {
+      "carrier": "district_heating",
+      "first_year": 2010,
+      "method": "yearly",
+      "note": "Observed national averages, 2010-2024; for back-casting and checks, not forecasts.",
+      "quantity": "climate_factor",
+      "scenario": "historical",
+      "source": "energiforetagen-miljovarden-2024",
+      "status": "sourced",
+      "unit": "kgCO2e/kWh",
+      "values": [
+       0.09123,
+       0.0866,
+       0.0801,
+       0.0782,
+       0.0724,
+       0.0658,
+       0.0662,
+       0.0638,
+       0.0701,
+       0.0592,
+       0.0537,
+       0.052,
+       0.0514,
+       0.0535,
+       0.0553
+      ]
+     },
+     {
+      "carrier": "electricity",
+      "first_year": null,
+      "method": "constant",
+      "note": "SCB EN0301 household total price (energy, grid fee, energy tax, VAT), band 15 000 kWh or more, mean of 2025H1 and 2025H2: 206.32 öre/kWh. Held constant in real 2025 prices; use LCA's price_escalation for sensitivity. Other bands: evidence/lifecycle_sources/scb_en0301_household_electricity_prices_annual.csv.",
+      "price_year": 2025,
+      "quantity": "price",
+      "scenario": "constant",
+      "source": "scb-en0301",
+      "status": "sourced",
+      "unit": "SEK/kWh",
+      "values": [
+       2.0632
+      ]
+     },
+     {
+      "carrier": "district_heating",
+      "first_year": null,
+      "method": "constant",
+      "note": "Nils Holgersson 2025 national average for a reference multi-family building, including VAT. Held constant in real 2025 prices; use LCA's price_escalation for sensitivity.",
+      "price_year": 2025,
+      "quantity": "price",
+      "scenario": "constant",
+      "source": "nils-holgersson",
+      "status": "sourced",
+      "unit": "SEK/kWh",
+      "values": [
+       1.225
+      ]
+     },
+     {
+      "carrier": "electricity",
+      "extend": "hold_last",
+      "first_year": 2023,
+      "method": "yearly",
+      "note": "Energimyndigheten scenario 'Lokal miljöhänsyn': IPCC AR5 lifecycle medians on the scenario's domestic generation. 2023 is statistics; years between the 5-year points are interpolated; the 2060 value is held after 2060. Built by tools/build_carrier_scenarios.py.",
+      "quantity": "climate_factor",
+      "scenario": "lokal_miljohansyn",
+      "source": "energimyndigheten-ls-2025",
+      "status": "sourced",
+      "unit": "kgCO2e/kWh",
+      "values": [
+       0.03518,
+       0.03471,
+       0.03425,
+       0.03378,
+       0.03331,
+       0.03284,
+       0.03238,
+       0.03191,
+       0.03082,
+       0.02974,
+       0.02865,
+       0.02757,
+       0.02648,
+       0.02602,
+       0.02557,
+       0.02511,
+       0.02465,
+       0.02419,
+       0.02383,
+       0.02347,
+       0.0231,
+       0.02274,
+       0.02238,
+       0.02233,
+       0.02228,
+       0.02224,
+       0.02219,
+       0.02214,
+       0.02218,
+       0.02222,
+       0.02225,
+       0.02229,
+       0.02233,
+       0.02221,
+       0.0221,
+       0.02198,
+       0.02186,
+       0.02175
+      ]
+     },
+     {
+      "carrier": "district_heating",
+      "extend": "hold_last",
+      "first_year": 2023,
+      "method": "yearly",
+      "note": "Energimyndigheten scenario 'Lokal miljöhänsyn': Boverket fuel factors on the scenario's supply, coal and other fuels at 0.139 kgCO2e/kWh (calibrated to Energiföretagen 2023). 2023 is statistics; years between the 5-year points are interpolated; the 2060 value is held after 2060. Built by tools/build_carrier_scenarios.py.",
+      "quantity": "climate_factor",
+      "scenario": "lokal_miljohansyn",
+      "source": "energimyndigheten-ls-2025",
+      "status": "sourced",
+      "unit": "kgCO2e/kWh",
+      "values": [
+       0.0535,
+       0.052,
+       0.0505,
+       0.049,
+       0.0475,
+       0.046,
+       0.0445,
+       0.043,
+       0.04229,
+       0.04158,
+       0.04086,
+       0.04015,
+       0.03944,
+       0.0385,
+       0.03756,
+       0.03662,
+       0.03568,
+       0.03474,
+       0.03375,
+       0.03275,
+       0.03176,
+       0.03077,
+       0.02978,
+       0.02939,
+       0.029,
+       0.02861,
+       0.02822,
+       0.02783,
+       0.02703,
+       0.02623,
+       0.02543,
+       0.02463,
+       0.02383,
+       0.0229,
+       0.02197,
+       0.02105,
+       0.02012,
+       0.01919
+      ]
+     },
+     {
+      "carrier": "electricity",
+      "extend": "hold_last",
+      "first_year": 2023,
+      "method": "yearly",
+      "note": "Energimyndigheten scenario 'Globalt miljöperspektiv': IPCC AR5 lifecycle medians on the scenario's domestic generation. 2023 is statistics; years between the 5-year points are interpolated; the 2060 value is held after 2060. Built by tools/build_carrier_scenarios.py.",
+      "quantity": "climate_factor",
+      "scenario": "globalt_miljoperspektiv",
+      "source": "energimyndigheten-ls-2025",
+      "status": "sourced",
+      "unit": "kgCO2e/kWh",
+      "values": [
+       0.03518,
+       0.03454,
+       0.03389,
+       0.03325,
+       0.0326,
+       0.03196,
+       0.03131,
+       0.03067,
+       0.02947,
+       0.02828,
+       0.02708,
+       0.02588,
+       0.02469,
+       0.02413,
+       0.02357,
+       0.02301,
+       0.02245,
+       0.02189,
+       0.02156,
+       0.02122,
+       0.02088,
+       0.02054,
+       0.0202,
+       0.02009,
+       0.01998,
+       0.01987,
+       0.01976,
+       0.01965,
+       0.01965,
+       0.01965,
+       0.01965,
+       0.01965,
+       0.01965,
+       0.01964,
+       0.01963,
+       0.01962,
+       0.0196,
+       0.01959
+      ]
+     },
+     {
+      "carrier": "district_heating",
+      "extend": "hold_last",
+      "first_year": 2023,
+      "method": "yearly",
+      "note": "Energimyndigheten scenario 'Globalt miljöperspektiv': Boverket fuel factors on the scenario's supply, coal and other fuels at 0.139 kgCO2e/kWh (calibrated to Energiföretagen 2023). 2023 is statistics; years between the 5-year points are interpolated; the 2060 value is held after 2060. Built by tools/build_carrier_scenarios.py.",
+      "quantity": "climate_factor",
+      "scenario": "globalt_miljoperspektiv",
+      "source": "energimyndigheten-ls-2025",
+      "status": "sourced",
+      "unit": "kgCO2e/kWh",
+      "values": [
+       0.0535,
+       0.05196,
+       0.05042,
+       0.04889,
+       0.04735,
+       0.04581,
+       0.04427,
+       0.04274,
+       0.0419,
+       0.04106,
+       0.04022,
+       0.03938,
+       0.03854,
+       0.03757,
+       0.03659,
+       0.03562,
+       0.03464,
+       0.03367,
+       0.03258,
+       0.03148,
+       0.03039,
+       0.0293,
+       0.02821,
+       0.02773,
+       0.02725,
+       0.02676,
+       0.02628,
+       0.0258,
+       0.02504,
+       0.02428,
+       0.02352,
+       0.02276,
+       0.022,
+       0.02123,
+       0.02046,
+       0.01969,
+       0.01892,
+       0.01815
+      ]
+     },
+     {
+      "carrier": "electricity",
+      "extend": "hold_last",
+      "first_year": 2023,
+      "method": "yearly",
+      "note": "Energimyndigheten scenario 'Regional försörjning': IPCC AR5 lifecycle medians on the scenario's domestic generation. 2023 is statistics; years between the 5-year points are interpolated; the 2060 value is held after 2060. Built by tools/build_carrier_scenarios.py.",
+      "quantity": "climate_factor",
+      "scenario": "regional_forsorjning",
+      "source": "energimyndigheten-ls-2025",
+      "status": "sourced",
+      "unit": "kgCO2e/kWh",
+      "values": [
+       0.03518,
+       0.03484,
+       0.0345,
+       0.03415,
+       0.03381,
+       0.03347,
+       0.03312,
+       0.03278,
+       0.03173,
+       0.03068,
+       0.02963,
+       0.02858,
+       0.02754,
+       0.0271,
+       0.02666,
+       0.02622,
+       0.02578,
+       0.02534,
+       0.02512,
+       0.02489,
+       0.02467,
+       0.02445,
+       0.02423,
+       0.02419,
+       0.02415,
+       0.02412,
+       0.02408,
+       0.02404,
+       0.02397,
+       0.0239,
+       0.02383,
+       0.02376,
+       0.02369,
+       0.02369,
+       0.02368,
+       0.02368,
+       0.02367,
+       0.02367
+      ]
+     },
+     {
+      "carrier": "district_heating",
+      "extend": "hold_last",
+      "first_year": 2023,
+      "method": "yearly",
+      "note": "Energimyndigheten scenario 'Regional försörjning': Boverket fuel factors on the scenario's supply, coal and other fuels at 0.139 kgCO2e/kWh (calibrated to Energiföretagen 2023). 2023 is statistics; years between the 5-year points are interpolated; the 2060 value is held after 2060. Built by tools/build_carrier_scenarios.py.",
+      "quantity": "climate_factor",
+      "scenario": "regional_forsorjning",
+      "source": "energimyndigheten-ls-2025",
+      "status": "sourced",
+      "unit": "kgCO2e/kWh",
+      "values": [
+       0.0535,
+       0.05261,
+       0.05172,
+       0.05083,
+       0.04994,
+       0.04905,
+       0.04816,
+       0.04727,
+       0.04678,
+       0.0463,
+       0.04581,
+       0.04532,
+       0.04483,
+       0.04415,
+       0.04346,
+       0.04278,
+       0.04209,
+       0.0414,
+       0.04044,
+       0.03948,
+       0.03851,
+       0.03755,
+       0.03658,
+       0.03613,
+       0.03568,
+       0.03523,
+       0.03478,
+       0.03433,
+       0.03448,
+       0.03462,
+       0.03476,
+       0.03491,
+       0.03505,
+       0.03477,
+       0.03449,
+       0.03421,
+       0.03393,
+       0.03365
+      ]
+     },
+     {
+      "carrier": "electricity",
+      "extend": "hold_last",
+      "first_year": 2023,
+      "method": "yearly",
+      "note": "Energimyndigheten scenario 'Internationell tillväxt': IPCC AR5 lifecycle medians on the scenario's domestic generation. 2023 is statistics; years between the 5-year points are interpolated; the 2060 value is held after 2060. Built by tools/build_carrier_scenarios.py.",
+      "quantity": "climate_factor",
+      "scenario": "internationell_tillvaxt",
+      "source": "energimyndigheten-ls-2025",
+      "status": "sourced",
+      "unit": "kgCO2e/kWh",
+      "values": [
+       0.03518,
+       0.03459,
+       0.034,
+       0.03341,
+       0.03282,
+       0.03223,
+       0.03164,
+       0.03105,
+       0.03001,
+       0.02898,
+       0.02794,
+       0.0269,
+       0.02586,
+       0.02513,
+       0.0244,
+       0.02368,
+       0.02295,
+       0.02222,
+       0.02178,
+       0.02133,
+       0.02089,
+       0.02044,
+       0.02,
+       0.01999,
+       0.01999,
+       0.01998,
+       0.01998,
+       0.01997,
+       0.01995,
+       0.01993,
+       0.0199,
+       0.01988,
+       0.01985,
+       0.01983,
+       0.0198,
+       0.01978,
+       0.01976,
+       0.01973
+      ]
+     },
+     {
+      "carrier": "district_heating",
+      "extend": "hold_last",
+      "first_year": 2023,
+      "method": "yearly",
+      "note": "Energimyndigheten scenario 'Internationell tillväxt': Boverket fuel factors on the scenario's supply, coal and other fuels at 0.139 kgCO2e/kWh (calibrated to Energiföretagen 2023). 2023 is statistics; years between the 5-year points are interpolated; the 2060 value is held after 2060. Built by tools/build_carrier_scenarios.py.",
+      "quantity": "climate_factor",
+      "scenario": "internationell_tillvaxt",
+      "source": "energimyndigheten-ls-2025",
+      "status": "sourced",
+      "unit": "kgCO2e/kWh",
+      "values": [
+       0.0535,
+       0.05216,
+       0.05083,
+       0.04949,
+       0.04815,
+       0.04681,
+       0.04548,
+       0.04414,
+       0.04328,
+       0.04241,
+       0.04155,
+       0.04069,
+       0.03983,
+       0.03917,
+       0.03851,
+       0.03785,
+       0.03719,
+       0.03653,
+       0.03579,
+       0.03505,
+       0.03431,
+       0.03357,
+       0.03284,
+       0.03255,
+       0.03226,
+       0.03197,
+       0.03168,
+       0.0314,
+       0.03122,
+       0.03103,
+       0.03085,
+       0.03067,
+       0.03049,
+       0.03006,
+       0.02963,
+       0.0292,
+       0.02877,
+       0.02834
+      ]
+     }
+    ]
+   },
+   "cost_indices": {
+    "basis": "Price index per cost centre and year, 1968=100, excluding VAT. Only ratios between two years of one series are meaningful.",
+    "schema_version": 1,
+    "series": [
+     {
+      "building": "multi_family",
+      "cost_centre": "material",
+      "covers": "Building, plumbing and electrical materials",
+      "provisional_years": [
+       2026
+      ],
+      "scb_cost_type": "MATERIAL",
+      "source": "scb-bki-pr0502",
+      "status": "sourced",
+      "values": {
+       "1990": 737.2,
+       "1991": 770.7,
+       "1992": 766.8,
+       "1993": 795.8,
+       "1994": 839.7,
+       "1995": 901.8,
+       "1996": 927.3,
+       "1997": 945.3,
+       "1998": 967.1,
+       "1999": 987.8,
+       "2000": 1026.0,
+       "2001": 1061.8,
+       "2002": 1093.8,
+       "2003": 1131.5,
+       "2004": 1195.3,
+       "2005": 1257.7,
+       "2006": 1349.7,
+       "2007": 1463.8,
+       "2008": 1548.3,
+       "2009": 1572.3,
+       "2010": 1627.8,
+       "2011": 1670.0,
+       "2012": 1706.3,
+       "2013": 1733.6,
+       "2014": 1753.4,
+       "2015": 1784.6,
+       "2016": 1827.7,
+       "2017": 1890.7,
+       "2018": 1974.0,
+       "2019": 2048.6,
+       "2020": 2072.5,
+       "2021": 2287.6,
+       "2022": 2724.0,
+       "2023": 2836.4,
+       "2024": 2887.2,
+       "2025": 2960.1,
+       "2026": 3060.5
+      }
+     },
+     {
+      "building": "multi_family",
+      "cost_centre": "labour",
+      "covers": "Wages of construction workers, excluding wage drift",
+      "provisional_years": [
+       2026
+      ],
+      "scb_cost_type": "ARBL",
+      "source": "scb-bki-pr0502",
+      "status": "sourced",
+      "values": {
+       "1990": 369.6,
+       "1991": 384.7,
+       "1992": 389.1,
+       "1993": 373.9,
+       "1994": 376.5,
+       "1995": 391.4,
+       "1996": 404.4,
+       "1997": 414.7,
+       "1998": 429.6,
+       "1999": 435.9,
+       "2000": 450.0,
+       "2001": 463.9,
+       "2002": 477.2,
+       "2003": 492.2,
+       "2004": 502.1,
+       "2005": 510.6,
+       "2006": 527.7,
+       "2007": 541.1,
+       "2008": 558.9,
+       "2009": 577.0,
+       "2010": 582.9,
+       "2011": 598.4,
+       "2012": 613.8,
+       "2013": 625.0,
+       "2014": 639.6,
+       "2015": 654.7,
+       "2016": 670.3,
+       "2017": 682.5,
+       "2018": 693.9,
+       "2019": 706.9,
+       "2020": 695.0,
+       "2021": 732.9,
+       "2022": 744.6,
+       "2023": 772.5,
+       "2024": 800.4,
+       "2025": 827.9,
+       "2026": 851.2
+      }
+     },
+     {
+      "building": "multi_family",
+      "cost_centre": "plant",
+      "covers": "Machinery",
+      "provisional_years": [
+       2026
+      ],
+      "scb_cost_type": "MASK",
+      "source": "scb-bki-pr0502",
+      "status": "sourced",
+      "values": {
+       "1990": 581.3,
+       "1991": 630.1,
+       "1992": 652.1,
+       "1993": 672.2,
+       "1994": 640.0,
+       "1995": 664.4,
+       "1996": 706.8,
+       "1997": 724.7,
+       "1998": 733.1,
+       "1999": 726.3,
+       "2000": 708.7,
+       "2001": 746.5,
+       "2002": 766.7,
+       "2003": 765.1,
+       "2004": 770.6,
+       "2005": 806.0,
+       "2006": 818.8,
+       "2007": 865.6,
+       "2008": 901.0,
+       "2009": 910.2,
+       "2010": 904.2,
+       "2011": 934.8,
+       "2012": 944.0,
+       "2013": 952.9,
+       "2014": 962.4,
+       "2015": 969.0,
+       "2016": 981.8,
+       "2017": 1003.4,
+       "2018": 1027.1,
+       "2019": 1048.2,
+       "2020": 1049.0,
+       "2021": 1040.4,
+       "2022": 1122.8,
+       "2023": 1266.5,
+       "2024": 1282.1,
+       "2025": 1277.3,
+       "2026": 1277.1
+      }
+     },
+     {
+      "building": "multi_family",
+      "cost_centre": "transport",
+      "covers": "Transport, fuel and electricity",
+      "provisional_years": [
+       2026
+      ],
+      "scb_cost_type": "TRANS",
+      "source": "scb-bki-pr0502",
+      "status": "sourced",
+      "values": {
+       "1990": 862.4,
+       "1991": 903.4,
+       "1992": 914.2,
+       "1993": 938.6,
+       "1994": 957.1,
+       "1995": 1006.6,
+       "1996": 1054.1,
+       "1997": 1078.6,
+       "1998": 1093.9,
+       "1999": 1114.5,
+       "2000": 1184.0,
+       "2001": 1251.6,
+       "2002": 1287.5,
+       "2003": 1361.9,
+       "2004": 1397.7,
+       "2005": 1485.6,
+       "2006": 1592.5,
+       "2007": 1639.1,
+       "2008": 1836.9,
+       "2009": 1758.9,
+       "2010": 1852.0,
+       "2011": 1978.1,
+       "2012": 2005.5,
+       "2013": 1983.1,
+       "2014": 1959.0,
+       "2015": 1910.5,
+       "2016": 1925.9,
+       "2017": 2012.6,
+       "2018": 2118.3,
+       "2019": 2200.7,
+       "2020": 2120.2,
+       "2021": 2283.1,
+       "2022": 2944.9,
+       "2023": 3031.9,
+       "2024": 2578.2,
+       "2025": 2565.4,
+       "2026": 2779.9
+      }
+     },
+     {
+      "building": "multi_family",
+      "cost_centre": "overhead",
+      "covers": "Contractor's overheads, including salaried staff",
+      "provisional_years": [
+       2026
+      ],
+      "scb_cost_type": "OMK",
+      "source": "scb-bki-pr0502",
+      "status": "sourced",
+      "values": {
+       "1990": 664.9,
+       "1991": 724.6,
+       "1992": 749.6,
+       "1993": 752.8,
+       "1994": 765.9,
+       "1995": 791.7,
+       "1996": 818.1,
+       "1997": 836.6,
+       "1998": 864.1,
+       "1999": 885.1,
+       "2000": 912.3,
+       "2001": 962.0,
+       "2002": 1002.8,
+       "2003": 1039.8,
+       "2004": 1059.5,
+       "2005": 1087.3,
+       "2006": 1118.1,
+       "2007": 1155.4,
+       "2008": 1179.1,
+       "2009": 1237.8,
+       "2010": 1256.0,
+       "2011": 1296.9,
+       "2012": 1341.6,
+       "2013": 1362.0,
+       "2014": 1383.2,
+       "2015": 1412.0,
+       "2016": 1454.6,
+       "2017": 1486.2,
+       "2018": 1533.1,
+       "2019": 1579.3,
+       "2020": 1581.3,
+       "2021": 1623.7,
+       "2022": 1701.4,
+       "2023": 1789.8,
+       "2024": 1863.0,
+       "2025": 1911.1,
+       "2026": 1967.4
+      }
+     },
+     {
+      "building": "multi_family",
+      "cost_centre": "subcontractor",
+      "covers": "Contractor's cost: materials, wages, machinery, transport and overheads together",
+      "provisional_years": [
+       2026
+      ],
+      "scb_cost_type": "ETTILLFEM",
+      "source": "scb-bki-pr0502",
+      "status": "sourced",
+      "values": {
+       "1990": 597.4,
+       "1991": 629.9,
+       "1992": 636.1,
+       "1993": 642.9,
+       "1994": 660.6,
+       "1995": 696.7,
+       "1996": 720.2,
+       "1997": 736.1,
+       "1998": 755.6,
+       "1999": 769.6,
+       "2000": 796.0,
+       "2001": 828.1,
+       "2002": 854.3,
+       "2003": 883.7,
+       "2004": 916.7,
+       "2005": 954.3,
+       "2006": 1006.3,
+       "2007": 1066.4,
+       "2008": 1120.2,
+       "2009": 1141.9,
+       "2010": 1171.7,
+       "2011": 1207.1,
+       "2012": 1235.0,
+       "2013": 1252.5,
+       "2014": 1268.4,
+       "2015": 1288.8,
+       "2016": 1319.3,
+       "2017": 1355.5,
+       "2018": 1400.8,
+       "2019": 1443.0,
+       "2020": 1440.6,
+       "2021": 1539.7,
+       "2022": 1723.9,
+       "2023": 1802.9,
+       "2024": 1828.5,
+       "2025": 1872.9,
+       "2026": 1933.6
+      }
+     },
+     {
+      "building": "multi_family",
+      "cost_centre": "client",
+      "covers": "Client's costs, such as design, interest and fees",
+      "provisional_years": [
+       2026
+      ],
+      "scb_cost_type": "BYGGKOST",
+      "source": "scb-bki-pr0502",
+      "status": "sourced",
+      "values": {
+       "1990": 773.8,
+       "1991": 759.1,
+       "1992": 754.8,
+       "1993": 736.9,
+       "1994": 718.0,
+       "1995": 795.6,
+       "1996": 717.3,
+       "1997": 670.7,
+       "1998": 688.4,
+       "1999": 658.8,
+       "2000": 709.1,
+       "2001": 736.3,
+       "2002": 756.4,
+       "2003": 731.3,
+       "2004": 716.3,
+       "2005": 723.9,
+       "2006": 761.3,
+       "2007": 820.0,
+       "2008": 853.5,
+       "2009": 777.7,
+       "2010": 794.8,
+       "2011": 854.7,
+       "2012": 866.0,
+       "2013": 867.0,
+       "2014": 861.2,
+       "2015": 851.0,
+       "2016": 839.5,
+       "2017": 855.3,
+       "2018": 879.6,
+       "2019": 932.9,
+       "2020": 964.0,
+       "2021": 991.7,
+       "2022": 1167.5,
+       "2023": 1588.1,
+       "2024": 1623.2,
+       "2025": 1482.5,
+       "2026": 1505.3
+      }
+     },
+     {
+      "building": "multi_family",
+      "cost_centre": "total",
+      "covers": "Whole construction cost",
+      "provisional_years": [
+       2026
+      ],
+      "scb_cost_type": "TOTAL",
+      "source": "scb-bki-pr0502",
+      "status": "sourced",
+      "values": {
+       "1990": 629.2,
+       "1991": 654.4,
+       "1992": 659.0,
+       "1993": 661.9,
+       "1994": 674.0,
+       "1995": 716.9,
+       "1996": 724.5,
+       "1997": 730.6,
+       "1998": 749.9,
+       "1999": 757.1,
+       "2000": 787.5,
+       "2001": 819.0,
+       "2002": 844.5,
+       "2003": 865.5,
+       "2004": 891.9,
+       "2005": 925.7,
+       "2006": 975.9,
+       "2007": 1035.9,
+       "2008": 1087.1,
+       "2009": 1096.6,
+       "2010": 1124.8,
+       "2011": 1163.3,
+       "2012": 1189.1,
+       "2013": 1204.5,
+       "2014": 1217.7,
+       "2015": 1234.2,
+       "2016": 1255.8,
+       "2017": 1288.4,
+       "2018": 1330.3,
+       "2019": 1377.4,
+       "2020": 1383.5,
+       "2021": 1468.7,
+       "2022": 1659.2,
+       "2023": 1829.9,
+       "2024": 1859.2,
+       "2025": 1857.8,
+       "2026": 1911.8
+      }
+     },
+     {
+      "building": "single_family",
+      "cost_centre": "material",
+      "covers": "Building, plumbing and electrical materials",
+      "provisional_years": [
+       2026
+      ],
+      "scb_cost_type": "MATERIAL",
+      "source": "scb-bki-pr0502",
+      "status": "sourced",
+      "values": {
+       "1990": 763.3,
+       "1991": 790.6,
+       "1992": 780.9,
+       "1993": 803.5,
+       "1994": 862.2,
+       "1995": 930.8,
+       "1996": 945.1,
+       "1997": 973.7,
+       "1998": 992.1,
+       "1999": 1017.2,
+       "2000": 1054.2,
+       "2001": 1089.7,
+       "2002": 1119.9,
+       "2003": 1159.2,
+       "2004": 1199.7,
+       "2005": 1244.4,
+       "2006": 1311.4,
+       "2007": 1422.0,
+       "2008": 1470.8,
+       "2009": 1501.6,
+       "2010": 1558.4,
+       "2011": 1594.2,
+       "2012": 1630.5,
+       "2013": 1666.4,
+       "2014": 1696.2,
+       "2015": 1730.0,
+       "2016": 1768.5,
+       "2017": 1817.3,
+       "2018": 1896.7,
+       "2019": 1964.5,
+       "2020": 1976.1,
+       "2021": 2230.1,
+       "2022": 2596.1,
+       "2023": 2678.4,
+       "2024": 2752.0,
+       "2025": 2856.5,
+       "2026": 2942.2
+      }
+     },
+     {
+      "building": "single_family",
+      "cost_centre": "labour",
+      "covers": "Wages of construction workers, excluding wage drift",
+      "provisional_years": [
+       2026
+      ],
+      "scb_cost_type": "ARBL",
+      "source": "scb-bki-pr0502",
+      "status": "sourced",
+      "values": {
+       "1990": 372.4,
+       "1991": 388.0,
+       "1992": 392.0,
+       "1993": 376.2,
+       "1994": 379.0,
+       "1995": 393.6,
+       "1996": 406.9,
+       "1997": 417.0,
+       "1998": 431.9,
+       "1999": 438.9,
+       "2000": 453.5,
+       "2001": 467.6,
+       "2002": 480.9,
+       "2003": 497.1,
+       "2004": 507.6,
+       "2005": 516.2,
+       "2006": 533.4,
+       "2007": 547.4,
+       "2008": 565.9,
+       "2009": 584.3,
+       "2010": 590.2,
+       "2011": 605.9,
+       "2012": 621.2,
+       "2013": 632.5,
+       "2014": 647.2,
+       "2015": 662.4,
+       "2016": 678.2,
+       "2017": 690.4,
+       "2018": 702.0,
+       "2019": 715.1,
+       "2020": 703.0,
+       "2021": 741.4,
+       "2022": 753.2,
+       "2023": 781.3,
+       "2024": 809.5,
+       "2025": 837.3,
+       "2026": 860.7
+      }
+     },
+     {
+      "building": "single_family",
+      "cost_centre": "plant",
+      "covers": "Machinery",
+      "provisional_years": [
+       2026
+      ],
+      "scb_cost_type": "MASK",
+      "source": "scb-bki-pr0502",
+      "status": "sourced",
+      "values": {
+       "1990": 550.7,
+       "1991": 594.8,
+       "1992": 616.6,
+       "1993": 633.5,
+       "1994": 607.1,
+       "1995": 631.8,
+       "1996": 669.4,
+       "1997": 687.7,
+       "1998": 696.6,
+       "1999": 689.3,
+       "2000": 679.9,
+       "2001": 716.6,
+       "2002": 738.0,
+       "2003": 739.8,
+       "2004": 744.3,
+       "2005": 777.5,
+       "2006": 790.1,
+       "2007": 836.6,
+       "2008": 873.9,
+       "2009": 880.6,
+       "2010": 873.9,
+       "2011": 905.6,
+       "2012": 914.4,
+       "2013": 922.2,
+       "2014": 930.8,
+       "2015": 936.4,
+       "2016": 946.8,
+       "2017": 967.2,
+       "2018": 990.7,
+       "2019": 1013.2,
+       "2020": 1016.7,
+       "2021": 1013.2,
+       "2022": 1096.7,
+       "2023": 1243.0,
+       "2024": 1260.5,
+       "2025": 1251.9,
+       "2026": 1252.2
+      }
+     },
+     {
+      "building": "single_family",
+      "cost_centre": "transport",
+      "covers": "Transport, fuel and electricity",
+      "provisional_years": [
+       2026
+      ],
+      "scb_cost_type": "TRANS",
+      "source": "scb-bki-pr0502",
+      "status": "sourced",
+      "values": {
+       "1990": 871.1,
+       "1991": 909.5,
+       "1992": 920.0,
+       "1993": 940.4,
+       "1994": 960.5,
+       "1995": 1015.3,
+       "1996": 1059.5,
+       "1997": 1079.4,
+       "1998": 1095.7,
+       "1999": 1119.8,
+       "2000": 1196.0,
+       "2001": 1257.8,
+       "2002": 1288.5,
+       "2003": 1339.6,
+       "2004": 1377.3,
+       "2005": 1460.6,
+       "2006": 1529.2,
+       "2007": 1584.0,
+       "2008": 1743.1,
+       "2009": 1672.7,
+       "2010": 1745.6,
+       "2011": 1848.0,
+       "2012": 1896.5,
+       "2013": 1889.6,
+       "2014": 1883.9,
+       "2015": 1858.9,
+       "2016": 1876.5,
+       "2017": 1946.1,
+       "2018": 2033.0,
+       "2019": 2097.6,
+       "2020": 2064.0,
+       "2021": 2191.0,
+       "2022": 2609.6,
+       "2023": 2710.7,
+       "2024": 2506.4,
+       "2025": 2497.2,
+       "2026": 2677.4
+      }
+     },
+     {
+      "building": "single_family",
+      "cost_centre": "overhead",
+      "covers": "Contractor's overheads, including salaried staff",
+      "provisional_years": [
+       2026
+      ],
+      "scb_cost_type": "OMK",
+      "source": "scb-bki-pr0502",
+      "status": "sourced",
+      "values": {
+       "1990": 685.5,
+       "1991": 747.1,
+       "1992": 772.8,
+       "1993": 775.9,
+       "1994": 789.4,
+       "1995": 816.0,
+       "1996": 843.3,
+       "1997": 862.4,
+       "1998": 890.9,
+       "1999": 912.7,
+       "2000": 940.9,
+       "2001": 992.3,
+       "2002": 1034.7,
+       "2003": 1073.1,
+       "2004": 1092.4,
+       "2005": 1119.1,
+       "2006": 1149.0,
+       "2007": 1186.1,
+       "2008": 1212.6,
+       "2009": 1266.3,
+       "2010": 1284.4,
+       "2011": 1326.1,
+       "2012": 1369.5,
+       "2013": 1388.4,
+       "2014": 1407.9,
+       "2015": 1434.6,
+       "2016": 1469.0,
+       "2017": 1499.0,
+       "2018": 1540.9,
+       "2019": 1586.3,
+       "2020": 1591.1,
+       "2021": 1630.0,
+       "2022": 1723.3,
+       "2023": 1833.9,
+       "2024": 1903.7,
+       "2025": 1943.0,
+       "2026": 1991.7
+      }
+     },
+     {
+      "building": "single_family",
+      "cost_centre": "subcontractor",
+      "covers": "Contractor's cost: materials, wages, machinery, transport and overheads together",
+      "provisional_years": [
+       2026
+      ],
+      "scb_cost_type": "ETTILLFEM",
+      "source": "scb-bki-pr0502",
+      "status": "sourced",
+      "values": {
+       "1990": 607.4,
+       "1991": 637.2,
+       "1992": 641.3,
+       "1993": 644.3,
+       "1994": 667.1,
+       "1995": 705.3,
+       "1996": 724.9,
+       "1997": 744.0,
+       "1998": 762.5,
+       "1999": 778.4,
+       "2000": 805.8,
+       "2001": 837.3,
+       "2002": 862.7,
+       "2003": 892.0,
+       "2004": 915.4,
+       "2005": 945.0,
+       "2006": 984.5,
+       "2007": 1041.5,
+       "2008": 1080.1,
+       "2009": 1103.9,
+       "2010": 1132.0,
+       "2011": 1164.2,
+       "2012": 1192.5,
+       "2013": 1213.2,
+       "2014": 1233.3,
+       "2015": 1255.0,
+       "2016": 1282.7,
+       "2017": 1312.9,
+       "2018": 1354.0,
+       "2019": 1392.2,
+       "2020": 1387.4,
+       "2021": 1493.7,
+       "2022": 1641.9,
+       "2023": 1713.7,
+       "2024": 1754.3,
+       "2025": 1805.6,
+       "2026": 1859.3
+      }
+     },
+     {
+      "building": "single_family",
+      "cost_centre": "client",
+      "covers": "Client's costs, such as design, interest and fees",
+      "provisional_years": [
+       2026
+      ],
+      "scb_cost_type": "BYGGKOST",
+      "source": "scb-bki-pr0502",
+      "status": "sourced",
+      "values": {
+       "1990": 770.6,
+       "1991": 762.9,
+       "1992": 761.6,
+       "1993": 745.7,
+       "1994": 737.9,
+       "1995": 810.3,
+       "1996": 740.8,
+       "1997": 702.3,
+       "1998": 718.6,
+       "1999": 693.7,
+       "2000": 738.9,
+       "2001": 766.4,
+       "2002": 783.6,
+       "2003": 760.6,
+       "2004": 750.1,
+       "2005": 761.5,
+       "2006": 794.4,
+       "2007": 844.5,
+       "2008": 871.4,
+       "2009": 834.1,
+       "2010": 850.6,
+       "2011": 901.7,
+       "2012": 920.6,
+       "2013": 927.0,
+       "2014": 928.6,
+       "2015": 928.9,
+       "2016": 928.4,
+       "2017": 946.5,
+       "2018": 974.8,
+       "2019": 1025.5,
+       "2020": 1049.8,
+       "2021": 1083.9,
+       "2022": 1241.3,
+       "2023": 1596.1,
+       "2024": 1638.6,
+       "2025": 1534.4,
+       "2026": 1564.1
+      }
+     },
+     {
+      "building": "single_family",
+      "cost_centre": "total",
+      "covers": "Whole construction cost",
+      "provisional_years": [
+       2026
+      ],
+      "scb_cost_type": "TOTAL",
+      "source": "scb-bki-pr0502",
+      "status": "sourced",
+      "values": {
+       "1990": 625.2,
+       "1991": 650.0,
+       "1992": 653.3,
+       "1993": 653.9,
+       "1994": 672.5,
+       "1995": 715.0,
+       "1996": 722.8,
+       "1997": 734.3,
+       "1998": 752.4,
+       "1999": 762.9,
+       "2000": 792.5,
+       "2001": 823.3,
+       "2002": 847.4,
+       "2003": 869.7,
+       "2004": 888.0,
+       "2005": 914.6,
+       "2006": 953.0,
+       "2007": 1008.8,
+       "2008": 1045.5,
+       "2009": 1059.2,
+       "2010": 1085.3,
+       "2011": 1120.6,
+       "2012": 1147.4,
+       "2013": 1165.7,
+       "2014": 1182.8,
+       "2015": 1200.9,
+       "2016": 1222.4,
+       "2017": 1250.3,
+       "2018": 1289.0,
+       "2019": 1331.3,
+       "2020": 1333.6,
+       "2021": 1424.2,
+       "2022": 1577.9,
+       "2023": 1721.9,
+       "2024": 1764.0,
+       "2025": 1777.6,
+       "2026": 1826.5
+      }
+     }
+    ],
+    "sources": {
+     "scb-bki-pr0502": {
+      "licence": "CC0, Statistics Sweden's open data",
+      "note": "Yearly index per cost type for multi-family buildings (flerbostadshus) and group-built single-family houses (gruppbyggda småhus). New construction; used for renovation work for want of a renovation index. The last year is provisional: it is linked from the monthly table and lacks December.",
+      "publisher": "Statistics Sweden (SCB)",
+      "title": "Byggkostnadsindex (BKI) för bostäder exkl. löneglidning och moms, 1968=100, efter hustyp och kostnadsslag. År",
+      "url": "https://www.statistikdatabasen.scb.se/pxweb/sv/ssd/START__PR__PR0502__PR0502A/FPIBOAr/",
+      "version": "Tables PR0502A/FPIBOAr (years to 2025) and FPIBOM2015 (months to 2026M11)",
+      "year": 2026
+     }
+    }
+   },
+   "end_of_life": {
+    "basis": "End-of-life climate factors (EN 15978 modules C1 to C4) per kg of removed material, GWP fossil, keyed by the Boverket climate database resource that gives the material's production factors. Boverket's database has no end-of-life modules. Transport (C2) uses Boverket's own lorry and fuel values. C3 and C4 are the values the Finnish national emissions database (CO2data) gives for the matching product; it sends each product either to waste processing (C3) or to disposal (C4), and the other module is zero. Biogenic carbon released at end of life is left out, as in Boverket's GWP-GHG. C1 and C2 are the same for every material; see 'common'.",
+    "common": {
+     "C1": {
+      "note": "Parts replaced in a renovation are taken out by hand or with light tools; no machine energy is counted. The source gives demolition (C1) only per m2 of a whole demolished building.",
+      "source": "epsm-end-of-life-assumption",
+      "status": "assumed",
+      "value_kgco2e_per_kg": 0.0
+     },
+     "C2": {
+      "note": "40 km by lorry at 2.5 MJ per tonne-km on diesel MK1 with reduction obligation, 0.0899 kg CO2e/MJ (Boverket resource 6000000010): Boverket's generic last-mile transport, which its own A4 values use for the trip to the site, applied here to the trip from the site to waste handling.",
+      "source": "boverket-klimatdatabas-2.07",
+      "status": "assumed",
+      "value_kgco2e_per_kg": 0.00899
+     }
+    },
+    "factors": [
+     {
+      "also_for": [
+       "EPD-IES-0013025:003"
+      ],
+      "boverket_id": "6000000006",
+      "c3_kgco2e_per_kg": 0.0,
+      "c4_kgco2e_per_kg": 0.057,
+      "note": "",
+      "record_id": "7000000214",
+      "record_name": "Glass wool insulation, density 20 kg/m3",
+      "source": "co2data-1.01.011",
+      "status": "sourced"
+     },
+     {
+      "boverket_id": "6000000007",
+      "c3_kgco2e_per_kg": 0.02,
+      "c4_kgco2e_per_kg": 0.0,
+      "note": "",
+      "record_id": "7000000390",
+      "record_name": "Sawn timber",
+      "source": "co2data-1.01.011",
+      "status": "sourced"
+     },
+     {
+      "boverket_id": "6000000015",
+      "c3_kgco2e_per_kg": 0.0046,
+      "c4_kgco2e_per_kg": 0.0,
+      "note": "",
+      "record_id": "7000000263",
+      "record_name": "Gypsum plasterboard, wind shield",
+      "source": "co2data-1.01.011",
+      "status": "sourced"
+     },
+     {
+      "boverket_id": "6000000020",
+      "c3_kgco2e_per_kg": 0.0046,
+      "c4_kgco2e_per_kg": 0.0,
+      "note": "",
+      "record_id": "7000000258",
+      "record_name": "Gypsum plasterboard, interiors",
+      "source": "co2data-1.01.011",
+      "status": "sourced"
+     },
+     {
+      "boverket_id": "6000000023",
+      "c3_kgco2e_per_kg": 0.018,
+      "c4_kgco2e_per_kg": 0.0,
+      "note": "",
+      "record_id": "7000000382",
+      "record_name": "Plywood, spruce, uncoated",
+      "source": "co2data-1.01.011",
+      "status": "sourced"
+     },
+     {
+      "boverket_id": "6000000029",
+      "c3_kgco2e_per_kg": 0.006,
+      "c4_kgco2e_per_kg": 0.0,
+      "note": "",
+      "record_id": "7000001105",
+      "record_name": "Ready-mix concrete, C25/30",
+      "source": "co2data-1.01.011",
+      "status": "sourced"
+     },
+     {
+      "boverket_id": "6000000082",
+      "c3_kgco2e_per_kg": 0.005,
+      "c4_kgco2e_per_kg": 0.0,
+      "note": "",
+      "record_id": "7000000213",
+      "record_name": "Brick, red",
+      "source": "co2data-1.01.011",
+      "status": "sourced"
+     },
+     {
+      "boverket_id": "6000000089",
+      "c3_kgco2e_per_kg": 0.005,
+      "c4_kgco2e_per_kg": 0.0,
+      "note": "",
+      "record_id": "7000000236",
+      "record_name": "Expanded clay crushed aggregate",
+      "source": "co2data-1.01.011",
+      "status": "sourced"
+     },
+     {
+      "boverket_id": "6000000091",
+      "c3_kgco2e_per_kg": 0.005,
+      "c4_kgco2e_per_kg": 0.0,
+      "note": "",
+      "record_id": "7000000459",
+      "record_name": "Masonry mortar",
+      "source": "co2data-1.01.011",
+      "status": "sourced"
+     },
+     {
+      "boverket_id": "6000000092",
+      "c3_kgco2e_per_kg": 0.005,
+      "c4_kgco2e_per_kg": 0.0,
+      "note": "",
+      "record_id": "7000000456",
+      "record_name": "Plastering mortar",
+      "source": "co2data-1.01.011",
+      "status": "sourced"
+     },
+     {
+      "boverket_id": "6000000096",
+      "c3_kgco2e_per_kg": 0.006,
+      "c4_kgco2e_per_kg": 0.0,
+      "note": "",
+      "record_id": "7000000995",
+      "record_name": "Autoclaved aerated concrete block, exterior walls",
+      "source": "co2data-1.01.011",
+      "status": "sourced"
+     },
+     {
+      "boverket_id": "6000000103",
+      "c3_kgco2e_per_kg": 0.018,
+      "c4_kgco2e_per_kg": 0.0,
+      "note": "",
+      "record_id": "7000000518",
+      "record_name": "Window, triple-glazed, wood-aluminium",
+      "source": "co2data-1.01.011",
+      "status": "sourced"
+     },
+     {
+      "boverket_id": "6000000104",
+      "c3_kgco2e_per_kg": 0.018,
+      "c4_kgco2e_per_kg": 0.0,
+      "note": "Proxy: the source has no all-wood window; the wood-aluminium window is used.",
+      "record_id": "7000000518",
+      "record_name": "Window, triple-glazed, wood-aluminium",
+      "source": "co2data-1.01.011",
+      "status": "assumed"
+     },
+     {
+      "boverket_id": "6000000106",
+      "c3_kgco2e_per_kg": 0.018,
+      "c4_kgco2e_per_kg": 0.0,
+      "note": "",
+      "record_id": "7000000518",
+      "record_name": "Window, triple-glazed, wood-aluminium",
+      "source": "co2data-1.01.011",
+      "status": "sourced"
+     },
+     {
+      "boverket_id": "6000000123",
+      "c3_kgco2e_per_kg": 0.0,
+      "c4_kgco2e_per_kg": 0.057,
+      "note": "",
+      "record_id": "7000000244",
+      "record_name": "Stone wool, low-density for general building insulation",
+      "source": "co2data-1.01.011",
+      "status": "sourced"
+     },
+     {
+      "boverket_id": "6000000125",
+      "c3_kgco2e_per_kg": 0.0,
+      "c4_kgco2e_per_kg": 0.057,
+      "note": "",
+      "record_id": "7000000245",
+      "record_name": "Stone wool insulation for facades",
+      "source": "co2data-1.01.011",
+      "status": "sourced"
+     },
+     {
+      "boverket_id": "6000000127",
+      "c3_kgco2e_per_kg": 0.0,
+      "c4_kgco2e_per_kg": 0.057,
+      "note": "",
+      "record_id": "7000000246",
+      "record_name": "Stone wool insulation for roofs",
+      "source": "co2data-1.01.011",
+      "status": "sourced"
+     },
+     {
+      "boverket_id": "6000000128",
+      "c3_kgco2e_per_kg": 0.0,
+      "c4_kgco2e_per_kg": 0.057,
+      "note": "",
+      "record_id": "7000000247",
+      "record_name": "Stone wool insulation, blowing",
+      "source": "co2data-1.01.011",
+      "status": "sourced"
+     },
+     {
+      "boverket_id": "6000000131",
+      "c3_kgco2e_per_kg": 3.0,
+      "c4_kgco2e_per_kg": 0.0,
+      "note": "",
+      "record_id": "7000000205",
+      "record_name": "EPS insulation",
+      "source": "co2data-1.01.011",
+      "status": "sourced"
+     },
+     {
+      "boverket_id": "6000000135",
+      "c3_kgco2e_per_kg": 0.02,
+      "c4_kgco2e_per_kg": 0.0,
+      "note": "Proxy: the source has no wood fibre insulation record; its cellulose loose-fill insulation is used.",
+      "record_id": "7000000193",
+      "record_name": "Cellulose insulation, loose-fill",
+      "source": "co2data-1.01.011",
+      "status": "assumed"
+     },
+     {
+      "boverket_id": "6000000136",
+      "c3_kgco2e_per_kg": 0.02,
+      "c4_kgco2e_per_kg": 0.0,
+      "note": "Proxy: the source has no wood fibre insulation record; its cellulose insulation board is used.",
+      "record_id": "7000000194",
+      "record_name": "Cellulose insulation board",
+      "source": "co2data-1.01.011",
+      "status": "assumed"
+     },
+     {
+      "boverket_id": "6000000137",
+      "c3_kgco2e_per_kg": 0.02,
+      "c4_kgco2e_per_kg": 0.0,
+      "note": "",
+      "record_id": "7000000193",
+      "record_name": "Cellulose insulation, loose-fill",
+      "source": "co2data-1.01.011",
+      "status": "sourced"
+     },
+     {
+      "boverket_id": "6000000140",
+      "c3_kgco2e_per_kg": 0.7,
+      "c4_kgco2e_per_kg": 0.0,
+      "note": "",
+      "record_id": "7000000270",
+      "record_name": "Bitumen waterproofing membrane, bottom layer",
+      "source": "co2data-1.01.011",
+      "status": "sourced"
+     },
+     {
+      "boverket_id": "6000000175",
+      "c3_kgco2e_per_kg": 0.02,
+      "c4_kgco2e_per_kg": 0.0,
+      "note": "",
+      "record_id": "7000000446",
+      "record_name": "Insulating glass unit",
+      "source": "co2data-1.01.011",
+      "status": "sourced"
+     },
+     {
+      "boverket_id": "6000000203",
+      "c3_kgco2e_per_kg": 0.4,
+      "c4_kgco2e_per_kg": 0.0,
+      "note": "",
+      "record_id": "7000000483",
+      "record_name": "Solar panel, monocrystalline",
+      "source": "co2data-1.01.011",
+      "status": "sourced"
+     },
+     {
+      "boverket_id": "6000000211",
+      "c3_kgco2e_per_kg": 3.0,
+      "c4_kgco2e_per_kg": 0.0,
+      "note": "Proxy: the source has no rubber record; its plastics waste processing is used.",
+      "record_id": "7000001004",
+      "record_name": "Waste processing, plastics",
+      "source": "co2data-1.01.011",
+      "status": "assumed"
+     },
+     {
+      "boverket_id": "6000000221",
+      "c3_kgco2e_per_kg": 0.002,
+      "c4_kgco2e_per_kg": 0.0,
+      "note": "",
+      "record_id": "7000000654",
+      "record_name": "Waste processing, metal materials",
+      "source": "co2data-1.01.011",
+      "status": "sourced"
+     },
+     {
+      "boverket_id": "6000000222",
+      "c3_kgco2e_per_kg": 0.0,
+      "c4_kgco2e_per_kg": 0.057,
+      "note": "Proxy: the source has no cement-bonded wood wool record; its general disposal value is used.",
+      "record_id": "7000000655",
+      "record_name": "Waste disposal",
+      "source": "co2data-1.01.011",
+      "status": "assumed"
+     }
+    ],
+    "schema_version": 1,
+    "sources": {
+     "boverket-klimatdatabas-2.07": {
+      "licence": "Public authority data; cite Boverket. Already bundled in datasets/sources/boverket.json.",
+      "note": "Transport basis: lorry energy use per tonne-km, generic last-mile distance and the diesel climate factor (resource 6000000010).",
+      "publisher": "Boverket",
+      "title": "Boverkets klimatdatabas",
+      "url": "https://www.boverket.se/sv/klimatdeklaration/klimatdatabas/",
+      "version": "02.07.000",
+      "year": 2026
+     },
+     "co2data-1.01.011": {
+      "licence": "Creative Commons Attribution 4.0 (Syke open data licence, https://www.syke.fi/en/environmental-data/use-license-and-responsibilities). Source: Finnish Environment Institute (Syke), CO2data.",
+      "note": "Generic values for products used in Finland. C3 is 'C3' (fossil) of the named resource and C4 its 'C4'. Read from the machine-readable file on 2026-12-15.",
+      "publisher": "Finnish Environment Institute (Syke)",
+      "title": "CO2data: Emissions database for construction",
+      "url": "https://co2data.fi/rakentaminen/",
+      "version": "1.01.011 (published 2026-11-24)",
+      "year": 2026
+     },
+     "epsm-end-of-life-assumption": {
+      "licence": "MIT (this package)",
+      "note": "Assumptions for removal by hand and for the transport distance to waste handling. Replace with project values when known.",
+      "publisher": "EPSM (epsm_data)",
+      "title": "EPSM end-of-life assumptions",
+      "url": "https://github.com/SB-Chalmers/epsm_data",
+      "version": "1",
+      "year": 2026
+     }
+    }
+   },
+   "service_lives": {
+    "basis": "Service lives of building components, for scheduling the replacement of existing parts. An entry may be limited to construction eras (SE.01-SE.07); an entry without eras applies to every era. The construction era otherwise gives a component's install year. Values with status 'missing' are reported as incomplete, never as zero.",
+    "schema_version": 1,
+    "service_lives": [
+     {
+      "component": "window",
+      "eras": null,
+      "note": "BBSR 334.212, frame and sash of plastic or treated softwood: 40 a (the usual Swedish window). Aluminium or hardwood frames are ≥ 50 a (334.211); glazing alone is 30 a (334.316).",
+      "service_life_years": 40,
+      "source": "bbsr-bnb-2017",
+      "status": "sourced"
+     },
+     {
+      "component": "ventilation_unit",
+      "eras": null,
+      "note": "Same as the upgrade_ventilation candidate.",
+      "service_life_years": 25,
+      "source": "epsm-renovation-assumption",
+      "status": "assumed"
+     },
+     {
+      "component": "heat_pump",
+      "eras": null,
+      "note": "DEA 207 air-to-water heat pump, single-family and apartment, existing and new: 20 a (range 14–25). Ground-to-water 22 a (18–40), air-to-air 14 a (10–20), exhaust-air 15 a (10–20).",
+      "service_life_years": 20,
+      "source": "dea-technology-data-heating-0007",
+      "status": "sourced"
+     },
+     {
+      "component": "pv_array",
+      "eras": null,
+      "note": "Same as the install_pv candidate.",
+      "service_life_years": 30,
+      "source": "epsm-renovation-assumption",
+      "status": "assumed"
+     },
+     {
+      "component": "external_wall_insulation",
+      "eras": null,
+      "note": "BBSR 335.641, external thermal insulation composite system (insulation with render): 40 a, as for the insulate_wall candidates. Cavity insulation is ≥ 50 a (335.611).",
+      "service_life_years": 40,
+      "source": "bbsr-bnb-2017",
+      "status": "sourced"
+     },
+     {
+      "component": "roof_insulation",
+      "eras": null,
+      "note": "BBSR 364.211, insulation between, on or under rafters: ≥ 50 a.",
+      "service_life_years": 50,
+      "source": "bbsr-bnb-2017",
+      "status": "sourced"
+     },
+     {
+      "component": "roof_covering",
+      "eras": null,
+      "note": "BBSR 363.512/363.513, clay or concrete tiles: ≥ 50 a. Coated galvanised steel 45 a (363.516), bitumen shingles 25 a (363.519).",
+      "service_life_years": 50,
+      "source": "bbsr-bnb-2017",
+      "status": "sourced"
+     },
+     {
+      "component": "facade_render",
+      "eras": null,
+      "note": "BBSR 335.311, mineral render on a solid backing: 45 a. Render on insulation is 30 a (335.314).",
+      "service_life_years": 45,
+      "source": "bbsr-bnb-2017",
+      "status": "sourced"
+     },
+     {
+      "component": "external_door",
+      "eras": null,
+      "note": "BBSR 334.115, standard softwood door: 35 a. Hardwood or metal ≥ 50 a, wood-based board or plastic 40 a.",
+      "service_life_years": 35,
+      "source": "bbsr-bnb-2017",
+      "status": "sourced"
+     },
+     {
+      "component": "district_heating_substation",
+      "eras": null,
+      "note": "DEA 203 district heating substation, direct and indirect, every variant: 25 a (range 20–30).",
+      "service_life_years": 25,
+      "source": "dea-technology-data-heating-0007",
+      "status": "sourced"
+     },
+     {
+      "component": "boiler",
+      "eras": null,
+      "note": "DEA 201/202/204 oil, gas and automatic biomass boilers, single-family: 20 a (range 15–25); apartment buildings 25 a (20–30). Electric boilers (209) 25 a (15–30). Use an override for apartment buildings or electric boilers.",
+      "service_life_years": 20,
+      "source": "dea-technology-data-heating-0007",
+      "status": "sourced"
+     },
+     {
+      "component": "radiators",
+      "eras": null,
+      "note": "Neither BBSR nor the DEA heating data cover this; a public source is still needed.",
+      "service_life_years": null,
+      "source": "bbsr-bnb-2017",
+      "status": "missing"
+     },
+     {
+      "component": "hot_water_heater",
+      "eras": null,
+      "note": "Neither BBSR nor the DEA heating data cover this; a public source is still needed.",
+      "service_life_years": null,
+      "source": "bbsr-bnb-2017",
+      "status": "missing"
+     }
+    ],
+    "sources": {
+     "bbsr-bnb-2017": {
+      "licence": "No licence or reuse terms are stated in the document; values are cited with attribution to BBSR.",
+      "note": "Covers construction elements only (cost groups 320-370); building services (cost group 400) are not in it. '≥ 50 a' rows are entered as 50 years, the table's reference period.",
+      "publisher": "Bundesinstitut für Bau-, Stadt- und Raumforschung (BBSR)",
+      "title": "Nutzungsdauern von Bauteilen für Lebenszyklusanalysen nach BNB",
+      "url": "https://www.nachhaltigesbauen.de/fileadmin/pdf/Nutzungsdauer_Bauteile/BNB_Nutzungsdauern_von_Bauteilen_2017-02-24.pdf",
+      "version": "Stand 24.02.2017",
+      "year": 2017
+     },
+     "dea-technology-data-heating-0007": {
+      "licence": "CC BY 4.0 (stated on the workbook's Index sheet); cite the Danish Energy Agency and Energinet.",
+      "note": "'Technical economic lifetime [years]', central estimate for 2025, from sheet alldata_flat of evidence/lifecycle_sources/dea_technology_data_heating_installations_0007.xlsx. Covers heat generation and substations; not radiators, hot-water heaters, ventilation units or PV.",
+      "publisher": "Danish Energy Agency and Energinet",
+      "title": "Technology Data – Heating installations (data sheets)",
+      "url": "https://ens.dk/media/8518/download",
+      "version": "0007, April 2026",
+      "year": 2026
+     },
+     "epsm-renovation-assumption": {
+      "licence": "MIT (this package)",
+      "note": "Reference service lives already used for renovation candidates. Assumptions, to be replaced by a sourced table.",
+      "publisher": "EPSM (epsm_data)",
+      "title": "EPSM renovation catalogue service lives",
+      "url": "https://github.com/SB-Chalmers/epsm_data",
+      "version": "tools/build_renovation_catalogue.py SERVICE_LIFE",
+      "year": 2026
+     }
+    }
+   }
+  },
+  "profiles": {
+   "dhw_epc_normal_use_v1": {
+    "area_basis": "Atemp",
+    "dhw_kwh_m2_year_by_type": {
+     "multi_family": 25.0,
+     "non_residential": 2.0,
+     "office": 2.0,
+     "school": 2.0,
+     "single_family": 20.0
+    },
+    "energy_boundary": "Annual normal-use useful thermal DHW coefficient; purchased energy requires explicit production efficiency or DHW COP",
+    "excluded": [
+     "Hot-water circulation losses (VVC)",
+     "Building-specific production or storage losses",
+     "Onsite energy and documented water-saving installation credits",
+     "Observed household consumption and inferred occupant counts"
+    ],
+    "profile_id": "ben.dhw.normal_use.v1",
+    "purpose": "epc_normal_use",
+    "schema_version": 1,
+    "selection_note": "Historical EPC comparison assumptions, explicitly selected by the caller. These do not replace published Sveby operational profiles or establish regulatory compliance.",
+    "source_locator_by_type": {
+     "multi_family": "Chapter 2 Table 2:2; Chapter 3 Table 3:1 (25 before production efficiency)",
+     "non_residential": "Chapter 2 section 7; Chapter 3 section 7 (2 before production efficiency)",
+     "office": "Chapter 2 section 7 and Table 2:4; Chapter 3 section 7 (2 before production efficiency)",
+     "school": "Chapter 2 section 7 and Tables 2:5-2:7; Chapter 3 section 7 (2 before production efficiency)",
+     "single_family": "Chapter 2 Table 2:1; Chapter 3 Table 3:1 (20 before production efficiency)"
+    },
+    "source_uri": "https://www.boverket.se/Resources/constitutiontextstore/BEN/xml/Konsoliderad_BEN_BFS_2016_12.pdf",
+    "standard_name": "BEN BFS 2016:12, amended by BFS 2017:6",
+    "version": "1"
+   },
+   "energy_class_bfs_2026_10": {
+    "area_basis": "Atemp",
+    "class_limits": {
+     "by_category": {
+      "education": {
+       "a_b": [
+        [
+         36,
+         38
+        ],
+        [
+         42,
+         59
+        ],
+        [
+         47,
+         82
+        ],
+        [
+         53,
+         103
+        ],
+        [
+         59,
+         124
+        ],
+        [
+         68,
+         161
+        ]
+       ],
+       "label_sv": "Utbildning"
+      },
+      "hospital": {
+       "a_b": [
+        [
+         74,
+         37
+        ],
+        [
+         81,
+         50
+        ],
+        [
+         88,
+         63
+        ],
+        [
+         95,
+         76
+        ],
+        [
+         102,
+         89
+        ],
+        [
+         118,
+         120
+        ]
+       ],
+       "label_sv": "Sjukhus"
+      },
+      "hotel_and_restaurant": {
+       "a_b": [
+        [
+         70,
+         22
+        ],
+        [
+         78,
+         53
+        ],
+        [
+         87,
+         83
+        ],
+        [
+         95,
+         114
+        ],
+        [
+         104,
+         144
+        ],
+        [
+         116,
+         185
+        ]
+       ],
+       "label_sv": "Logi- och restaurang"
+      },
+      "multi_family": {
+       "a_b": [
+        [
+         39,
+         29
+        ],
+        [
+         41,
+         42
+        ],
+        [
+         44,
+         54
+        ],
+        [
+         46,
+         66
+        ],
+        [
+         48,
+         79
+        ],
+        [
+         51,
+         93
+        ]
+       ],
+       "label_sv": "Flerbostadshus"
+      },
+      "office": {
+       "a_b": [
+        [
+         27,
+         41
+        ],
+        [
+         34,
+         59
+        ],
+        [
+         40,
+         78
+        ],
+        [
+         47,
+         95
+        ],
+        [
+         53,
+         114
+        ],
+        [
+         62,
+         142
+        ]
+       ],
+       "label_sv": "Kontor"
+      },
+      "other": {
+       "a_b": [
+        [
+         15,
+         25
+        ],
+        [
+         22,
+         55
+        ],
+        [
+         29,
+         85
+        ],
+        [
+         37,
+         113
+        ],
+        [
+         44,
+         143
+        ],
+        [
+         54,
+         185
+        ]
+       ],
+       "label_sv": "Annan typ av energianvändande byggnad"
+      },
+      "retail_and_culture": {
+       "a_b": [
+        [
+         55,
+         34
+        ],
+        [
+         62,
+         49
+        ],
+        [
+         69,
+         64
+        ],
+        [
+         76,
+         78
+        ],
+        [
+         82,
+         94
+        ],
+        [
+         95,
+         122
+        ]
+       ],
+       "label_sv": "Handel och kultur"
+      },
+      "small_house_90_to_130": {
+       "a_b": [
+        [
+         18,
+         68
+        ],
+        [
+         21,
+         89
+        ],
+        [
+         25,
+         109
+        ],
+        [
+         29,
+         129
+        ],
+        [
+         32,
+         150
+        ],
+        [
+         37,
+         176
+        ]
+       ],
+       "label_sv": "Småhus, 90 m² ≤ Atemp < 130 m²"
+      },
+      "small_house_from_130": {
+       "a_b": [
+        [
+         17,
+         64
+        ],
+        [
+         20,
+         80
+        ],
+        [
+         23,
+         96
+        ],
+        [
+         26,
+         112
+        ],
+        [
+         28,
+         129
+        ],
+        [
+         33,
+         151
+        ]
+       ],
+       "label_sv": "Småhus, 130 m² ≤ Atemp"
+      },
+      "small_house_under_90": {
+       "a_b": [
+        [
+         18,
+         72
+        ],
+        [
+         23,
+         96
+        ],
+        [
+         27,
+         121
+        ],
+        [
+         31,
+         145
+        ],
+        [
+         36,
+         169
+        ],
+        [
+         41,
+         198
+        ]
+       ],
+       "label_sv": "Småhus, Atemp < 90 m²"
+      },
+      "sports": {
+       "a_b": [
+        [
+         40,
+         41
+        ],
+        [
+         46,
+         68
+        ],
+        [
+         53,
+         93
+        ],
+        [
+         59,
+         120
+        ],
+        [
+         66,
+         145
+        ],
+        [
+         75,
+         185
+        ]
+       ],
+       "label_sv": "Idrott"
+      }
+     },
+     "fgeo_profile": "fgeo_bfs_2026_9",
+     "small_house_atemp_bands_m2": [
+      90,
+      130
+     ],
+     "source_locator": "BFS 2026:10, 7 § and bilaga 1: highest Etal per class is a + b·Fgeo; G is above the F limit"
+    },
+    "classes": [
+     "A",
+     "B",
+     "C",
+     "D",
+     "E",
+     "F",
+     "G"
+    ],
+    "energy_performance_number": {
+     "definition": "Energy delivered in a normal year for heating, comfort cooling, hot tap water, ventilation and fixed lighting in common and service areas, multiplied per carrier by its weighting factor and divided by Atemp. Energy from sun, wind, ground, air or water produced on the building or its plot is not counted. Fgeo does not enter Etal.",
+     "name": "energiprestandatal (Etal), kWh/m² Atemp per year",
+     "source_locator": "BFS 2026:9, 1 kap. 7–9 §§ and bilaga 1, tabell 1",
+     "source_uri": "https://rinfo.boverket.se/BFS2026-9/pdf/BFS2026-9.pdf",
+     "weighting_factors": {
+      "district_cooling": 0.6,
+      "district_heating": 0.7,
+      "electricity": 1.8,
+      "fossil_fuel": 1.8,
+      "renewable_fuel": 0.6
+     }
+    },
+    "in_force_from": "2026-10-01",
+    "not_covered": "Class A0 (zero-emission building, BFS 2026:10 7 a §) depends on criteria in BFS 2026:9 that are not an Etal limit.",
+    "profile_id": "boverket.energy_class.bfs_2026_10",
+    "schema_version": 1,
+    "source_uri": "https://rinfo.boverket.se/BFS2007-4/pdf/BFS2026-10.pdf",
+    "standard_name": "Boverkets föreskrifter om ändring i föreskrifterna och allmänna råden (BFS 2007:4) om energideklaration för byggnader (BFS 2026:10)"
+   },
+   "epc_comparison_v1": {
+    "area_basis": "Atemp",
+    "energy_boundary": "Annual heat, per m2 Atemp, that a measured EPC heating figure includes and a building simulation does not. Purchased energy requires the heating system's efficiency or seasonal COP. These terms describe the measurement, not the building.",
+    "hot_water_circulation": {
+     "applies_to": [
+      "single_family",
+      "multi_family"
+     ],
+     "delivered_hot_water_share": 0.75,
+     "not_defined": {
+      "office": "BEN gives the 0.75 share for housing only. Sveby kontor 1.0 chapter 11 says circulation can far exceed tap use and gives no default.",
+      "school": "BEN gives the 0.75 share for housing only. Sveby undervisning 1.0 chapter 10 says circulation losses should be measured and gives no default."
+     },
+     "source_locator": "BEN BFS 2016:12, 3 kap. 3 §, allmänt råd: circulation losses are included in the building's energy for heating, and delivered hot water is 0.75 of hot water plus circulation"
+    },
+    "profile_id": "epsm.epc_comparison.v1",
+    "purpose": "epc_comparison",
+    "schema_version": 1,
+    "selection_note": "Definitions only. Which building types a comparison applies them to is the comparison's decision; see docs/validation.md.",
+    "source_uri": "https://www.boverket.se/Resources/constitutiontextstore/BEN/xml/Konsoliderad_BEN_BFS_2016_12.pdf",
+    "window_airing": {
+     "multi_family": {
+      "fgeo_scaled": true,
+      "kwh_m2_year": 4.0,
+      "source_locator": "Sveby Brukarindata bostadshus 2.0, chapter 5, p. 9: booked as heating, multiplied by Fgeo, and may be divided by the heating system's efficiency or COP"
+     },
+     "office": {
+      "fgeo_scaled": false,
+      "kwh_m2_year": 0.0,
+      "source_locator": "Sveby Brukarindata kontor 1.0, chapter 6, p. 13: the effect of airing is considered negligible in normal office use"
+     },
+     "school": {
+      "fgeo_scaled": false,
+      "kwh_m2_year": 4.0,
+      "source_locator": "Sveby Brukarindata undervisning 1.0, chapter 6 and tables 2.1-2.3: 4 kWh/m2 added to the calculated energy performance; no geographic factor is stated"
+     },
+     "single_family": {
+      "fgeo_scaled": true,
+      "kwh_m2_year": 4.0,
+      "source_locator": "Sveby Brukarindata bostadshus 2.0, chapter 5, p. 9: booked as heating, multiplied by Fgeo, and may be divided by the heating system's efficiency or COP"
+     }
+    }
+   },
+   "facade_assumptions": {
+    "orientation_rule": "Classify each facade by the compass direction its outward normal faces: N for 315-45 degrees, E for 45-135, S for 135-225, W for 225-315.",
+    "purpose": "Simple window-to-wall ratio (window area / gross facade area) per building type and facade orientation, for templates when a building model has no measured openings. Constant across eras and states.",
+    "schema_version": 1,
+    "sources": [
+     {
+      "reference": "TABULA SE reference building geometry (SE.N.SFH/MFH.*.Gen.ReEx.001), as extracted in epsm_rc references/tabula_swedish_data.json",
+      "url": "https://episcope.eu/fileadmin/tabula/public/calc/TABULA-xlsm_Download.zip"
+     }
+    ],
+    "types": {
+     "multi_family": {
+      "basis": "TABULA SE multi-family reference geometry: 180 m2 windows on 740 m2 of facade (0.24). The orientation split is an EPSM assumption with no source: slab blocks have windows on both long sides, so it is mild, and the four-facade mean stays at 0.24.",
+      "default_wwr": 0.24,
+      "orientation_tier": "assumption",
+      "tier": "tabula",
+      "wwr_by_orientation": {
+       "E": 0.23,
+       "N": 0.22,
+       "S": 0.28,
+       "W": 0.23
+      }
+     },
+     "office": {
+      "basis": "EPSM assumption for punched or band windows in Swedish offices; no Swedish office stock study of window ratios was found. No orientation preference; solar control is a facade property, not a WWR change.",
+      "default_wwr": 0.3,
+      "orientation_tier": "uniform",
+      "tier": "assumption",
+      "wwr_by_orientation": {
+       "E": 0.3,
+       "N": 0.3,
+       "S": 0.3,
+       "W": 0.3
+      }
+     },
+     "school": {
+      "basis": "EPSM assumption for classroom daylighting windows in Swedish schools; no Swedish school stock study of window ratios was found. No orientation preference.",
+      "default_wwr": 0.25,
+      "orientation_tier": "uniform",
+      "tier": "assumption",
+      "wwr_by_orientation": {
+       "E": 0.25,
+       "N": 0.25,
+       "S": 0.25,
+       "W": 0.25
+      }
+     },
+     "single_family": {
+      "basis": "TABULA SE single-family reference geometry: 22 m2 windows on 122 m2 of facade (0.18). The orientation split is an EPSM assumption with no source: it favours south-facing living rooms and keeps the four-facade mean at 0.18.",
+      "default_wwr": 0.18,
+      "orientation_tier": "assumption",
+      "tier": "tabula",
+      "wwr_by_orientation": {
+       "E": 0.17,
+       "N": 0.12,
+       "S": 0.26,
+       "W": 0.17
+      }
+     }
+    }
+   },
+   "fgeo_bfs_2026_9": {
+    "fgeo_by_municipality": {
+     "0114": 1.0,
+     "0115": 1.0,
+     "0117": 1.0,
+     "0120": 0.9,
+     "0123": 1.0,
+     "0125": 1.0,
+     "0126": 1.0,
+     "0127": 1.0,
+     "0128": 1.0,
+     "0136": 1.0,
+     "0138": 0.9,
+     "0139": 1.0,
+     "0140": 1.0,
+     "0160": 1.0,
+     "0162": 1.0,
+     "0163": 1.0,
+     "0180": 1.0,
+     "0181": 1.0,
+     "0182": 1.0,
+     "0183": 0.9,
+     "0184": 0.9,
+     "0186": 1.0,
+     "0187": 1.0,
+     "0188": 1.0,
+     "0191": 1.0,
+     "0192": 0.9,
+     "0305": 1.0,
+     "0319": 1.0,
+     "0330": 1.0,
+     "0331": 1.1,
+     "0360": 1.1,
+     "0380": 1.0,
+     "0381": 1.0,
+     "0382": 1.0,
+     "0428": 1.0,
+     "0461": 1.0,
+     "0480": 1.0,
+     "0481": 0.9,
+     "0482": 1.0,
+     "0483": 1.0,
+     "0484": 1.0,
+     "0486": 1.0,
+     "0488": 1.0,
+     "0509": 0.9,
+     "0512": 1.0,
+     "0513": 1.0,
+     "0560": 1.0,
+     "0561": 1.0,
+     "0562": 1.0,
+     "0563": 0.9,
+     "0580": 0.9,
+     "0581": 0.9,
+     "0582": 0.9,
+     "0583": 1.0,
+     "0584": 0.9,
+     "0586": 1.0,
+     "0604": 1.0,
+     "0617": 1.0,
+     "0642": 1.0,
+     "0643": 1.0,
+     "0662": 1.0,
+     "0665": 1.0,
+     "0680": 1.0,
+     "0682": 1.0,
+     "0683": 1.0,
+     "0684": 1.0,
+     "0685": 1.0,
+     "0686": 1.0,
+     "0687": 1.0,
+     "0760": 1.0,
+     "0761": 1.0,
+     "0763": 0.9,
+     "0764": 1.0,
+     "0765": 0.9,
+     "0767": 0.9,
+     "0780": 1.0,
+     "0781": 1.0,
+     "0821": 0.9,
+     "0834": 0.9,
+     "0840": 0.8,
+     "0860": 1.0,
+     "0861": 0.9,
+     "0862": 0.9,
+     "0880": 0.9,
+     "0881": 0.9,
+     "0882": 0.9,
+     "0883": 0.9,
+     "0884": 1.0,
+     "0885": 0.8,
+     "0980": 0.9,
+     "1060": 0.9,
+     "1080": 0.8,
+     "1081": 0.8,
+     "1082": 0.9,
+     "1083": 0.8,
+     "1214": 0.8,
+     "1230": 0.8,
+     "1231": 0.8,
+     "1233": 0.8,
+     "1256": 0.9,
+     "1257": 0.9,
+     "1260": 0.8,
+     "1261": 0.8,
+     "1262": 0.8,
+     "1263": 0.8,
+     "1264": 0.8,
+     "1265": 0.8,
+     "1266": 0.9,
+     "1267": 0.9,
+     "1270": 0.8,
+     "1272": 0.8,
+     "1273": 0.9,
+     "1275": 0.9,
+     "1276": 0.9,
+     "1277": 0.8,
+     "1278": 0.8,
+     "1280": 0.8,
+     "1281": 0.8,
+     "1282": 0.8,
+     "1283": 0.8,
+     "1284": 0.8,
+     "1285": 0.8,
+     "1286": 0.8,
+     "1287": 0.8,
+     "1290": 0.8,
+     "1291": 0.8,
+     "1292": 0.8,
+     "1293": 0.9,
+     "1315": 1.0,
+     "1380": 0.8,
+     "1381": 0.9,
+     "1382": 0.8,
+     "1383": 0.8,
+     "1384": 0.9,
+     "1401": 0.9,
+     "1402": 0.9,
+     "1407": 0.8,
+     "1415": 0.9,
+     "1419": 0.8,
+     "1421": 0.9,
+     "1427": 0.8,
+     "1430": 0.9,
+     "1435": 0.9,
+     "1438": 1.0,
+     "1439": 1.0,
+     "1440": 0.9,
+     "1441": 0.9,
+     "1442": 1.0,
+     "1443": 1.0,
+     "1444": 0.9,
+     "1445": 1.0,
+     "1446": 0.9,
+     "1447": 1.0,
+     "1452": 1.0,
+     "1460": 1.0,
+     "1461": 0.9,
+     "1462": 0.9,
+     "1463": 0.9,
+     "1465": 1.0,
+     "1466": 1.0,
+     "1470": 0.9,
+     "1471": 0.9,
+     "1472": 1.0,
+     "1473": 1.0,
+     "1480": 0.9,
+     "1481": 0.9,
+     "1482": 0.9,
+     "1484": 0.9,
+     "1485": 0.9,
+     "1486": 0.9,
+     "1487": 0.9,
+     "1488": 0.9,
+     "1489": 1.0,
+     "1490": 1.0,
+     "1491": 1.0,
+     "1492": 1.0,
+     "1493": 0.9,
+     "1494": 0.9,
+     "1495": 1.0,
+     "1496": 1.0,
+     "1497": 0.9,
+     "1498": 1.0,
+     "1499": 1.0,
+     "1715": 1.0,
+     "1730": 1.1,
+     "1737": 1.1,
+     "1760": 1.1,
+     "1761": 1.0,
+     "1762": 1.1,
+     "1763": 1.0,
+     "1764": 1.0,
+     "1765": 1.1,
+     "1766": 1.1,
+     "1780": 1.0,
+     "1781": 1.0,
+     "1782": 1.1,
+     "1783": 1.2,
+     "1784": 1.1,
+     "1785": 1.0,
+     "1814": 1.0,
+     "1860": 1.0,
+     "1861": 1.0,
+     "1862": 1.0,
+     "1863": 1.1,
+     "1864": 1.1,
+     "1880": 1.0,
+     "1881": 1.0,
+     "1882": 1.0,
+     "1883": 1.1,
+     "1884": 1.1,
+     "1885": 1.1,
+     "1904": 1.1,
+     "1907": 1.1,
+     "1960": 1.0,
+     "1961": 1.0,
+     "1962": 1.1,
+     "1980": 1.0,
+     "1981": 1.1,
+     "1982": 1.1,
+     "1983": 1.0,
+     "1984": 1.0,
+     "2021": 1.2,
+     "2023": 1.3,
+     "2026": 1.2,
+     "2029": 1.2,
+     "2031": 1.2,
+     "2034": 1.2,
+     "2039": 1.3,
+     "2061": 1.1,
+     "2062": 1.2,
+     "2080": 1.1,
+     "2081": 1.1,
+     "2082": 1.1,
+     "2083": 1.1,
+     "2084": 1.1,
+     "2085": 1.1,
+     "2101": 1.1,
+     "2104": 1.1,
+     "2121": 1.2,
+     "2132": 1.2,
+     "2161": 1.3,
+     "2180": 1.1,
+     "2181": 1.1,
+     "2182": 1.1,
+     "2183": 1.2,
+     "2184": 1.1,
+     "2260": 1.4,
+     "2262": 1.2,
+     "2280": 1.2,
+     "2281": 1.2,
+     "2282": 1.3,
+     "2283": 1.4,
+     "2284": 1.3,
+     "2303": 1.4,
+     "2305": 1.4,
+     "2309": 1.4,
+     "2313": 1.4,
+     "2321": 1.5,
+     "2326": 1.4,
+     "2361": 1.4,
+     "2380": 1.4,
+     "2401": 1.3,
+     "2403": 1.4,
+     "2404": 1.5,
+     "2409": 1.3,
+     "2417": 1.6,
+     "2418": 1.6,
+     "2421": 1.6,
+     "2422": 1.7,
+     "2425": 1.5,
+     "2460": 1.4,
+     "2462": 1.6,
+     "2463": 1.5,
+     "2480": 1.3,
+     "2481": 1.5,
+     "2482": 1.4,
+     "2505": 1.6,
+     "2506": 1.7,
+     "2510": 1.8,
+     "2513": 1.6,
+     "2514": 1.5,
+     "2518": 1.6,
+     "2521": 1.7,
+     "2523": 1.8,
+     "2560": 1.6,
+     "2580": 1.5,
+     "2581": 1.4,
+     "2582": 1.6,
+     "2583": 1.5,
+     "2584": 1.8
+    },
+    "key": "Municipality code",
+    "profile_id": "boverket.fgeo.bfs_2026_9",
+    "schema_version": 1,
+    "source_locator": "Bilaga 3, Tabell 1 Geografisk justeringsfaktor, Fgeo, per kommun",
+    "source_uri": "https://lagen.nu/bfs/2026:9",
+    "standard_name": "Boverkets föreskrifter (BFS 2026:9) om energihushållning och värmeisolering i byggnader"
+   },
+   "generic_other": {
+    "applicability": {
+     "automatic_fallback": false,
+     "building_types": [],
+     "selection": "Explicit screening assumption for unresolved non-residential use."
+    },
+    "cooling_enabled": false,
+    "cooling_setpoint_c": 30,
+    "dhw_kwh_m2_year": 5,
+    "equipment_gain_w_m2": 5,
+    "equipment_off_fraction": 0.2,
+    "heating_setpoint_c": 21,
+    "lighting_gain_w_m2": 5,
+    "mechanical_vent_l_s_m2": 0.7,
+    "notes": [
+     "Transferred unchanged from epsm_core.generic_programme; an explicit screening fallback, not a published normal-use standard."
+    ],
+    "occupancy_category": "non_residential",
+    "occupant_activity_w": 108,
+    "occupant_density_per_m2": 0.03,
+    "profile_id": "epsm.generic_other.v1",
+    "requirements": [
+     "load_reference_area_m2"
+    ],
+    "source_uri": "epsm:modelling-assumptions:generic-other",
+    "weekday_end_hour": 18,
+    "weekday_start_hour": 8
+   },
+   "heating_delivery_v1": {
+    "basis": "Effective seasonal performance of installed Swedish systems, for converting simulated heat demand to purchased energy.",
+    "profile_id": "epsm.heating_delivery.v1",
+    "schema_version": 1,
+    "source_uri": "https://iifiir.org/en/fridoc/field-measurements-of-ground-source-heat-pump-systems-installed-in-31303",
+    "templates": {
+     "heat_pump": {
+      "note": "The field-average value, used when the pump type is unknown. Field values of installed units, not rated values of new ones; see docs/validation.md.",
+      "pump_type_note": "Pump type from the EPC's heat-pump electricity split (EgiPump Mark / Franluft / LuftVatten / LuftLuft). Sourced values; see docs/validation.md for their status. Without a pump type the field average applies.",
+      "seasonal_cop": 2.75,
+      "seasonal_cop_by_pump_type": {
+       "air_air": {
+        "seasonal_cop": 2.0,
+        "source_locator": "TemaNord 2019:504 (Nordsyn, air-to-air), p. 9: field SPFH4 1.8-2.1."
+       },
+       "air_water": {
+        "seasonal_cop": 2.4,
+        "source_locator": "TemaNord 2019:502 (Nordsyn, air-to-water): Nordic field SPFH3/H4 1.2-4.3; lab-derived SPFH3 2.0-3.2 in an average and 1.8-2.8 in a cold climate."
+       },
+       "exhaust_air": {
+        "seasonal_cop_by_era": {
+         "SE.01": 2.4,
+         "SE.02": 2.4,
+         "SE.03": 2.4,
+         "SE.04": 2.4,
+         "SE.05": 2.4,
+         "SE.06": 2.75,
+         "SE.07": 3.0
+        },
+        "source_locator": "Energimyndigheten 2013 test of variable-speed exhaust-air heat pumps (VVS-Forum 2013-01, pp. 73-74): whole-house SCOP 2.2-2.6 with radiators and 2.4-3.0 with floor heating. Radiators assumed before 2006 (2.4), floor heating from 2006 (2.75, also the installed mean 2.7, Nowacki cited by Hesaraki and Holmberg 2013). SE.07 (2022 onwards) takes the top of the floor-heating range, 3.0: current inverter units are rated well above the 2013 generation (NIBE S735 SCOP 4.5 at 35 C, EN 14825 average climate) and field values sit below rated ones. 3.0 is the sourced top of the range, not a fitted value."
+       },
+       "ground": {
+        "seasonal_cop": 2.75,
+        "source_locator": "Haglund Stignor, Tiljander and Alsbjer (2015): Swedish field SPF of ground-source heat pumps in existing houses, 2.7 in year 1 and 2.9 in year 2; Energimyndigheten ER 2015:09 p. 9: 20 houses, SPF 2-3.5."
+       }
+      },
+      "source_locator": "Haglund Stignor, Tiljander and Alsbjer (2015), 24th IIR International Congress of Refrigeration: field SPF of ground-source heat pumps in existing Swedish houses, average 2.7 in year 1 and 2.9 in year 2 (range 1.9-3.6). Swedish exhaust-air installations average 2.7 (Nowacki, cited by Hesaraki and Holmberg 2013).",
+      "template_id": "epsm.heating.heat_pump_field_average"
+     }
+    }
+   },
+   "measured_use_v1": {
+    "base_standard": "sveby",
+    "internal_gains": {
+     "not_adopted": {
+      "multi_family": "Household electricity from the 2009 Energimyndigheten metering study of about 400 households ranges from about 22 to 44 kWh/m2 by household type, and its tables disagree; Sveby's value is kept.",
+      "school": "No measured value adopted; Sveby's value is kept.",
+      "single_family": "No measured value adopted; Sveby's value is kept."
+     },
+     "selection_note": "Opt-in measured internal gains, selected with internal_gains=\"measured\" independently of standard. Not tested against the validation cohort of measured buildings; Sveby normal use stays the default.",
+     "status": "not_cohort_tested",
+     "types": {
+      "office": {
+       "source_locators": {
+        "use.business_electricity_kwh_m2_year": "Boverket (2007) Indata för energiberäkningar i kontor och småhus, table 8, p. 25: 'Summa verksamhetsel', STIL average 57.1 kWh/m2 Atemp per year, from Energimyndigheten's STIL office survey (Persson 2006). Sveby kontor 1.0 uses 50. The 70 % available-heat fraction stays Sveby's."
+       },
+       "source_uri": "https://www.boverket.se/globalassets/publikationer/dokument/2007/indata_for_energiberakning_i_kontor_och_smahus.pdf",
+       "use": {
+        "business_electricity_kwh_m2_year": 57.1
+       }
+      }
+     }
+    },
+    "not_adopted": {
+     "school": "No school operating input has a sourced measured-use range yet.",
+     "single_family": "BETSI table 3.3 setpoints by era (20.8-21.9 C) and the 0.40 ACH self-draught total are not adopted for single-family houses; see docs/validation.md. The gap there is mainly geometric (the model conditions more floor than the EPC Atemp), not an operating one."
+    },
+    "profile_id": "epsm.measured_use.v1",
+    "purpose": "stock_operation",
+    "schema_version": 1,
+    "selection_note": "Observed Swedish stock operation, for simulating existing buildings against measured energy use. Housing values are measured stock surveys; office values are named operator examples. Each value replaces one Sveby normal-use input; see docs/validation.md for how each was adopted. Sveby normal use remains the default selection and the basis for compliance-style calculations.",
+    "source_uri": "https://www.boverket.se/globalassets/publikationer/dokument/2011/betsi-energi-i-bebyggelsen.pdf",
+    "types": {
+     "multi_family": {
+      "source_locators": {
+       "heating_setpoint_c_by_era": "BETSI (Boverket 2010) table 3.6, p. 66: measured mean apartment temperature by construction year (-60, 61-75, 76-85, 86-95, 96-05). SE.06 and SE.07 postdate the survey and take the newest measured class.",
+       "ventilation.S.total_air_change_ach": "BETSI (Boverket 2010) section 4.2.2: tracer-gas total air change in self-draught multi-family buildings."
+      },
+      "use": {
+       "heating_setpoint_c_by_era": {
+        "SE.01": 22.2,
+        "SE.02": 22.6,
+        "SE.03": 22.5,
+        "SE.04": 22.4,
+        "SE.05": 23.0,
+        "SE.06": 23.0,
+        "SE.07": 23.0
+       }
+      },
+      "ventilation": {
+       "S": {
+        "meaning": "Measured total air change of self-draught buildings, envelope infiltration included. The natural exchange is this total minus the building's envelope infiltration in conditioned-volume ACH, and at least 0.05 ACH.",
+        "total_air_change_ach": 0.39
+       }
+      }
+     },
+     "office": {
+      "operation_inputs": {
+       "ventilation_hours": 14,
+       "ventilation_start_hour": 6
+      },
+      "source_locators": {
+       "operation_inputs.ventilation": "Sveby Brukarindata kontor 1.0, chapter 5 background, p. 12: many operators run one hour before opening and after closing; Skanska normally runs 06-20 on working days. A named example, not a stock survey.",
+       "use.mechanical_vent_l_s_m2": "Sveby Brukarindata kontor 1.0, chapter 5 background, p. 12: named examples, not a stock survey. Brostaden reports many offices around 1.6 L/(s m2) Atemp, JM's head office 1.2, and new consultancy offices 1.5."
+      },
+      "use": {
+       "mechanical_vent_l_s_m2": 1.6
+      }
+     }
+    }
+   },
+   "sveby_office_v1": {
+    "applicability": {
+     "automatic_fallback": false,
+     "building_types": [
+      "office"
+     ]
+    },
+    "area_basis": "Atemp",
+    "building_use": "office",
+    "completion_assumptions": {
+     "area": "Atemp; caller supplies load_reference_area_m2.",
+     "calendar": "Active dates caller supplied; no automatic holiday list.",
+     "cooling": "Disabled unless installation supplied.",
+     "equipment": "Combined business electricity assigned to equivalent equipment; lighting split unknown.",
+     "standby_fraction": 0.2
+    },
+    "completion_inputs": {
+     "cooling_enabled": false,
+     "solar_shading_behavior_factor": 0.71,
+     "solar_shading_total_factor": 0.5,
+     "standby_fraction": 0.2
+    },
+    "operation_inputs": {
+     "occupancy_category": "non_residential",
+     "occupancy_hours": 9,
+     "occupancy_on_fraction": 0.7,
+     "occupancy_start_hour": 8,
+     "occupant_activity_w": 108,
+     "occupant_density_per_m2": 0.05,
+     "ventilation_hours": 12,
+     "ventilation_start_hour": 7
+    },
+    "profile_id": "sveby.office.v1.0.2012-10-10",
+    "reference_active_days": 225,
+    "requirements": [
+     "load_reference_area_m2",
+     "calendar"
+    ],
+    "schema_version": 1,
+    "source_locators": {
+     "electricity": "Table 2.2 and chapter 8, printed pp.7/18: 50 kWh/m2/year, 70% available as heat; office hours 08-17.",
+     "occupancy": "Table 10.1, printed p.25: 20 m2/person, 70% presence, 225 days after vacation, 9 h/day, 108 W/person.",
+     "ventilation": "chapter 5, printed p.12: 1.3 L/s/m2 Atemp, weekdays 07-19; Table 2.2 printed p.7 still states 1.5. Revised chapter selected explicitly."
+    },
+    "source_sha256": "471f143f7e33f9ba8a4d934906c0a8c656a4bffe744097e79a09fcb5e499793d",
+    "source_uri": "https://www.sveby.org/wp-content/uploads/2012/10/Sveby_Brukarindata_kontor_version_1.0.pdf",
+    "transferred_inputs_note": "Inputs transferred unchanged from epsm_core.nonresidential. Existing source locators and completion assumptions retain their meaning; this transfer is not an independent source verification.",
+    "unsupported": [
+     "fan electricity",
+     "window airing correction",
+     "actual HVAC delivery",
+     "dynamic blinds"
+    ],
+    "use": {
+     "available_heat_fraction": 0.7,
+     "business_electricity_kwh_m2_year": 50,
+     "cooling_setpoint_c": 23,
+     "dhw_kwh_m2_year": 2,
+     "heating_setpoint_c": 21,
+     "mechanical_vent_l_s_m2": 1.3
+    }
+   },
+   "sveby_residential_v2": {
+    "airflow": {
+     "kitchen_boost_minutes_per_day": 30,
+     "minimum_outdoor_air_l_s_m2": 0.35,
+     "source_locator": "Summary table 1; sections 5 and 6",
+     "window_airing_heating_addition_kwh_m2_year": 4.0
+    },
+    "applicability": {
+     "automatic_fallback": false,
+     "building_types": [
+      "multi_family",
+      "single_family"
+     ],
+     "single_family": "Explicit permitted fallback; primary source scope is multi-family."
+    },
+    "area_basis": "Atemp",
+    "common_spaces": {
+     "refuse_room_heating_setpoint_c": 10.0,
+     "source_locator": "Section 4",
+     "stair_storage_plant_heating_setpoint_c": 18.0
+    },
+    "conditional_system_defaults": {
+     "apply_only_when_present": true,
+     "comfort_floor_heating_internal_gain_fraction": 0.7,
+     "comfort_floor_heating_kwh_per_bathroom_year": {
+      "energy_efficient": 350.0,
+      "inefficient_or_unspecified": 1000.0,
+      "medium_efficiency": 675.0
+     },
+     "electric_towel_radiator_kwh_per_unit_year": 500.0,
+     "elevator_kwh_per_served_apartment_year": {
+      "direct_or_variable_speed": 50.0,
+      "hydraulic": 200.0
+     },
+     "elevator_lighting_kwh_year_range": [
+      100.0,
+      500.0
+     ],
+     "garage_led_presence_controlled_kwh_m2_garage_year": 5.1,
+     "gutter_downpipe_heat_kwh_m2_atemp_year": {
+      "self_regulating": 0.4,
+      "unknown_control": 1.0
+     },
+     "outdoor_lighting_southern_sweden": {
+      "summer_hours": "22:00-04:00",
+      "winter_hours": "16:00-09:00"
+     },
+     "source_locator": "Sections 10 and 11",
+     "stair_corridor_led_presence_controlled_kwh_m2_atemp_year": 2.0
+    },
+    "model_completion_defaults": {
+     "cooling_enabled": {
+      "rationale": "The 25 C Sveby setpoint is retained, but active cooling is not invented when no cooling system is supplied.",
+      "source": "EPSM conservative no-system default",
+      "status": "assumed",
+      "value": false
+     },
+     "occupant_density_per_m2": {
+      "rationale": "Sveby specifies occupants by apartment size, not a universal area density. Replace this fallback when the apartment mix and Atemp are known.",
+      "source": "EPSM demonstration continuity",
+      "status": "assumed",
+      "value": 0.017
+     }
+    },
+    "profile_id": "sveby.residential.v2.0.2024-11-11",
+    "publication_date": "2024-11-11",
+    "requirements": [
+     "load_reference_area_m2"
+    ],
+    "schema_version": 1,
+    "scope": {
+     "not_for": "peak heating or cooling sizing",
+     "primary_building_type": "multi_family_residential",
+     "purpose": "standardised normal-use energy calculation",
+     "small_house_fallback_permitted": true
+    },
+    "solar_shading": {
+     "fixed_shading_fallback_factor": 0.71,
+     "occupant_behavior_factor": 0.71,
+     "source_locator": "Summary table 1; section 7",
+     "total_default_factor": 0.5
+    },
+    "source_uri": "https://www.sveby.org/wp-content/uploads/2024/11/Sveby-brukarindata-bostadshus-2.0-241111.pdf",
+    "standard_name": "Sveby Brukarindata bostader",
+    "unsupported_in_epsm_core": {
+     "common_area_gain_distribution": "Core conserves the whole-building residential load when apartment common zones exist but does not distribute the household-electricity gain uniformly over every Atemp zone.",
+     "conditional_system_energy": "Conditional comfort heating, lifts, heat cables and lighting values are stored but have no generic Core end-use accounting model.",
+     "household_electricity_accounting": "Core maps the 1.68 W/m2 useful heat contribution but does not separately report the full 21 kWh/m2 annual household-electricity end use.",
+     "kitchen_boost_flow_schedule": "Duration is stored, but boost flow is building-specific and AirflowSpec is currently constant.",
+     "monthly_dhw_profile": "Values are stored from Sveby table 8.1 but ScheduleSpec currently repeats one 24-hour day.",
+     "monthly_household_electricity_profile": "Values are stored from Sveby table 9.1 but ScheduleSpec currently repeats one 24-hour day.",
+     "window_airing_postprocessing": "Stored for an external result-normalisation layer; it is not emitted as physical infiltration."
+    },
+    "use": {
+     "cooling_setpoint_c": 25.0,
+     "dhw_internal_gain_fraction": 0.0,
+     "dhw_kwh_m2_year": 21.0,
+     "dhw_monthly_average_w_m2": [
+      2.69,
+      2.83,
+      2.69,
+      2.64,
+      2.55,
+      2.08,
+      1.75,
+      1.88,
+      2.22,
+      2.42,
+      2.5,
+      2.55
+     ],
+     "dhw_monthly_kwh_m2": [
+      2.0,
+      1.9,
+      2.0,
+      1.9,
+      1.9,
+      1.5,
+      1.3,
+      1.4,
+      1.6,
+      1.8,
+      1.8,
+      1.9
+     ],
+     "heating_setpoint_c": 21.0,
+     "household_electricity_internal_gain_fraction": 0.7,
+     "household_electricity_internal_gain_kwh_m2_year": 14.7,
+     "household_electricity_internal_gain_monthly_kwh_m2": [
+      1.43,
+      1.31,
+      1.34,
+      1.18,
+      1.11,
+      1.02,
+      0.98,
+      1.08,
+      1.13,
+      1.27,
+      1.34,
+      1.5
+     ],
+     "household_electricity_internal_gain_monthly_w_m2": [
+      1.92,
+      1.95,
+      1.8,
+      1.63,
+      1.5,
+      1.41,
+      1.32,
+      1.45,
+      1.58,
+      1.71,
+      1.87,
+      2.01
+     ],
+     "household_electricity_internal_gain_w_m2": 1.68,
+     "household_electricity_kwh_m2_year": 21.0,
+     "occupancy_end_hour": 7,
+     "occupancy_hours_per_day": 14,
+     "occupancy_start_hour": 17,
+     "occupant_activity_total_w": 80.0,
+     "occupant_latent_w": 30.0,
+     "occupant_sensible_w": 50.0,
+     "occupants_per_apartment": {
+      "1_rk": 1.42,
+      "1_rkv": 1.42,
+      "2_rk": 1.63,
+      "3_rk": 2.18,
+      "4_rk": 2.79,
+      "5_rk": 3.51,
+      "6_plus_rk": 3.51
+     },
+     "source_locator": "Summary table 1; sections 4, 8, 9 and 12"
+    },
+    "version": "2.0"
+   },
+   "sveby_school_v1": {
+    "applicability": {
+     "automatic_fallback": false,
+     "building_types": [
+      "school"
+     ]
+    },
+    "area_basis": "Atemp",
+    "building_use": "school",
+    "completion_assumptions": {
+     "area": "Atemp; caller supplies load_reference_area_m2.",
+     "calendar": "Active dates caller supplied; no automatic holiday list.",
+     "cooling": "Disabled; 30 C inactive completion setpoint, not a Sveby target.",
+     "gain_transfer": "Lighting/equipment heat fully enters zone; source table gives electrical powers.",
+     "kitchen_sport": "Base 2 L/s/m2 07-12 and boost 4 L/s/m2 12-17; clock ordering is a scenario.",
+     "occupancy_hours": "09-15; source prescribes 6 h/day but no clock placement.",
+     "operating_hours": "07-17; source prescribes 10 h/day but no clock placement.",
+     "shading": "0.65 behaviour factor; fixed geometry is separate."
+    },
+    "completion_inputs": {
+     "base_hours": 5,
+     "boost_hours": 5,
+     "boost_start_hour": 12,
+     "cooling_enabled": false,
+     "cooling_setpoint_c": 30,
+     "occupancy_hours": 6,
+     "occupancy_start_hour": 9,
+     "operating_hours": 10,
+     "operating_start_hour": 7,
+     "solar_shading_behavior_factor": 0.65
+    },
+    "operation_inputs": {
+     "base_mechanical_vent_l_s_m2": 2.0,
+     "boost_mechanical_vent_l_s_m2": 4.0,
+     "equipment_gain_w_m2": 5,
+     "lighting_gain_w_m2": 5,
+     "mechanical_vent_l_s_m2": 3.0,
+     "occupancy_category": "non_residential",
+     "occupant_activity_w": 80,
+     "occupant_density_per_m2": 0.067,
+     "service_heating_setpoint_c": 18,
+     "service_mechanical_vent_l_s_m2": 0.35,
+     "zone_roles": [
+      "classrooms",
+      "service",
+      "kitchen_dining",
+      "sports"
+     ]
+    },
+    "profile_id": "sveby.school.v1.0.2016-05-16",
+    "reference_active_days": 220,
+    "requirements": [
+     "load_reference_area_m2",
+     "calendar"
+    ],
+    "schema_version": 1,
+    "source_locators": {
+     "airing": "Table 2.2: 4 kWh/m2/year postprocessing, NOT extra infiltration.",
+     "calendar": "Table 2.2: 44 weeks x 5 days, not specific dates.",
+     "people": "Chapter 9 printed p.22: 80 W/person; Table 2.2 density .067 and 6 h/day.",
+     "roles": "Table 2.2, printed p.9: primary/secondary schools, classrooms/service/kitchen/sport."
+    },
+    "source_sha256": "6d2b8648613c4d06cf7a7ef63437263999d9f3ee8d40e2ae581172d9c889677f",
+    "source_uri": "https://www.sveby.org/wp-content/uploads/2016/05/Sveby-Brukarindata-undervisning-1.0-160525.pdf",
+    "transferred_inputs_note": "Inputs transferred unchanged from epsm_core.nonresidential. Existing source locators and completion assumptions retain their meaning; this transfer is not an independent source verification.",
+    "unsupported": [
+     "preschool",
+     "university",
+     "fan electricity",
+     "window airing correction",
+     "actual HVAC delivery"
+    ],
+    "use": {
+     "dhw_kwh_m2_year": 10,
+     "heating_setpoint_c": 22
+    }
+   },
+   "ventilation_templates": {
+    "basis": "EPSM assumption from typical Swedish practice: self-draught (S) in older buildings, mechanical exhaust (F) as the residential norm from the 1960s-1970s, supply/exhaust (FT) in 1960s-1970s premises, and heat recovery (FTX) in premises from the 1980s and in most new construction after the 2006 energy rules. The era default is used only when a building's own ventilation system is unknown. Advanced renovation installs FTX; Standard renovation keeps the existing system. Not measured stock shares.",
+    "default_by_era": {
+     "multi_family": {
+      "SE.01": "S",
+      "SE.02": "F",
+      "SE.03": "F",
+      "SE.04": "F",
+      "SE.05": "F",
+      "SE.06": "FTX_075",
+      "SE.07": "FTX_060"
+     },
+     "office": {
+      "SE.01": "S",
+      "SE.02": "FT",
+      "SE.03": "FT",
+      "SE.04": "FTX_060",
+      "SE.05": "FTX_060",
+      "SE.06": "FTX_075",
+      "SE.07": "FTX_060"
+     },
+     "school": {
+      "SE.01": "S",
+      "SE.02": "F",
+      "SE.03": "FT",
+      "SE.04": "FTX_060",
+      "SE.05": "FTX_060",
+      "SE.06": "FTX_075",
+      "SE.07": "FTX_060"
+     },
+     "single_family": {
+      "SE.01": "S",
+      "SE.02": "S",
+      "SE.03": "F",
+      "SE.04": "F",
+      "SE.05": "F",
+      "SE.06": "FTX_075",
+      "SE.07": "FTX_060"
+     }
+    },
+    "fan_power": {
+     "basis": "Boverket's general advice on the specific fan power a ventilation system should not exceed at its design airflow. EPSM uses the ceiling as the system's fan power where no measured value is known. Fans installed before the advice existed (2006) get the older values as an assumption; measured SFP can be higher or lower. Self-draught (S) has no fans.",
+     "installed_from": {
+      "0": {
+       "source": "Regelsamling för byggande, BBR 2008 (Boverket), section 9:6 Effektiv elanvändning, general advice",
+       "values": {
+        "F": 0.6,
+        "FT": 1.5,
+        "FTX": 2.0
+       }
+      },
+      "2021": {
+       "source": "Boverkets byggregler BFS 2011:6 as amended through BFS 2020:4 (BBR 29, in force 1 September 2020), section 9:6 Effektiv elanvändning, general advice",
+       "values": {
+        "F": 0.5,
+        "FT": 1.1,
+        "FTX": 1.5
+       }
+      }
+     },
+     "unit": "W per l/s, equal to kW per m3/s (SFP)"
+    },
+    "observed_ftx_by_category_era": {
+     "multi_family": {
+      "SE.07": "FTX_060"
+     },
+     "office": {
+      "SE.07": "FTX_060"
+     },
+     "school": {
+      "SE.07": "FTX_060"
+     },
+     "single_family": {
+      "SE.07": "FTX_060"
+     }
+    },
+    "observed_ftx_by_era": {
+     "SE.01": "FTX_075",
+     "SE.02": "FTX_075",
+     "SE.03": "FTX_060",
+     "SE.04": "FTX_060",
+     "SE.05": "FTX_060",
+     "SE.06": "FTX_075",
+     "SE.07": "FTX_080"
+    },
+    "observed_rule": "An observed S, F or FT system is used as-is in Existing and Standard. An observed FTX is assumed retrofitted (0.75) in buildings before 1976, original early recovery (0.60) in 1976-2005, and period recovery from 2006. These assignments are EPSM assumptions with no cited source. Advanced always installs FTX 0.80. SE.07 uses in-use 0.60 for every type (observed_ftx_by_category_era).",
+    "purpose": "Ventilation templates for every archetype configuration, read by epsm_core through BuildingArchetype.hvac_template. Any archetype may use any system: a building's observed system (for example its EPC ventilation type) selects the template, and the era default applies only when no observed system is known. Airflow only: operating profiles supply occupied ventilation rates and envelope_performance supplies infiltration.",
+    "renovation": {
+     "advanced": "FTX_080",
+     "standard": "existing"
+    },
+    "schema_version": 1,
+    "se07_note": "SE.07 (2022 onwards) uses an in-use FTX heat recovery of 0.60 for every building type, both as the era default and for an observed FTX. Rated recovery of new units is about 0.80, but field studies find lower values in use because of leakage, defrost and imbalance: about 60 % in situ (REHVA Journal large-scale residential analysis, citing Merzkirch et al., Faes et al. and Knoll et al.), 0.65 +/- 0.24 for retrofitted residential MVHR, no clear heat-demand difference between exhaust and heat recovery outside sub-zero weather in a modern Swedish single-family house with a ground-source heat pump (Energy and Buildings 2025, S0378778825000593), and BeBo 2016 multi-family flow-corrected 0.49-0.92 (median about 0.70). Advanced renovation still installs FTX 0.80. See docs/validation.md.",
+    "templates": {
+     "epsm.ventilation.F": {
+      "airflow": {
+       "sensible_recovery_effectiveness": 0,
+       "topology": "F"
+      },
+      "note": "Mechanical exhaust without heat recovery; flow from the operating profile."
+     },
+     "epsm.ventilation.FT": {
+      "airflow": {
+       "sensible_recovery_effectiveness": 0,
+       "topology": "FT"
+      },
+      "note": "Mechanical supply and exhaust without heat recovery; flow from the operating profile."
+     },
+     "epsm.ventilation.FTX_060": {
+      "airflow": {
+       "sensible_recovery_effectiveness": 0.6,
+       "topology": "FTX"
+      },
+      "note": "Early heat recovery (cross-flow plate or run-around coil), effectiveness 0.6: an EPSM period assumption, not from a cited source. The same value is the in-use recovery for SE.07, which is sourced (see se07_note)."
+     },
+     "epsm.ventilation.FTX_075": {
+      "airflow": {
+       "sensible_recovery_effectiveness": 0.75,
+       "topology": "FTX"
+      },
+      "note": "Rotary or counter-flow recovery 2006-2021, effectiveness 0.75: an EPSM period assumption, not from a cited source. It lies within the field range in se07_note (BeBo 2016 median about 0.70)."
+     },
+     "epsm.ventilation.FTX_080": {
+      "airflow": {
+       "sensible_recovery_effectiveness": 0.8,
+       "topology": "FTX"
+      },
+      "note": "Current rated recovery for new units and advanced renovation, effectiveness 0.8: the rated value of new units noted in se07_note; in-use recovery is lower."
+     },
+     "epsm.ventilation.S": {
+      "airflow": {
+       "mechanical_vent_l_s_m2": 0,
+       "natural_exchange_ach": 0.5,
+       "sensible_recovery_effectiveness": 0,
+       "topology": "S"
+      },
+      "note": "Self-draught. 0.5 ACH is the BBR minimum 0.35 L/(s m2) Atemp at a 2.5 m room height. A consumer that applies the per-area flow on a building's own conditioned volume gets a lower ACH for taller volumes; actual self-draught flow varies with weather."
+     }
+    }
+   }
+  },
+  "renovation": {
+   "cost_model": {
+    "basis": "Cost-centre model for renovation candidates. Per unit of a Core quantity driver: materials from the candidate's own layers (m³ per m² of element from the layer thickness, plus waste) and products (their unit per driver unit), labour hours and plant by work type, transport as a share of materials and overhead as a share of the direct cost. Every quantity and price factor states its unit, and units must match. A per-work-type calibration factor k_work (cost_calibration.json) scales the result. All values are public; Wikells is used only privately to fit k_work.",
+    "currency": "SEK",
+    "existing_equipment": {
+     "basis": "Equipment a building already has: the price of buying it again like for like when its service life ends, and the labour to take it out when a measure replaces it. A replacement costs per_item for each unit plus per_unit for each unit of the product's quantity (kW, or item for ventilation units), all-in and excluding VAT. Removal is labour hours at labour.hour plus the overhead share, times k_work of the removal work type. Prices from 2025 are used as 2024 prices: Statistics Sweden's total construction cost index differs by 0.1 % between the two years.",
+     "products": [
+      {
+       "product_id": "heat_generator.district_heating_substation",
+       "removal": {
+        "hours_per_item": 12,
+        "hours_per_unit": 0.1,
+        "note": "12 h per unit reproduces the workbook's 490 EUR for dismantling and disposing of an old heat installation in a single-family house (sheet '209 Electric boiler, ex single', note H) at the model's labour rate with overhead. 0.1 h per kW for larger plant is an EPSM assumption.",
+        "status": "derived"
+       },
+       "replacement": {
+        "note": "Equipment plus installation, 2025 central estimate, sheets '203 DH indirect', existing single-family (12 kW, 3728 EUR) and existing apartment block (320 kW, 23510 EUR): a straight line through the two, 2957 EUR per unit plus 64.2 EUR per kW, at 11.0671 SEK per EUR.",
+        "per_item": 32700.0,
+        "per_unit": 710.0,
+        "source": "dea-technology-data-heating-0007",
+        "status": "derived"
+       },
+       "unit": "kW"
+      },
+      {
+       "product_id": "heat_generator.boiler_oil",
+       "removal": {
+        "hours_per_item": 12,
+        "hours_per_unit": 0.1,
+        "note": "12 h per unit reproduces the workbook's 490 EUR for dismantling and disposing of an old heat installation in a single-family house (sheet '209 Electric boiler, ex single', note H) at the model's labour rate with overhead. 0.1 h per kW for larger plant is an EPSM assumption.",
+        "status": "derived"
+       },
+       "replacement": {
+        "note": "Equipment plus installation, 2025 central estimate, sheets '201 Oil boiler', existing single-family (20 kW, 3432 EUR) and existing apartment block (320 kW, 19689 EUR): a straight line through the two, 2348 EUR per unit plus 54.2 EUR per kW, at 11.0671 SEK per EUR.",
+        "per_item": 26000.0,
+        "per_unit": 600.0,
+        "source": "dea-technology-data-heating-0007",
+        "status": "derived"
+       },
+       "unit": "kW"
+      },
+      {
+       "product_id": "heat_generator.boiler_gas",
+       "removal": {
+        "hours_per_item": 12,
+        "hours_per_unit": 0.1,
+        "note": "12 h per unit reproduces the workbook's 490 EUR for dismantling and disposing of an old heat installation in a single-family house (sheet '209 Electric boiler, ex single', note H) at the model's labour rate with overhead. 0.1 h per kW for larger plant is an EPSM assumption.",
+        "status": "derived"
+       },
+       "replacement": {
+        "note": "Equipment plus installation, 2025 central estimate, sheets '202 Gas boiler', existing single-family (14 kW, 4351 EUR) and existing apartment block (320 kW, 30765 EUR): a straight line through the two, 3143 EUR per unit plus 86.3 EUR per kW, at 11.0671 SEK per EUR.",
+        "per_item": 34800.0,
+        "per_unit": 960.0,
+        "source": "dea-technology-data-heating-0007",
+        "status": "derived"
+       },
+       "unit": "kW"
+      },
+      {
+       "product_id": "heat_generator.boiler_biomass",
+       "removal": {
+        "hours_per_item": 12,
+        "hours_per_unit": 0.1,
+        "note": "12 h per unit reproduces the workbook's 490 EUR for dismantling and disposing of an old heat installation in a single-family house (sheet '209 Electric boiler, ex single', note H) at the model's labour rate with overhead. 0.1 h per kW for larger plant is an EPSM assumption.",
+        "status": "derived"
+       },
+       "replacement": {
+        "note": "Equipment plus installation, 2025 central estimate, sheets '204 Biomass auto', existing single-family (10 kW, 5427 EUR) and existing apartment block (320 kW, 98181 EUR): a straight line through the two, 2435 EUR per unit plus 299.2 EUR per kW, at 11.0671 SEK per EUR.",
+        "per_item": 27000.0,
+        "per_unit": 3310.0,
+        "source": "dea-technology-data-heating-0007",
+        "status": "derived"
+       },
+       "unit": "kW"
+      },
+      {
+       "product_id": "heat_generator.electric_boiler",
+       "removal": {
+        "hours_per_item": 12,
+        "hours_per_unit": 0.1,
+        "note": "12 h per unit reproduces the workbook's 490 EUR for dismantling and disposing of an old heat installation in a single-family house (sheet '209 Electric boiler, ex single', note H) at the model's labour rate with overhead. 0.1 h per kW for larger plant is an EPSM assumption.",
+        "status": "derived"
+       },
+       "replacement": {
+        "note": "Equipment plus installation, 2025 central estimate, sheets '209 Electric boiler', existing single-family (10 kW, 2896 EUR) and existing apartment block (320 kW, 29439 EUR): a straight line through the two, 2040 EUR per unit plus 85.6 EUR per kW, at 11.0671 SEK per EUR.",
+        "per_item": 22600.0,
+        "per_unit": 950.0,
+        "source": "dea-technology-data-heating-0007",
+        "status": "derived"
+       },
+       "unit": "kW"
+      },
+      {
+       "product_id": "heat_pump.air_water_unit",
+       "removal": {
+        "hours_per_item": 12,
+        "hours_per_unit": 0.1,
+        "note": "12 h per unit reproduces the workbook's 490 EUR for dismantling and disposing of an old heat installation in a single-family house (sheet '209 Electric boiler, ex single', note H) at the model's labour rate with overhead. 0.1 h per kW for larger plant is an EPSM assumption.",
+        "status": "derived"
+       },
+       "replacement": {
+        "note": "Equipment plus installation, 2025 central estimate, sheets '207 HP air-water', existing single-family (7 kW, 9973 EUR) and existing apartment block (320 kW, 230359 EUR): a straight line through the two, 5044 EUR per unit plus 704.1 EUR per kW, at 11.0671 SEK per EUR. The installation part is a quarter of the sheet's value, the workbook's figure for a heat pump that replaces a heat pump (note V).",
+        "per_item": 55800.0,
+        "per_unit": 7790.0,
+        "source": "dea-technology-data-heating-0007",
+        "status": "derived"
+       },
+       "unit": "kW"
+      },
+      {
+       "product_id": "fan.exhaust_300",
+       "removal": {
+        "hours_per_item": 0,
+        "hours_per_unit": 2,
+        "note": "EPSM assumption: disconnect, lift out and take away one unit.",
+        "status": "assumed"
+       },
+       "replacement": {
+        "note": "The unit alone, ducts and terminals stay: material.exhaust_fan_300 with 5 % transport, 6 h of labour and 15 % overhead.",
+        "per_item": 0,
+        "per_unit": 14900.0,
+        "source": "epsm-cost-assumption",
+        "status": "assumed"
+       },
+       "unit": "item"
+      },
+      {
+       "product_id": "ahu.ftx_300",
+       "removal": {
+        "hours_per_item": 0,
+        "hours_per_unit": 8,
+        "note": "EPSM assumption: disconnect, lift out and take away one unit.",
+        "status": "assumed"
+       },
+       "replacement": {
+        "note": "The unit alone, ducts and terminals stay: material.ahu_ftx_300 with 5 % transport, 16 h of labour and 15 % overhead.",
+        "per_item": 0,
+        "per_unit": 79900.0,
+        "source": "epsm-cost-assumption",
+        "status": "assumed"
+       },
+       "unit": "item"
+      }
+     ],
+     "removal_work_type": "equipment_removal"
+    },
+    "includes_vat": false,
+    "materials": {
+     "Attic loose stone wool": "material.loose_stone_wool",
+     "Cellulose loose fill, open attic, lambda 0.040 W/(m K), 30 kg/m³": "material.cellulose_loose_fill",
+     "Clay brick, lambda 0.60 W/(m K), 1650 kg/m³": "material.facing_brick",
+     "EPS 100 floor insulation, TABULA conductivity 0.036 W/(m K)": "material.eps",
+     "Facade stone wool board": "material.stone_wool_board_facade",
+     "Generic rigid stone-wool roof board": "material.stone_wool_board_roof",
+     "Gypsum plasterboard, Gyproc GN, 720 kg/m³": "material.gypsum_board",
+     "Loose glass wool, open attic, lambda 0.040 W/(m K), 20 kg/m³": "material.loose_glass_wool",
+     "Normal-weight concrete, unreinforced, 2300 kg/m³": "material.concrete_screed",
+     "Stone wool batts": "material.stone_wool_batts",
+     "Wood-fibre batts, lambda 0.038 W/(m K), 50 kg/m³": "material.wood_fibre_batts",
+     "Wood-fibre loose fill, open attic, lambda 0.039 W/(m K), 35 kg/m³": "material.wood_fibre_loose_fill"
+    },
+    "measures": [
+     {
+      "candidate_id": "insulate_wall.stone_wool_100",
+      "extra_materials": [
+       {
+        "driver": "element_area_m2",
+        "factor": "material.render_system",
+        "quantity": 1,
+        "unit": "m2/m2"
+       }
+      ],
+      "note": "",
+      "work_type": "facade_board_render"
+     },
+     {
+      "candidate_id": "insulate_wall.stone_wool_200",
+      "extra_materials": [
+       {
+        "driver": "element_area_m2",
+        "factor": "material.render_system",
+        "quantity": 1,
+        "unit": "m2/m2"
+       }
+      ],
+      "note": "",
+      "work_type": "facade_board_render"
+     },
+     {
+      "candidate_id": "insulate_wall.stone_wool_50_brick_facing",
+      "extra_materials": [],
+      "note": "",
+      "work_type": "facade_board_brick"
+     },
+     {
+      "candidate_id": "insulate_roof.attic_loose_glass_wool_200",
+      "extra_materials": [],
+      "note": "",
+      "work_type": "attic_blow_loose_fill"
+     },
+     {
+      "candidate_id": "insulate_roof.attic_loose_stone_wool_300",
+      "extra_materials": [],
+      "note": "",
+      "work_type": "attic_blow_loose_fill"
+     },
+     {
+      "candidate_id": "insulate_roof.attic_loose_glass_wool_500",
+      "extra_materials": [],
+      "note": "",
+      "work_type": "attic_blow_loose_fill"
+     },
+     {
+      "candidate_id": "insulate_roof.attic_cellulose_300",
+      "extra_materials": [],
+      "note": "",
+      "work_type": "attic_blow_loose_fill"
+     },
+     {
+      "candidate_id": "insulate_roof.attic_wood_fibre_300",
+      "extra_materials": [],
+      "note": "",
+      "work_type": "attic_blow_loose_fill"
+     },
+     {
+      "candidate_id": "insulate_roof.roof_stone_wool_board_150",
+      "extra_materials": [],
+      "note": "",
+      "work_type": "roof_board_above_deck"
+     },
+     {
+      "candidate_id": "insulate_roof.roof_stone_wool_board_250",
+      "extra_materials": [],
+      "note": "",
+      "work_type": "roof_board_above_deck"
+     },
+     {
+      "candidate_id": "insulate_basement.wall_stone_wool_40_gypsum",
+      "extra_materials": [],
+      "note": "",
+      "work_type": "interior_lining"
+     },
+     {
+      "candidate_id": "insulate_basement.floor_eps_45_screed_50",
+      "extra_materials": [],
+      "note": "",
+      "work_type": "floor_insulation_screed"
+     },
+     {
+      "candidate_id": "insulate_basement.ceiling_stone_wool_100",
+      "extra_materials": [],
+      "note": "",
+      "work_type": "ceiling_boards"
+     },
+     {
+      "candidate_id": "insulate_wall.interior_wood_fibre_70",
+      "extra_materials": [],
+      "note": "",
+      "work_type": "interior_lining"
+     },
+     {
+      "candidate_id": "insulate_wall.interior_stone_wool_70",
+      "extra_materials": [],
+      "note": "",
+      "work_type": "interior_lining"
+     },
+     {
+      "candidate_id": "replace_window.u_1_22",
+      "extra_materials": [
+       {
+        "driver": "window_area_m2",
+        "factor": "material.window_u_1_22",
+        "quantity": 1,
+        "unit": "m2/m2"
+       }
+      ],
+      "note": "",
+      "work_type": "window_replacement"
+     },
+     {
+      "candidate_id": "replace_window.u_0_90",
+      "extra_materials": [
+       {
+        "driver": "window_area_m2",
+        "factor": "material.window_u_0_90",
+        "quantity": 1,
+        "unit": "m2/m2"
+       }
+      ],
+      "note": "",
+      "work_type": "window_replacement"
+     },
+     {
+      "candidate_id": "replace_window.u_0_76",
+      "extra_materials": [
+       {
+        "driver": "window_area_m2",
+        "factor": "material.window_u_0_76",
+        "quantity": 1,
+        "unit": "m2/m2"
+       }
+      ],
+      "note": "",
+      "work_type": "window_replacement"
+     },
+     {
+      "candidate_id": "upgrade_window.insulating_glass_inner_sash",
+      "extra_materials": [],
+      "note": "",
+      "work_type": "window_glazing_upgrade"
+     },
+     {
+      "candidate_id": "upgrade_ventilation.ftx_080",
+      "extra_materials": [],
+      "note": "",
+      "work_type": "ventilation_ftx"
+     },
+     {
+      "candidate_id": "upgrade_ventilation.ftx_075",
+      "extra_materials": [],
+      "note": "",
+      "work_type": "ventilation_ftx"
+     },
+     {
+      "candidate_id": "upgrade_ventilation.f",
+      "extra_materials": [],
+      "note": "",
+      "work_type": "ventilation_exhaust"
+     },
+     {
+      "candidate_id": "install_heat_pump.air_water",
+      "extra_materials": [],
+      "note": "",
+      "work_type": "heat_pump_install"
+     },
+     {
+      "candidate_id": "install_pv.roof_south_15",
+      "extra_materials": [],
+      "note": "",
+      "work_type": "pv_install"
+     },
+     {
+      "candidate_id": "reduce_dhw.low_flow_fittings",
+      "extra_materials": [],
+      "note": "",
+      "work_type": "fittings_swap"
+     }
+    ],
+    "price_factors": [
+     {
+      "centre": "labour",
+      "key": "labour.hour",
+      "note": "39 700 SEK per month (SCB, Träarbetare, snickare m.fl., 2024) x 12 x (1 + 0.3142 statutory employer contributions, Skatteverket 2024) x (1 + 0.10 assumed agreed pension and insurance) / 1 700 assumed productive hours a year. Contractor overhead and profit are the separate overhead centre.",
+      "source": "scb-lonesok-2024",
+      "status": "derived",
+      "unit": "SEK/h",
+      "value": 405
+     },
+     {
+      "centre": "material",
+      "key": "material.stone_wool_board_facade",
+      "note": "Rounded trade price excluding VAT, an EPSM assumption to be calibrated (k_work) and replaced by a sourced price where one exists. Facade stone wool board, about 80 kg/m³.",
+      "source": "epsm-cost-assumption",
+      "status": "assumed",
+      "unit": "SEK/m3",
+      "value": 2500
+     },
+     {
+      "centre": "material",
+      "key": "material.stone_wool_board_roof",
+      "note": "Rounded trade price excluding VAT, an EPSM assumption to be calibrated (k_work) and replaced by a sourced price where one exists. Rigid roof board, about 130 kg/m³.",
+      "source": "epsm-cost-assumption",
+      "status": "assumed",
+      "unit": "SEK/m3",
+      "value": 3500
+     },
+     {
+      "centre": "material",
+      "key": "material.stone_wool_batts",
+      "note": "Rounded trade price excluding VAT, an EPSM assumption to be calibrated (k_work) and replaced by a sourced price where one exists.",
+      "source": "epsm-cost-assumption",
+      "status": "assumed",
+      "unit": "SEK/m3",
+      "value": 1000
+     },
+     {
+      "centre": "material",
+      "key": "material.loose_glass_wool",
+      "note": "Rounded trade price excluding VAT, an EPSM assumption to be calibrated (k_work) and replaced by a sourced price where one exists. Blown, settled volume.",
+      "source": "epsm-cost-assumption",
+      "status": "assumed",
+      "unit": "SEK/m3",
+      "value": 600
+     },
+     {
+      "centre": "material",
+      "key": "material.loose_stone_wool",
+      "note": "Rounded trade price excluding VAT, an EPSM assumption to be calibrated (k_work) and replaced by a sourced price where one exists. Blown, settled volume.",
+      "source": "epsm-cost-assumption",
+      "status": "assumed",
+      "unit": "SEK/m3",
+      "value": 700
+     },
+     {
+      "centre": "material",
+      "key": "material.cellulose_loose_fill",
+      "note": "Rounded trade price excluding VAT, an EPSM assumption to be calibrated (k_work) and replaced by a sourced price where one exists. Blown, settled volume.",
+      "source": "epsm-cost-assumption",
+      "status": "assumed",
+      "unit": "SEK/m3",
+      "value": 600
+     },
+     {
+      "centre": "material",
+      "key": "material.wood_fibre_loose_fill",
+      "note": "Rounded trade price excluding VAT, an EPSM assumption to be calibrated (k_work) and replaced by a sourced price where one exists. Blown, settled volume.",
+      "source": "epsm-cost-assumption",
+      "status": "assumed",
+      "unit": "SEK/m3",
+      "value": 900
+     },
+     {
+      "centre": "material",
+      "key": "material.wood_fibre_batts",
+      "note": "Rounded trade price excluding VAT, an EPSM assumption to be calibrated (k_work) and replaced by a sourced price where one exists.",
+      "source": "epsm-cost-assumption",
+      "status": "assumed",
+      "unit": "SEK/m3",
+      "value": 2500
+     },
+     {
+      "centre": "material",
+      "key": "material.eps",
+      "note": "Rounded trade price excluding VAT, an EPSM assumption to be calibrated (k_work) and replaced by a sourced price where one exists.",
+      "source": "epsm-cost-assumption",
+      "status": "assumed",
+      "unit": "SEK/m3",
+      "value": 1200
+     },
+     {
+      "centre": "material",
+      "key": "material.gypsum_board",
+      "note": "Rounded trade price excluding VAT, an EPSM assumption to be calibrated (k_work) and replaced by a sourced price where one exists. About 50 SEK per m² of 13 mm board.",
+      "source": "epsm-cost-assumption",
+      "status": "assumed",
+      "unit": "SEK/m3",
+      "value": 3800
+     },
+     {
+      "centre": "material",
+      "key": "material.concrete_screed",
+      "note": "Rounded trade price excluding VAT, an EPSM assumption to be calibrated (k_work) and replaced by a sourced price where one exists. Ready-mixed, delivered.",
+      "source": "epsm-cost-assumption",
+      "status": "assumed",
+      "unit": "SEK/m3",
+      "value": 1800
+     },
+     {
+      "centre": "material",
+      "key": "material.facing_brick",
+      "note": "Rounded trade price excluding VAT, an EPSM assumption to be calibrated (k_work) and replaced by a sourced price where one exists. Facing brick with mortar, about 700 SEK per m² of 120 mm wall.",
+      "source": "epsm-cost-assumption",
+      "status": "assumed",
+      "unit": "SEK/m3",
+      "value": 5800
+     },
+     {
+      "centre": "material",
+      "key": "material.render_system",
+      "note": "Rounded trade price excluding VAT, an EPSM assumption to be calibrated (k_work) and replaced by a sourced price where one exists. Thin render system with mesh, primer and finish coat, per m² of facade.",
+      "source": "epsm-cost-assumption",
+      "status": "assumed",
+      "unit": "SEK/m2",
+      "value": 300
+     },
+     {
+      "centre": "material",
+      "key": "material.window_u_1_22",
+      "note": "Rounded trade price excluding VAT, an EPSM assumption to be calibrated (k_work) and replaced by a sourced price where one exists. Whole window, per m² of window.",
+      "source": "epsm-cost-assumption",
+      "status": "assumed",
+      "unit": "SEK/m2",
+      "value": 3500
+     },
+     {
+      "centre": "material",
+      "key": "material.window_u_0_90",
+      "note": "Rounded trade price excluding VAT, an EPSM assumption to be calibrated (k_work) and replaced by a sourced price where one exists. Whole window, per m² of window.",
+      "source": "epsm-cost-assumption",
+      "status": "assumed",
+      "unit": "SEK/m2",
+      "value": 4500
+     },
+     {
+      "centre": "material",
+      "key": "material.window_u_0_76",
+      "note": "Rounded trade price excluding VAT, an EPSM assumption to be calibrated (k_work) and replaced by a sourced price where one exists. Whole window, per m² of window.",
+      "source": "epsm-cost-assumption",
+      "status": "assumed",
+      "unit": "SEK/m2",
+      "value": 5500
+     },
+     {
+      "centre": "material",
+      "key": "material.insulating_glass_unit",
+      "note": "Rounded trade price excluding VAT, an EPSM assumption to be calibrated (k_work) and replaced by a sourced price where one exists. Double low-e unit, per m² of glass.",
+      "source": "epsm-cost-assumption",
+      "status": "assumed",
+      "unit": "SEK/m2",
+      "value": 1200
+     },
+     {
+      "centre": "material",
+      "key": "material.duct_d160",
+      "note": "Rounded trade price excluding VAT, an EPSM assumption to be calibrated (k_work) and replaced by a sourced price where one exists. Spiral duct with fittings.",
+      "source": "epsm-cost-assumption",
+      "status": "assumed",
+      "unit": "SEK/m",
+      "value": 150
+     },
+     {
+      "centre": "material",
+      "key": "material.ahu_ftx_300",
+      "note": "Rounded trade price excluding VAT, an EPSM assumption to be calibrated (k_work) and replaced by a sourced price where one exists. Air handling unit with heat recovery, about 300 l/s.",
+      "source": "epsm-cost-assumption",
+      "status": "assumed",
+      "unit": "SEK/item",
+      "value": 60000
+     },
+     {
+      "centre": "material",
+      "key": "material.exhaust_fan_300",
+      "note": "Rounded trade price excluding VAT, an EPSM assumption to be calibrated (k_work) and replaced by a sourced price where one exists.",
+      "source": "epsm-cost-assumption",
+      "status": "assumed",
+      "unit": "SEK/item",
+      "value": 10000
+     },
+     {
+      "centre": "material",
+      "key": "material.air_terminal",
+      "note": "Rounded trade price excluding VAT, an EPSM assumption to be calibrated (k_work) and replaced by a sourced price where one exists.",
+      "source": "epsm-cost-assumption",
+      "status": "assumed",
+      "unit": "SEK/item",
+      "value": 400
+     },
+     {
+      "centre": "material",
+      "key": "material.heat_pump_air_water",
+      "note": "Rounded trade price excluding VAT, an EPSM assumption to be calibrated (k_work) and replaced by a sourced price where one exists. Outdoor and indoor unit, per kW rated capacity.",
+      "source": "epsm-cost-assumption",
+      "status": "assumed",
+      "unit": "SEK/kW",
+      "value": 8000
+     },
+     {
+      "centre": "material",
+      "key": "material.pv_module",
+      "note": "Rounded trade price excluding VAT, an EPSM assumption to be calibrated (k_work) and replaced by a sourced price where one exists. Per m² of module.",
+      "source": "epsm-cost-assumption",
+      "status": "assumed",
+      "unit": "SEK/m2",
+      "value": 1000
+     },
+     {
+      "centre": "material",
+      "key": "material.pv_balance_of_system",
+      "note": "Rounded trade price excluding VAT, an EPSM assumption to be calibrated (k_work) and replaced by a sourced price where one exists. Inverter, mounting and cabling; one item is one kWp.",
+      "source": "epsm-cost-assumption",
+      "status": "assumed",
+      "unit": "SEK/item",
+      "value": 6000
+     },
+     {
+      "centre": "material",
+      "key": "material.low_flow_fitting_set",
+      "note": "Rounded trade price excluding VAT, an EPSM assumption to be calibrated (k_work) and replaced by a sourced price where one exists. Taps and shower heads, per m² of floor area (about 2 000 SEK for a 70 m² flat).",
+      "source": "epsm-cost-assumption",
+      "status": "assumed",
+      "unit": "SEK/m2",
+      "value": 30
+     },
+     {
+      "centre": "plant",
+      "key": "plant.facade_scaffold",
+      "note": "EPSM assumption: scaffold hire and erection, per m² of facade.",
+      "source": "epsm-cost-assumption",
+      "status": "assumed",
+      "unit": "SEK/m2",
+      "value": 150
+     },
+     {
+      "centre": "plant",
+      "key": "plant.roof_access",
+      "note": "EPSM assumption: lift or roof safety, per m² of roof.",
+      "source": "epsm-cost-assumption",
+      "status": "assumed",
+      "unit": "SEK/m2",
+      "value": 50
+     },
+     {
+      "centre": "plant",
+      "key": "plant.blowing_machine",
+      "note": "EPSM assumption: blowing machine and hose, per m² of attic floor.",
+      "source": "epsm-cost-assumption",
+      "status": "assumed",
+      "unit": "SEK/m2",
+      "value": 15
+     }
+    ],
+    "price_year": 2024,
+    "products": {
+     "ahu.ftx_300": "material.ahu_ftx_300",
+     "dhw.low_flow_fitting_set": "material.low_flow_fitting_set",
+     "duct.galvanised_steel_d160": "material.duct_d160",
+     "fan.exhaust_300": "material.exhaust_fan_300",
+     "heat_pump.air_water_unit": "material.heat_pump_air_water",
+     "insulating_glass_unit.double_low_e": "material.insulating_glass_unit",
+     "pv.balance_of_system": "material.pv_balance_of_system",
+     "pv.module_mono_si": "material.pv_module",
+     "terminal.exhaust": "material.air_terminal",
+     "terminal.supply": "material.air_terminal"
+    },
+    "schema_version": 1,
+    "shares": {
+     "overhead": {
+      "note": "Contractor's site and central overhead and profit, as a share of material, labour, plant and transport.",
+      "of": "direct",
+      "source": "epsm-cost-assumption",
+      "status": "assumed",
+      "value": 0.15
+     },
+     "transport": {
+      "note": "Delivery to site as a share of material cost.",
+      "of": "material",
+      "source": "epsm-cost-assumption",
+      "status": "assumed",
+      "value": 0.05
+     }
+    },
+    "sources": {
+     "dea-technology-data-heating-0007": {
+      "licence": "CC BY 4.0 (stated on the workbook's Index sheet); cite the Danish Energy Agency and Energinet.",
+      "note": "Version 0007, April 2026. 'Nominal investment (equipment)' and '(installation)', central estimate for 2025 in 2025 euros, from evidence/lifecycle_sources/dea_technology_data_heating_installations_0007.xlsx. Danish prices excluding VAT, converted at the European Central Bank's 2025 average reference rate of 11.0671 SEK per EUR. Installation in an existing building includes taking out the old installation.",
+      "publisher": "Danish Energy Agency and Energinet",
+      "title": "Technology Data – Heating installations (data sheets)",
+      "url": "https://ens.dk/media/8518/download",
+      "year": 2026
+     },
+     "epsm-cost-assumption": {
+      "licence": "MIT (this package)",
+      "note": "Rounded assumptions, calibrated through k_work. Replace a row with a sourced value when one is available.",
+      "publisher": "EPSM (epsm_data)",
+      "title": "EPSM cost-model assumptions",
+      "url": "https://github.com/SB-Chalmers/epsm_data",
+      "year": 2026
+     },
+     "scb-lonesok-2024": {
+      "licence": "SCB open data, CC0 1.0; Skatteverket public rates",
+      "note": "Average monthly pay 39 700 SEK in 2024; statutory employer contributions 31.42 %.",
+      "publisher": "Statistiska centralbyrån (SCB); Skatteverket",
+      "title": "Lönestatistik, Träarbetare, snickare m.fl.; Arbetsgivaravgifter 2024",
+      "url": "https://www.scb.se/hitta-statistik/sverige-i-siffror/lonesok/",
+      "year": 2024
+     }
+    },
+    "unpriced": {
+     "seal_envelope.renovated_joints": "Sealing is done together with its host measure and is priced with it, so it has no cost of its own."
+    },
+    "waste": {
+     "default": 0.05,
+     "note": "Offcuts and losses added to material quantities taken from layers.",
+     "status": "assumed"
+    },
+    "work_types": [
+     {
+      "description": "Fix insulation boards to the outside of a wall and render them",
+      "id": "facade_board_render",
+      "labour": [
+       {
+        "driver": "element_area_m2",
+        "quantity": 2.0,
+        "unit": "h/m2"
+       }
+      ],
+      "note": "EPSM assumption.",
+      "plant": [
+       {
+        "driver": "element_area_m2",
+        "factor": "plant.facade_scaffold",
+        "quantity": 1,
+        "unit": "m2/m2"
+       }
+      ],
+      "status": "assumed"
+     },
+     {
+      "description": "Fix insulation boards and build a new brick facing outside them",
+      "id": "facade_board_brick",
+      "labour": [
+       {
+        "driver": "element_area_m2",
+        "quantity": 3.0,
+        "unit": "h/m2"
+       }
+      ],
+      "note": "EPSM assumption.",
+      "plant": [
+       {
+        "driver": "element_area_m2",
+        "factor": "plant.facade_scaffold",
+        "quantity": 1,
+        "unit": "m2/m2"
+       }
+      ],
+      "status": "assumed"
+     },
+     {
+      "description": "Blow loose-fill insulation over an open attic floor",
+      "id": "attic_blow_loose_fill",
+      "labour": [
+       {
+        "driver": "element_area_m2",
+        "quantity": 0.1,
+        "unit": "h/m2"
+       }
+      ],
+      "note": "EPSM assumption.",
+      "plant": [
+       {
+        "driver": "element_area_m2",
+        "factor": "plant.blowing_machine",
+        "quantity": 1,
+        "unit": "m2/m2"
+       }
+      ],
+      "status": "assumed"
+     },
+     {
+      "description": "Lay rigid insulation boards on a flat or low-pitched roof deck",
+      "id": "roof_board_above_deck",
+      "labour": [
+       {
+        "driver": "element_area_m2",
+        "quantity": 0.8,
+        "unit": "h/m2"
+       }
+      ],
+      "note": "EPSM assumption. The new roof membrane is not included.",
+      "plant": [
+       {
+        "driver": "element_area_m2",
+        "factor": "plant.roof_access",
+        "quantity": 1,
+        "unit": "m2/m2"
+       }
+      ],
+      "status": "assumed"
+     },
+     {
+      "description": "Line a wall or basement wall inside with studs, batts and plasterboard",
+      "id": "interior_lining",
+      "labour": [
+       {
+        "driver": "element_area_m2",
+        "quantity": 0.8,
+        "unit": "h/m2"
+       }
+      ],
+      "note": "EPSM assumption.",
+      "plant": [],
+      "status": "assumed"
+     },
+     {
+      "description": "Fix insulation boards to the underside of a basement ceiling",
+      "id": "ceiling_boards",
+      "labour": [
+       {
+        "driver": "element_area_m2",
+        "quantity": 0.6,
+        "unit": "h/m2"
+       }
+      ],
+      "note": "EPSM assumption.",
+      "plant": [],
+      "status": "assumed"
+     },
+     {
+      "description": "Lay floor insulation and cast a screed over it",
+      "id": "floor_insulation_screed",
+      "labour": [
+       {
+        "driver": "element_area_m2",
+        "quantity": 1.0,
+        "unit": "h/m2"
+       }
+      ],
+      "note": "EPSM assumption.",
+      "plant": [],
+      "status": "assumed"
+     },
+     {
+      "description": "Remove an old window and fit a new one",
+      "id": "window_replacement",
+      "labour": [
+       {
+        "driver": "window_area_m2",
+        "quantity": 2.5,
+        "unit": "h/m2"
+       }
+      ],
+      "note": "EPSM assumption, about 2.7 hours for a 1.08 m² window.",
+      "plant": [],
+      "status": "assumed"
+     },
+     {
+      "description": "Fit an insulating glass unit to the inner sash of a coupled window",
+      "id": "window_glazing_upgrade",
+      "labour": [
+       {
+        "driver": "window_area_m2",
+        "quantity": 1.0,
+        "unit": "h/m2"
+       }
+      ],
+      "note": "EPSM assumption.",
+      "plant": [],
+      "status": "assumed"
+     },
+     {
+      "description": "Install a heat-recovery air handling unit with ducts and terminals",
+      "id": "ventilation_ftx",
+      "labour": [
+       {
+        "driver": "ahu_count",
+        "quantity": 16,
+        "unit": "h/item"
+       },
+       {
+        "driver": "duct_length_m",
+        "quantity": 0.5,
+        "unit": "h/m"
+       },
+       {
+        "driver": "supply_terminal_count",
+        "quantity": 1.0,
+        "unit": "h/item"
+       },
+       {
+        "driver": "exhaust_terminal_count",
+        "quantity": 1.0,
+        "unit": "h/item"
+       }
+      ],
+      "note": "EPSM assumption.",
+      "plant": [],
+      "status": "assumed"
+     },
+     {
+      "description": "Install an exhaust fan with ducts and valves",
+      "id": "ventilation_exhaust",
+      "labour": [
+       {
+        "driver": "ahu_count",
+        "quantity": 6,
+        "unit": "h/item"
+       },
+       {
+        "driver": "duct_length_m",
+        "quantity": 0.5,
+        "unit": "h/m"
+       },
+       {
+        "driver": "exhaust_terminal_count",
+        "quantity": 1.0,
+        "unit": "h/item"
+       }
+      ],
+      "note": "EPSM assumption.",
+      "plant": [],
+      "status": "assumed"
+     },
+     {
+      "description": "Install an air-to-water heat pump and connect it to the heating system",
+      "id": "heat_pump_install",
+      "labour": [
+       {
+        "driver": "heating_capacity_kw",
+        "quantity": 2.0,
+        "unit": "h/kW"
+       }
+      ],
+      "note": "EPSM assumption, about 20 hours for a 10 kW unit.",
+      "plant": [],
+      "status": "assumed"
+     },
+     {
+      "description": "Mount PV modules on a roof and connect the inverter",
+      "id": "pv_install",
+      "labour": [
+       {
+        "driver": "pv_capacity_kwp",
+        "quantity": 3.0,
+        "unit": "h/kWp"
+       }
+      ],
+      "note": "EPSM assumption.",
+      "plant": [
+       {
+        "driver": "pv_capacity_kwp",
+        "factor": "plant.roof_access",
+        "quantity": 4.785,
+        "unit": "m2/kWp"
+       }
+      ],
+      "status": "assumed"
+     },
+     {
+      "description": "Replace taps and shower heads",
+      "id": "fittings_swap",
+      "labour": [
+       {
+        "driver": "floor_area_m2",
+        "quantity": 0.02,
+        "unit": "h/m2"
+       }
+      ],
+      "note": "EPSM assumption, about 1.4 hours for a 70 m² flat.",
+      "plant": [],
+      "status": "assumed"
+     },
+     {
+      "description": "Disconnect and take out a heat generator or ventilation unit the building already has",
+      "id": "equipment_removal",
+      "labour": [],
+      "note": "Hours are in the existing_equipment table, per unit and per kW.",
+      "plant": [],
+      "status": "assumed"
+     }
+    ]
+   },
+   "existing_equipment": {
+    "basis": "Heat generators already in a building, as products, so that a measure which replaces one (for example a heat pump replacing a district-heating substation) can count its removal (EN 15978 C1 to C4) and the like-for-like replacements made before it. Records follow the renovation catalogue's product shape: quantities are per kW of rated heating capacity. No Boverket generic record exists for heat generators, so each unit's mass is assessed as galvanised steel (Boverket 6000000221); end-of-life factors for that record come from lifecycle/end_of_life.json. Masses per kW are EPSM assumptions from typical Swedish single-family units; replace them with the installed product's data when known.",
+    "carriers": {
+     "district_heat": "heat_generator.district_heating_substation",
+     "electric_direct": "heat_generator.electric_boiler",
+     "fuel": {
+      "biomass": "heat_generator.boiler_biomass",
+      "gas": "heat_generator.boiler_gas",
+      "oil": "heat_generator.boiler_oil"
+     },
+     "heat_pump": "heat_pump.air_water_unit"
+    },
+    "default_fuel": "oil",
+    "products": [
+     {
+      "basis": "Proxy: assessed as galvanised steel. EPSM assumption: 1.5 kg per kW, from a packaged villa substation of about 45 kg at 30 kW.",
+      "boverket_id": "6000000221",
+      "description": "District-heating substation (heat exchangers, controls), per kW rated capacity",
+      "driver": "heating_capacity_kw",
+      "mass_kg_per_unit": 1.5,
+      "product_id": "heat_generator.district_heating_substation",
+      "unit": "kW"
+     },
+     {
+      "basis": "Proxy: assessed as galvanised steel. EPSM assumption: 10 kg per kW, from a floor-standing steel boiler of about 250 kg at 25 kW. Any oil tank is not included.",
+      "boverket_id": "6000000221",
+      "description": "Oil-fired boiler with burner, per kW rated capacity",
+      "driver": "heating_capacity_kw",
+      "mass_kg_per_unit": 10.0,
+      "product_id": "heat_generator.boiler_oil",
+      "unit": "kW"
+     },
+     {
+      "basis": "Proxy: assessed as galvanised steel. EPSM assumption: 2 kg per kW, from a wall-hung condensing boiler of about 45 kg at 24 kW.",
+      "boverket_id": "6000000221",
+      "description": "Gas-fired boiler, per kW rated capacity",
+      "driver": "heating_capacity_kw",
+      "mass_kg_per_unit": 2.0,
+      "product_id": "heat_generator.boiler_gas",
+      "unit": "kW"
+     },
+     {
+      "basis": "Proxy: assessed as galvanised steel. EPSM assumption: 15 kg per kW, from a pellet or wood boiler of about 375 kg at 25 kW. Storage and accumulator tanks are not included.",
+      "boverket_id": "6000000221",
+      "description": "Biomass boiler (pellets or wood), per kW rated capacity",
+      "driver": "heating_capacity_kw",
+      "mass_kg_per_unit": 15.0,
+      "product_id": "heat_generator.boiler_biomass",
+      "unit": "kW"
+     },
+     {
+      "basis": "Proxy: assessed as galvanised steel. EPSM assumption: 5 kg per kW, from an electric boiler of about 45 kg at 9 kW. Direct electric heating with panel radiators has no central unit; this record is the carrier's stand-in.",
+      "boverket_id": "6000000221",
+      "description": "Electric boiler for a water-borne heating system, per kW rated capacity",
+      "driver": "heating_capacity_kw",
+      "mass_kg_per_unit": 5.0,
+      "product_id": "heat_generator.electric_boiler",
+      "unit": "kW"
+     }
+    ],
+    "schema_version": 1
+   }
+  }
+ },
+ "reference_sha256": "9ecf512e299b7588ba62141c2c8ab9951f6772f251b6c6eebf45dcbd3ce22ccc",
  "renovation": {
   "candidates": {
    "install_heat_pump.air_water": {
@@ -19256,5 +23501,5 @@
   }
  },
  "renovation_sha256": "5a887bffb7230db1ce2cb8d3097884efd5cab2d5608b8300cabc9e388ef96c52",
- "source_revision": "f792a0f6895649246857111cbd1ae9e587b59065"
+ "source_revision": "1d069d62a3a8826202be725b0e17758e8728add6"
 }
