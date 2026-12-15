@@ -25,4 +25,12 @@ describe('the site municipality', () => {
     await waitFor(() => expect(saved).toHaveBeenCalled());
     expect(calls).toEqual([['p1', { municipalityCode: '1480' }, 3]]);
   });
+
+  it('says when the municipality was picked from the location, and not after the user chose it', () => {
+    const { rerender } = render(<SiteMunicipality project={{ id: 'p1', revision: 1, municipalityCode: '1480', municipalitySource: 'location' } as Project} onSaved={async () => undefined} />);
+    expect(screen.getByRole('note').textContent).toMatch(/Picked from the project's location/);
+    expect((screen.getByRole('combobox', { name: /Municipality/ }) as HTMLSelectElement).disabled).toBe(false);
+    rerender(<SiteMunicipality project={{ id: 'p1', revision: 2, municipalityCode: '1481', municipalitySource: 'user' } as Project} onSaved={async () => undefined} />);
+    expect(screen.queryByRole('note')).toBeNull();
+  });
 });

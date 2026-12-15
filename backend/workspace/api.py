@@ -20,6 +20,7 @@ from ninja.security import django_auth
 from accounts.identity import account_for_identity
 from accounts.models import User
 
+from . import municipality as municipalities
 from .models import Project, Study
 from .validation import check_study_document
 
@@ -199,6 +200,7 @@ def project_out(project: Project) -> dict:
         "siteType": project.site_type,
         "location": project.location,
         "municipalityCode": project.municipality_code,
+        "municipalitySource": project.municipality_source,
         "contextPreset": project.context_preset,
         "targetBoundary": project.target_boundary,
         "contextBoundary": project.context_boundary,
@@ -229,6 +231,15 @@ def municipality(value: str | None) -> str:
     return code
 
 
+def pick_municipality(project: Project) -> None:
+    """Default the municipality from the location unless the user chose one."""
+    if project.municipality_source == "user":
+        return
+    code = municipalities.municipality_for_location(project.location)
+    project.municipality_code = code or ""
+    project.municipality_source = "location" if code else ""
+
+
 @projects.get("")
 def list_projects(request: HttpRequest):
     return [project_out(p) for p in Project.objects.filter(owner=request.user)]
@@ -236,7 +247,7 @@ def list_projects(request: HttpRequest):
 
 @projects.post("", response={201: dict})
 def create_project(request: HttpRequest, payload: ProjectIn):
-    project = Project.objects.create(
+    project = Project(
         owner=request.user,
         name=named(payload.name),
         description=payload.description,
@@ -250,6 +261,11 @@ def create_project(request: HttpRequest, payload: ProjectIn):
         buildings=payload.buildings,
         context_buildings=payload.contextBuildings,
     )
+    if project.municipality_code:
+        project.municipality_source = "user"
+    else:
+        pick_municipality(project)
+    project.save()
     return Status(201, project_out(project))
 
 
@@ -272,6 +288,10 @@ def update_project(request: HttpRequest, project_id: str, patch: ProjectPatch):
         changes["municipalityCode"] = municipality(changes["municipalityCode"])
     for key, value in changes.items():
         setattr(project, FIELDS[key], value)
+    if "municipalityCode" in changes:
+        project.municipality_source = "user"
+    elif "location" in changes:
+        pick_municipality(project)
     project.revision += 1
     project.save()
     return project_out(project)

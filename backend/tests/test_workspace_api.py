@@ -127,7 +127,10 @@ def test_unknown_demo_account_is_refused():
     assert response.status_code == 422
 
 
-def test_a_project_names_its_municipality_by_code():
+def test_a_project_names_its_municipality_by_code(monkeypatch):
+    from workspace import municipality
+
+    monkeypatch.setattr(municipality, "municipality_for_location", lambda location: None)
     client = signed_in()
     assert new_project(client)["municipalityCode"] == ""
     project = new_project(client, municipalityCode="0180")
@@ -136,3 +139,53 @@ def test_a_project_names_its_municipality_by_code():
     bad = client.patch(url, {"expectedRevision": project["revision"], "municipalityCode": "Göteborg"},
                        content_type="application/json")  # fmt: skip
     assert bad.status_code == 422 and "municipality" in bad.json()["message"]
+
+
+@pytest.fixture
+def lookup(monkeypatch):
+    """Stand-in for epsm_data's municipality boundaries: west of 12°E is Göteborg."""
+    from workspace import municipality
+
+    def fake(location):
+        return "1480" if location[0] < 12 else None
+
+    monkeypatch.setattr(municipality, "municipality_for_location", fake)
+
+
+def test_the_municipality_defaults_from_the_location(lookup):
+    client = signed_in()
+    project = new_project(client, location=[11.97, 57.70])
+    assert (project["municipalityCode"], project["municipalitySource"]) == ("1480", "location")
+    url = f"/api/projects/{project['id']}"
+    moved = client.patch(url, {"expectedRevision": project["revision"], "location": [13.0, 55.6]},
+                         content_type="application/json").json()  # fmt: skip
+    assert (moved["municipalityCode"], moved["municipalitySource"]) == ("", "")
+
+
+def test_the_users_choice_is_never_replaced(lookup):
+    client = signed_in()
+    project = new_project(client, location=[11.97, 57.70])
+    url = f"/api/projects/{project['id']}"
+    chosen = client.patch(url, {"expectedRevision": project["revision"], "municipalityCode": "1481"},
+                          content_type="application/json").json()  # fmt: skip
+    assert (chosen["municipalityCode"], chosen["municipalitySource"]) == ("1481", "user")
+    moved = client.patch(url, {"expectedRevision": chosen["revision"], "location": [11.5, 57.7]},
+                         content_type="application/json").json()  # fmt: skip
+    assert moved["municipalityCode"] == "1481"
+    given = new_project(client, location=[11.97, 57.70], municipalityCode="0180")
+    assert (given["municipalityCode"], given["municipalitySource"]) == ("0180", "user")
+
+
+def test_no_boundaries_means_no_default(monkeypatch):
+    from workspace import municipality
+
+    monkeypatch.setattr(municipality, "municipality_for_location", lambda location: None)
+    project = new_project(signed_in(), location=[11.97, 57.70])
+    assert (project["municipalityCode"], project["municipalitySource"]) == ("", "")
+
+
+def test_lookup_ignores_unusable_locations():
+    from workspace.municipality import municipality_for_location
+
+    assert municipality_for_location(None) is None
+    assert municipality_for_location(["x", 1]) is None
