@@ -4,7 +4,7 @@
 
 Pocket CAD gives EPSM the character of a small, precise modelling tool: a room made from connected parts, a quiet paper workspace and one active element in vermilion. Pixel artwork supplies the identity; clear modern type and generous spacing keep the science readable.
 
-This manual is the reference for future interface and documentation work. The assets are ready to reuse, but the minimal rebuild scaffold in `frontend/` does not import this theme automatically. `backend/` contains guidance, not a running service; the removed legacy source remains in Git history. The screenshots below are design mockups, not evidence that a feature exists. See the [rebuild status](../rebuild/plan.md) for current capabilities.
+This manual is the reference for future interface and documentation work. The frontend imports this theme from `design/pocket-cad/`. The screenshots below are design mockups, not evidence that a feature exists. See [how Studio works](../architecture.md) for what Studio does today.
 
 ![Pocket CAD material-stock concept: a calm paper workspace, pixel identity icons, aligned quantities, horizontal bars and a selected-material inspector.](images/material-stock.png)
 

@@ -1,8 +1,8 @@
 # Studio backend
 
 The Django service behind Studio: accounts and SAML sign-in, private projects
-and studies, and study runs carried out by workers. It follows the
-[architecture](../docs/rebuild/architecture.md).
+and studies, and study runs carried out by workers. See [how Studio works](../docs/architecture.md)
+for how the parts fit.
 
 What it does today:
 

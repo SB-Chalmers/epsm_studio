@@ -1,8 +1,8 @@
 # Studio frontend
 
-React, TypeScript and Vite prototype for EPSM Studio. Follow the complete workflow
-with clearly labelled demonstration data: demo CID login, custom or map-selected
-projects, building preparation, and studies that end with a study bundle download.
+React, TypeScript and Vite app for EPSM Studio: projects drawn on a grid or picked
+on a map, building preparation, and the study journey from a question to a run and
+its results.
 
 Studio builds in one of two modes, chosen when it is built:
 
@@ -45,8 +45,11 @@ CI runs the same checks plus the canonical design-asset validation.
 ## Boundaries
 
 - `src/domain/` defines frontend contracts, readiness, comparisons and exports.
-- `src/data/` implements the asynchronous `StudioClient` with deterministic
-  fixtures and versioned browser storage. Components do not import fixtures.
+- `src/data/` implements the asynchronous `StudioClient`: deterministic fixtures
+  and versioned browser storage in demo mode, the backend API in server mode
+  (`httpClient.ts`, `runs.ts`). Components do not import fixtures.
+- `src/study/` holds the study journey and writes the study document
+  (`document.ts`, `subjects.ts`, `inputs.ts`, `weather.ts`, `engines.ts`).
 - `src/state/` handles the active demonstration account and preferences.
 - `src/components/` contains shared controls, geographic/grid editing, the Viewer
   scene adapter and charts. `src/pages/` owns routes and workflow interactions.
@@ -58,5 +61,4 @@ its source and bundled with supplied fonts and icons. Preserve its source files,
 font licences and provenance. EPSM-owned application source uses the repository
 [MIT licence](../LICENSE.md).
 
-See the [prototype guide](../docs/rebuild/frontend-prototype.md) for persistence,
-revision semantics, illustrative calculation limits and subsequent integrations.
+See [how Studio works](../docs/architecture.md) for the study document and runs.
