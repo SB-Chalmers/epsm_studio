@@ -42,3 +42,5 @@ html,body,#root{margin:0;min-height:100%;background:#fbfbf9}body{min-width:320px
 .epsm-pocket-cad .responsive-inspector-dialog .record-close{display:none}
 .epsm-pocket-cad .pager{flex-wrap:wrap;justify-content:center}
 }
+/* Home's recent studies fit a phone: no sideways scroll, the date column goes, long project names wrap. */
+@media(max-width:640px){.epsm-pocket-cad .pc-table-wrap>.pc-table.recent-studies{min-width:0;width:100%}.epsm-pocket-cad .recent-studies .recent-updated{display:none}.epsm-pocket-cad .recent-studies .recent-project{overflow-wrap:anywhere}.epsm-pocket-cad .recent-studies th,.epsm-pocket-cad .recent-studies td{padding-left:8px;padding-right:8px}}

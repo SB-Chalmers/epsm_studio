@@ -145,7 +145,8 @@ test('a student goes from a drawn building to downloaded results', async ({ page
     console.log((await rows.allInnerTexts()).map(row => row.replace(/\s+/g, ' ')).join('\n'));
     for (const row of await rows.all()) {
       await expect(row).not.toContainText(/Failed|Not run yet|Not a full year/);
-      const values = await row.locator('td').evaluateAll(cells => cells.slice(3).map(cell => cell.textContent ?? ''));
+      // Building, version and engine first, then one cell per output; an energy class cell may follow.
+      const values = await row.locator('td').evaluateAll(cells => cells.slice(3).filter(cell => cell.dataset.label !== 'Energy class').map(cell => cell.textContent ?? ''));
       expect(values.length, 'Each row has a value per output').toBeGreaterThan(0);
       for (const value of values) expect(Number(value.replace(/[,\s]/g, '')), `${value} is a number`).toBeGreaterThanOrEqual(0);
     }
