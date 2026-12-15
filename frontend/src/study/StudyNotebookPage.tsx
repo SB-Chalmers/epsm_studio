@@ -87,7 +87,8 @@ export function StudyNotebookPage() {
 
   const steps = study ? stepsFor(study.document) : studySteps;
   const index = steps.findIndex(item => item.id === step);
-  if (index < 0) return <Navigate to={`/projects/${projectId}/studies/${studyId}/${studySteps[0].id}`} replace/>;
+  // Before the study loads, a package study's own step isn't in the list yet: wait rather than send it to the first step.
+  if (index < 0 && (study || step !== PACKAGES_STEP.id)) return <Navigate to={`/projects/${projectId}/studies/${studyId}/${studySteps[0].id}`} replace/>;
   if (error) return <EmptyState title="Study not found" action={<Link className="pc-button" to={`/projects/${projectId}`}>Back to the project</Link>}>{error}</EmptyState>;
   if (!study) return <Loading label="Opening your study…"/>;
 

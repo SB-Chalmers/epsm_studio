@@ -68,6 +68,11 @@ Studio now saves work on a server and runs studies with the EPSM packages.
   SAML key readable by the containers and added the SAML metadata to the smoke
   test. Release verification builds all three images. To rehearse on your own
   machine, see docs/deployment/rehearsal.md (#178).
+- **Teaching example.** **Open the teaching example** on Home, or the link
+  `/examples/renovation-packages` that a teacher shares, makes a project with a
+  1980 apartment block in Gothenburg and a package comparison already set up,
+  and opens it ready to run. Opening it again goes back to the same example. A
+  signed-out student comes back to the link after signing in (#181).
 
 ## 0.3.0 and earlier
 

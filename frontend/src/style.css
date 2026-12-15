@@ -64,3 +64,4 @@ html,body,#root{margin:0;min-height:100%;background:#fbfbf9}body{min-width:320px
 .epsm-pocket-cad .reference-sources{font-size:12px;line-height:1.6;padding-left:18px;overflow-wrap:anywhere}.epsm-pocket-cad .reference-dataset{overflow-wrap:anywhere}
 .epsm-pocket-cad .reference-sources li{margin:6px 0}
 @media(max-width:640px){.epsm-pocket-cad .reference-properties>div{flex-direction:column;gap:4px}.epsm-pocket-cad .reference-properties dt{flex:none}.epsm-pocket-cad .reference-dataset .monthly{display:block;overflow-x:auto}}
+.epsm-pocket-cad .teaching-example h2{font-size:18px;letter-spacing:-.03em}.epsm-pocket-cad .teaching-example p:not(.eyebrow){font-size:13px;color:var(--epsm-color-muted);line-height:1.7;max-width:730px;margin:8px 0 16px}
