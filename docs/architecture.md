@@ -37,8 +37,12 @@ chose and leaves everything else to the packages:
 - **Weather**: an SMHI measurement year at the project location (`amy_batch`),
   which smhi2epw resolves when the run starts.
 - **Engines**: EPSM RC, EnergyPlus or both.
-- **Outputs**: hourly heating demand, and delivered energy when the model can
-  give it.
+- **Outputs**: `workflow.outputs`, picked from Core's output list. Studio can't
+  call Python, so `scripts/export_output_catalogue.py` writes the list to
+  `frontend/src/study/output-catalogue.json` from the pinned packages: Core's
+  labels, units and resolutions, and whether each engine gives each output.
+  The step offers only what every chosen engine can give. Run the script again
+  whenever the worker pins change; CI checks the EnergyPlus part.
 
 The student can download the document as a study bundle at any point and open
 it in the Python packages.
@@ -56,8 +60,9 @@ it in the Python packages.
    carries `engine_settings.epsm_rc`: RC's own defaults
    (`epsm_rc.engine.DEFAULT_SETTINGS`: unlimited supply airflow, ISO 13370
    ground with the slab-edge loss). The engines step says what that leaves out.
-3. The frontend polls the run and shows one row per building, version and engine:
-   heating demand and delivered energy, plus CSV and result-file downloads.
+3. The frontend polls the run and shows one row per building, version and engine,
+   with one column per output the study records (its value for the year), plus
+   CSV and result-file downloads.
 
 Runs have limits (active runs per account, cases per run, time per case). A
 periodic task recovers runs whose worker died. Settings are in

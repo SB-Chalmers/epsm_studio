@@ -32,6 +32,7 @@ def run_out(run: Run) -> dict:
         "attempts": run.attempts,
         "cases": {"total": run.cases_total, "succeeded": run.cases_succeeded, "failed": run.cases_failed},
         "versions": run.versions,
+        "outputs": output_names(run.document),
         "createdAt": run.created_at.isoformat(),
         "startedAt": run.started_at.isoformat() if run.started_at else None,
         "finishedAt": run.finished_at.isoformat() if run.finished_at else None,
@@ -111,10 +112,36 @@ def retry_run(request: HttpRequest, run_id: str):
     return run_out(run)
 
 
-def heating_demand_kwh(energy: dict) -> float | None:
-    """Annual space-heating demand, when the result covers a whole year."""
-    value = (energy.get("scalars") or {}).get("space_heating_demand_kwh")
-    return value if energy.get("annual", True) and isinstance(value, (int, float)) else None
+# What epsm_workflows records when a study does not list its outputs.
+DEFAULT_OUTPUTS = ["space_heating_demand_kwh", "delivered_energy"]
+
+
+def output_names(document: dict) -> list[str]:
+    """The names of the outputs a study records, once each, in its order."""
+    outputs = (document.get("workflow") or {}).get("outputs")
+    if not isinstance(outputs, list):
+        return list(DEFAULT_OUTPUTS)
+    names = [o.get("name") for o in outputs if isinstance(o, dict) and isinstance(o.get("name"), str)]
+    return list(dict.fromkeys(names))
+
+
+def annual_values(energy: dict) -> dict[str, float]:
+    """Each output's value for the year, by output name, when the result covers a whole year.
+
+    Engines report every annual output, and the annual total of every hourly
+    energy output, as a scalar named after the output. Delivered energy comes
+    from the energy summary, and only when it is complete.
+    """
+    if not energy.get("annual", True):
+        return {}
+    values = {
+        name: float(value)
+        for name, value in (energy.get("scalars") or {}).items()
+        if isinstance(value, (int, float)) and not isinstance(value, bool)
+    }
+    if isinstance(energy.get("annual_delivered_energy_kwh"), (int, float)):
+        values["delivered_energy"] = float(energy["annual_delivered_energy_kwh"])
+    return values
 
 
 def case_out(case: RunCase) -> dict:
@@ -127,7 +154,7 @@ def case_out(case: RunCase) -> dict:
         "weatherId": case.weather_id,
         "status": case.status,
         "error": case.error,
-        "heatingDemandKwh": heating_demand_kwh(energy),
+        "values": annual_values(energy),
         "annualDeliveredEnergyKwh": energy.get("annual_delivered_energy_kwh"),
         "missing": energy.get("requirements") or [],
         "deliveredByCarrierKwh": energy.get("delivered_by_carrier", {}),
@@ -143,31 +170,30 @@ def list_cases(request: HttpRequest, run_id: str):
     return [case_out(c) for c in own_run(request, run_id).cases.all()]
 
 
-CSV_COLUMNS = [
-    "case",
-    "building",
-    "version",
-    "engine",
-    "weather",
-    "status",
-    "space_heating_demand_kwh",
-    "annual_delivered_energy_kwh",
-    "boundary",
-    "complete",
-    "error",
-]
+CASE_COLUMNS = ["case", "building", "version", "engine", "weather", "status"]
+END_COLUMNS = ["boundary", "complete", "error"]
+
+
+def csv_column(name: str) -> str:
+    """The CSV heading of an output: its name, with the unit for delivered energy."""
+    return "delivered_energy_kwh" if name == "delivered_energy" else name
 
 
 @router.get("/runs/{run_id}/results.csv")
 def results_csv(request: HttpRequest, run_id: str):
-    """The run's cases as CSV, one row per case. Energy is in kWh per year."""
+    """The run's cases as CSV, one row per case and one column per output of the study.
+
+    Each output's value is for the whole year, in the unit its name ends with.
+    """
     run = own_run(request, run_id)
+    names = output_names(run.document)
     response = HttpResponse(content_type="text/csv; charset=utf-8")
     response["Content-Disposition"] = f'attachment; filename="run-{run.id[:8]}-results.csv"'
     writer = csv.writer(response)
-    writer.writerow(CSV_COLUMNS)
+    writer.writerow([*CASE_COLUMNS, *map(csv_column, names), *END_COLUMNS])
     for case in run.cases.all():
         energy = case.energy or {}
+        values = annual_values(energy)
         writer.writerow(
             [
                 case.index + 1,
@@ -176,8 +202,7 @@ def results_csv(request: HttpRequest, run_id: str):
                 case.engine,
                 case.weather_id,
                 case.status,
-                "" if heating_demand_kwh(energy) is None else heating_demand_kwh(energy),
-                energy.get("annual_delivered_energy_kwh", ""),
+                *(values.get(name, "") for name in names),
                 energy.get("boundary", ""),
                 energy.get("complete", ""),
                 case.error,

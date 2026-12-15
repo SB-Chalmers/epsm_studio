@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // SPDX-License-Identifier: MIT
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
@@ -154,6 +154,12 @@ describe('the study steps', () => {
     await waitFor(async () => expect((await studyStore.get('p1', study.id)).document.workflow.weather).toEqual([expect.objectContaining({ id: `smhi-${year}` })]));
     await user.click(screen.getByRole('button', { name: 'Continue to simulation engines' }));
     expect(await screen.findByRole('heading', { name: 'Simulation engines' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Continue to outputs' }));
+    expect(await screen.findByRole('heading', { name: 'Outputs' })).toBeInTheDocument();
+    const heating = screen.getByRole('group', { name: 'Space heating demand' });
+    expect(within(heating).getByRole('checkbox', { name: 'Every hour' })).toBeChecked();
+    await user.click(within(screen.getByRole('group', { name: 'Cooling demand' })).getByRole('checkbox', { name: 'For the year' }));
+    await waitFor(async () => expect((await studyStore.get('p1', study.id)).document.workflow.outputs).toContainEqual({ name: 'cooling_demand_kwh', resolution: 'annual', unit: 'kWh' }));
     await user.click(screen.getByRole('button', { name: 'Continue to download' }));
     expect(await screen.findByRole('heading', { name: 'Download' })).toBeInTheDocument();
     expect(screen.getByText('my-wall-study.study.json')).toBeInTheDocument();

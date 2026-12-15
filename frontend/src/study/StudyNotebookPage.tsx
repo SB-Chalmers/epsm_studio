@@ -6,6 +6,7 @@ import { EmptyState, Notice, PageHeading } from '../components/UI';
 import { downloadStudyBundle, studyBundleFilename } from './bundle';
 import { engineChoices, setEngine, studyEngines, syncEngineSettings } from './engines';
 import { inputMode, inputProblems, MAX_SAMPLES, setInput, setSamples, startingValues, studyInputChoices, studyInputs, studySamples, variantCount, type InputMode, type InputValues, type StudyInput } from './inputs';
+import { outputGroups, outputProblems, resultColumns, setOutput, studyOutputNames, studyOutputs, unavailableBecause, type OutputGroup, type Resolution } from './outputs';
 import { findRecipe } from './recipes';
 import { studioClient } from '../data/client';
 import { ACTIVE, describeRun, runClient, type Run, type RunCase } from '../data/runs';
@@ -35,6 +36,7 @@ export const studySteps: StudyStep[] = [
   { id: 'inputs', title: 'Inputs', instruction: '' },
   { id: 'weather', title: 'Weather', instruction: 'Choose the year of measured weather your study uses. Studio takes it from the nearest SMHI weather stations to your project.' },
   { id: 'engines', title: 'Simulation engines', instruction: 'Choose which simulation engines calculate your study. Pick at least one. If you pick both, every case is calculated in each, so you can compare them.' },
+  { id: 'outputs', title: 'Outputs', instruction: 'Choose what your study records for each case. The list comes from the EPSM packages, so it shows only what the engines you picked can calculate.' },
   { id: 'download', title: 'Download', instruction: 'Download your study bundle. It is one file that you can hand in or run later.' },
   { id: 'results', title: 'Run and results', instruction: 'Run your study on the Studio server. Results appear here, one row per building, version and engine.' },
 ];
@@ -107,6 +109,7 @@ export function StudyNotebookPage() {
         {current.id === 'inputs' && <InputsStep study={study} onChange={update}/>}
         {current.id === 'weather' && <WeatherStep study={study} location={location} projectId={projectId} onChange={update}/>}
         {current.id === 'engines' && <EnginesStep study={study} onChange={update}/>}
+        {current.id === 'outputs' && <OutputsStep study={study} onChange={update}/>}
         {current.id === 'download' && <DownloadStep study={study} buildings={buildings ?? []}/>}
         {current.id === 'results' && <ResultsStep study={study} buildings={buildings ?? []}/>}
         <div className="study-step-actions">
@@ -185,6 +188,51 @@ function EnginesStep({ study, onChange }: { study: SavedStudy; onChange: (change
 }
 
 type DocumentChange = (change: (document: SavedStudy['document']) => SavedStudy['document']) => Promise<void>;
+
+const RESOLUTION_TITLES: Record<Resolution, string> = { hourly: 'Every hour', annual: 'For the year' };
+
+function OutputsStep({ study, onChange }: { study: SavedStudy; onChange: DocumentChange }) {
+  const document = study.document;
+  const engines = studyEngines(document);
+  const chosen = studyOutputs(document);
+  const problems = outputProblems(document);
+  const isChosen = (name: string, resolution: Resolution) => chosen.some(item => item.name === name && item.resolution === resolution);
+  const recordable = (group: OutputGroup) => group.resolutions.some(resolution => !unavailableBecause(group.name, resolution, engines) || isChosen(group.name, resolution));
+  const option = (group: OutputGroup) => {
+    const reason = group.resolutions.map(resolution => unavailableBecause(group.name, resolution, engines)).find(Boolean);
+    return <div key={group.name} className="study-option study-output" role="group" aria-labelledby={`output-${group.name}`}>
+      <span>
+        <strong id={`output-${group.name}`}>{group.label}</strong>
+        <small>{group.description} In {group.unit === 'C' ? '°C' : group.unit === 'kWh/m2' ? 'kWh/m²' : group.unit}.</small>
+        {reason && !recordable(group) && <small>{reason}</small>}
+      </span>
+      <span className="study-output-resolutions">
+        {group.resolutions.map(resolution => {
+          const on = isChosen(group.name, resolution);
+          const blocked = !on && Boolean(unavailableBecause(group.name, resolution, engines));
+          const last = on && chosen.length === 1;
+          return <label key={resolution}>
+            <input type="checkbox" checked={on} disabled={blocked || last} onChange={event => void onChange(current => setOutput(current, group.name, resolution, event.target.checked))}/>
+            {RESOLUTION_TITLES[resolution]}
+          </label>;
+        })}
+      </span>
+    </div>;
+  };
+  const open = outputGroups.filter(recordable);
+  const closed = outputGroups.filter(group => !recordable(group));
+  return <div className="study-fields">
+    {problems.length > 0 && <Notice tone="danger">
+      {problems.map(problem => <p key={`${problem.output.name}-${problem.output.resolution}`}>{problem.label} ({RESOLUTION_TITLES[problem.output.resolution].toLowerCase()}): {problem.reason} Untick it, or change the engines.</p>)}
+    </Notice>}
+    <fieldset className="study-options" aria-labelledby="study-step-title">{open.map(option)}</fieldset>
+    <p className="pc-help">A study records at least one output. Every hour keeps the hourly values in the result files; the results table shows the total for the year.</p>
+    {closed.length > 0 && <details className="study-unavailable">
+      <summary>Not available for this study ({closed.length})</summary>
+      <div className="study-options">{closed.map(option)}</div>
+    </details>}
+  </div>;
+}
 
 function InputsStep({ study, onChange }: { study: SavedStudy; onChange: DocumentChange }) {
   const document = study.document;
@@ -281,6 +329,7 @@ function DownloadStep({ study, buildings }: { study: SavedStudy; buildings: Buil
       <div><dt>Buildings</dt><dd>{studySubjectIds(study.document).map(id => buildings.find(building => building.id === id)?.name ?? id).join(', ') || 'None yet'}</dd></div>
       <div><dt>Weather</dt><dd>{(() => { const weather = studyWeather(study.document); return weather ? `SMHI measured weather, ${weather.year}` : 'None yet'; })()}</dd></div>
       <div><dt>Simulation engines</dt><dd>{studyEngines(study.document).map(id => engineChoices.find(engine => engine.id === id)!.title).join(', ')}</dd></div>
+      <div><dt>Outputs</dt><dd>{resultColumns(studyOutputNames(study.document)).map(column => column.title).join(', ')}</dd></div>
       <div><dt>File</dt><dd>{studyBundleFilename(study.document)}</dd></div>
     </dl>
     {error && <Notice tone="danger">{error}</Notice>}
@@ -291,7 +340,16 @@ function DownloadStep({ study, buildings }: { study: SavedStudy; buildings: Buil
 
 const engineTitle = (id: string) => engineChoices.find(engine => engine.id === id)?.title ?? id;
 const versionTitle = (id: string) => (!id || id === 'baseline' ? 'As it is' : id);
-const kwh = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 0 });
+const whole = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 0 });
+const tenths = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 1 });
+
+/** One output's value for the year, or why there is none. */
+function resultValue(item: RunCase, name: string): string {
+  const value = item.values[name];
+  if (typeof value === 'number') return (Math.abs(value) >= 100 ? whole : tenths).format(value);
+  if (name === 'delivered_energy' && item.missing.length) return `Not available: ${item.missing.join('; ')}`;
+  return Object.keys(item.values).length ? 'Not recorded' : 'Not a full year';
+}
 
 function ResultsStep({ study, buildings }: { study: SavedStudy; buildings: Building[] }) {
   const [runs, setRuns] = useState<Run[] | null>(null);
@@ -328,6 +386,7 @@ function ResultsStep({ study, buildings }: { study: SavedStudy; buildings: Build
     finally { setBusy(false); }
   }
   const buildingName = (id: string) => buildings.find(building => building.id === id)?.name ?? id;
+  const columns = resultColumns(latest?.outputs ?? studyOutputNames(study.document));
   return <div className="study-fields">
     <div className="study-run">
       {latest ? <p role="status">{describeRun(latest)}</p> : <p>This study has not run yet.</p>}
@@ -339,17 +398,15 @@ function ResultsStep({ study, buildings }: { study: SavedStudy; buildings: Build
     </div>
     {error && <Notice tone="danger">{error}</Notice>}
     {cases.length > 0 && latest && <>
-      <p className="pc-help">Results of the latest run, per year. Heating demand is the heat the building needs. Delivered energy is what the heating system and fans buy to supply it.</p>
+      <p className="pc-help">Results of the latest run, for the whole year: one column per output the study records.</p>
       <div className="pc-table-wrap"><table className="pc-table study-results">
-        <thead><tr><th scope="col">Building</th><th scope="col">Version</th><th scope="col">Engine</th><th scope="col">Heating demand (kWh/year)</th><th scope="col">Delivered energy (kWh/year)</th></tr></thead>
+        <thead><tr><th scope="col">Building</th><th scope="col">Version</th><th scope="col">Engine</th>{columns.map(column => <th key={column.name} scope="col">{column.title}</th>)}</tr></thead>
         <tbody>{cases.map(item => <tr key={item.index}>
           <td data-label="Building">{buildingName(item.buildingId)}</td>
           <td data-label="Version">{versionTitle(item.scenarioId)}</td>
           <td data-label="Engine">{engineTitle(item.engine)}</td>
-          {item.status === 'succeeded' ? <>
-            <td data-label="Heating demand">{item.heatingDemandKwh === null ? 'Not a full year' : kwh.format(item.heatingDemandKwh)}</td>
-            <td data-label="Delivered energy">{item.annualDeliveredEnergyKwh !== null ? kwh.format(item.annualDeliveredEnergyKwh) : `Not available${item.missing.length ? `: ${item.missing.join('; ')}` : ''}`}</td>
-          </> : <td data-label="Result" colSpan={2}>{item.status === 'failed' ? `Failed: ${item.error || 'no reason given'}` : 'Not run yet'}</td>}
+          {item.status === 'succeeded' ? columns.map(column => <td key={column.name} data-label={column.title}>{resultValue(item, column.name)}</td>)
+            : <td data-label="Result" colSpan={columns.length}>{item.status === 'failed' ? `Failed: ${item.error || 'no reason given'}` : 'Not run yet'}</td>}
         </tr>)}</tbody>
       </table></div>
       <div className="study-run-actions">

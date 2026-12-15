@@ -18,6 +18,8 @@ export interface Run {
   attempts: number;
   cases: { total: number; succeeded: number; failed: number };
   versions: Record<string, string>;
+  /** Names of the outputs the run's study records, once each, in its order. */
+  outputs: string[];
   createdAt: string;
   startedAt: string | null;
   finishedAt: string | null;
@@ -31,8 +33,11 @@ export interface RunCase {
   weatherId: string;
   status: 'succeeded' | 'failed' | 'unfinished';
   error: string;
-  /** Annual space-heating demand, when the result covers a whole year. */
-  heatingDemandKwh: number | null;
+  /**
+   * Each output's value for the whole year, by output name: annual outputs and
+   * the yearly totals of hourly ones. Empty when the result is not a full year.
+   */
+  values: Record<string, number>;
   annualDeliveredEnergyKwh: number | null;
   /** What the model still lacks for complete delivered energy, in the packages' words. */
   missing: string[];

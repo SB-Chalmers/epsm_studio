@@ -159,14 +159,15 @@ def test_cases_and_csv_show_each_case_and_its_energy(django_capture_on_commit_ca
     cases = client.get(f"/api/runs/{run['id']}/cases").json()
     assert [c["status"] for c in cases] == ["succeeded", "failed"]
     assert cases[0]["annualDeliveredEnergyKwh"] == 1000.0
-    assert cases[0]["heatingDemandKwh"] == 1200.0 and cases[0]["missing"] == []
+    assert cases[0]["values"] == {"space_heating_demand_kwh": 1200.0, "delivered_energy": 1000.0}
+    assert cases[0]["missing"] == []
     assert cases[0]["deliveredByCarrierKwh"] == {"district_heating": 1000.0}
     assert cases[1]["annualDeliveredEnergyKwh"] is None and cases[1]["error"] == "Engine stopped: no heating system"
     response = client.get(f"/api/runs/{run['id']}/results.csv")
     assert response["Content-Type"].startswith("text/csv")
     rows = response.content.decode().splitlines()
     assert rows[0].startswith(
-        "case,building,version,engine,weather,status,space_heating_demand_kwh,annual_delivered_energy_kwh"
+        "case,building,version,engine,weather,status,space_heating_demand_kwh,delivered_energy_kwh,boundary"
     )
     assert rows[1].startswith("1,b1,baseline,epsm_rc,smhi-2024,succeeded,1200.0,1000.0")
     assert "Engine stopped" in rows[2]
@@ -174,6 +175,25 @@ def test_cases_and_csv_show_each_case_and_its_energy(django_capture_on_commit_ca
     assert sam.get(f"/api/runs/{run['id']}/cases").status_code == 404
     assert sam.get(f"/api/runs/{run['id']}/results.csv").status_code == 404
     assert sam.get(f"/api/runs/{run['id']}/files.zip").status_code == 404
+
+
+def test_csv_has_one_column_per_output_the_study_records(django_capture_on_commit_callbacks):
+    client = signed_in()
+    project = new_project(client)
+    outputs = [
+        {"name": "cooling_demand_kwh", "resolution": "annual", "unit": "kWh"},
+        {"name": "space_heating_demand_kwh", "resolution": "hourly", "unit": "kWh"},
+        {"name": "space_heating_demand_kwh", "resolution": "annual", "unit": "kWh"},
+    ]
+    document = {**STUDY, "workflow": {**STUDY["workflow"], "outputs": outputs}, "test": {"cases": ["ok"]}}
+    body = {"recipeId": "compare", "document": document}
+    study = client.post(f"/api/projects/{project['id']}/studies", body, content_type="application/json").json()
+    run = start(client, f"/api/projects/{project['id']}/studies/{study['id']}", django_capture_on_commit_callbacks)
+    rows = client.get(f"/api/runs/{run['id']}/results.csv").content.decode().splitlines()
+    assert rows[0] == (
+        "case,building,version,engine,weather,status,cooling_demand_kwh,space_heating_demand_kwh,boundary,complete,error"
+    )
+    assert rows[1].startswith("1,b1,baseline,epsm_rc,smhi-2024,succeeded,,1200.0,")
 
 
 def test_files_zip_holds_only_the_case_bundles(django_capture_on_commit_callbacks, tmp_path):

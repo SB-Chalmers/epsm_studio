@@ -225,6 +225,10 @@ test('start a study from Home, pick buildings and engines, and download the stud
   await page.getByLabel('Weather year').selectOption(String(new Date().getFullYear() - 1));
   await page.getByRole('button', { name: 'Continue to simulation engines' }).click();
   await page.getByRole('checkbox', { name: /EnergyPlus/ }).check();
+  await page.getByRole('button', { name: 'Continue to outputs' }).click();
+  await page.getByRole('group', { name: 'Cooling demand' }).getByRole('checkbox', { name: 'For the year' }).check();
+  await expect(page.getByRole('group', { name: 'Space heating demand per floor area' })).toHaveCount(0);
+  await captureBoth(page, 'study-outputs');
   await page.getByRole('button', { name: 'Continue to download' }).click();
   await captureBoth(page, 'study-download');
   const download = page.waitForEvent('download');
@@ -234,6 +238,11 @@ test('start a study from Home, pick buildings and engines, and download the stud
   const bundle = JSON.parse(await readFile(await file.path(), 'utf8'));
   expect(bundle.workflow).toMatchObject({ format: 'epsm-workflow/1', template: 'comparative', engines: ['epsm_rc', 'energyplus'] });
   expect(bundle.workflow.weather).toEqual([expect.objectContaining({ request: expect.objectContaining({ kind: 'amy_batch', provider: 'smhi', years: [new Date().getFullYear() - 1] }) })]);
+  expect(bundle.workflow.outputs).toEqual([
+    { name: 'space_heating_demand_kwh', resolution: 'hourly', unit: 'kWh' },
+    { name: 'cooling_demand_kwh', resolution: 'annual', unit: 'kWh' },
+    { name: 'space_heating_carrier_input_kwh', resolution: 'annual', unit: 'kWh' },
+  ]);
   expect(bundle.workflow.parameters).toEqual([{ binding: 'hvac.airflow.envelope_infiltration_l_s_m2', kind: 'categorical', choices: [0.8, 0.3] }]);
   expect(bundle.workflow.subjects).toEqual([expect.objectContaining({ id: 'gbg-1', building: null, source: expect.objectContaining({ kind: 'drawn', model: expect.objectContaining({ type: 'multi_family', heating: 'district_heat' }) }) })]);
   await page.goto('/home');
