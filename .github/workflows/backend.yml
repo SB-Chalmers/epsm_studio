@@ -45,10 +45,10 @@ jobs:
         cache: pip
         cache-dependency-path: backend/pyproject.toml
     - run: pip install -e '.[dev]'
-    - name: EPSM Data at the worker's pin
+    - name: EPSM Data and Core at the worker's pins
       env:
         GIT_LFS_SKIP_SMUDGE: '1'
-      run: python ../worker/install_epsm.py ../worker/epsm-packages.json epsm_data
+      run: python ../worker/install_epsm.py ../worker/epsm-packages.json epsm_data epsm_core smhi2epw
     - run: ruff check . && ruff format --check .
     - run: python manage.py makemigrations --check --dry-run
     - run: python -m pytest -q

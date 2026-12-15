@@ -20,6 +20,7 @@ COPY backend/health ./health
 COPY backend/workspace ./workspace
 COPY backend/runs ./runs
 COPY backend/constructions ./constructions
+COPY backend/footprints ./footprints
 COPY worker/epsm-packages.json worker/install_epsm.py ./
 RUN python -m venv /venv && /venv/bin/pip install .
 RUN /venv/bin/python install_epsm.py epsm-packages.json

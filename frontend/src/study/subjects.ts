@@ -60,7 +60,8 @@ function listWords(items: string[]): string {
   return items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
 }
 
-function storeysAndHeight(building: Building): { storeys: number; height: number } | null {
+/** The building's storeys and height, when both are filled in. */
+export function storeysAndHeight(building: Building): { storeys: number; height: number } | null {
   const storeys = building.fields.storeys.value;
   const height = building.fields.height.value;
   if (typeof storeys !== 'number' || !Number.isInteger(storeys) || storeys < 1) return null;

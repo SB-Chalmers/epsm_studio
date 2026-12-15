@@ -18,6 +18,10 @@ What it does today:
   installed at the worker's pin, builds and checks every value
   (`constructions/authoring.py`); Studio adds no physics rules. Saved ones are
   private to their account, like projects.
+- Footprints students draw (`footprints/`): EPSM Core, installed at the
+  worker's pin, reads the outline and extrudes it with the storeys and storey
+  height, the same steps Workflows takes for a drawn building. The answer is
+  Core's figures or Core's message; Studio adds no geometry rules.
 - `GET /api/health` answers when the process is up. `GET /api/ready` answers
   200 only when PostgreSQL is reachable and every migration is applied.
 
@@ -48,6 +52,7 @@ to the user.
 | `POST /api/constructions/check` | Apply layer edits to one building part of a building type (`archetype`, `state`, `part`, `edits`) and return its layers and U-value, or EPSM Data's message |
 | `GET`, `POST /api/constructions` | List and save constructions (`name` plus the edits); the server rebuilds the set from the edits |
 | `PATCH`, `DELETE /api/constructions/{id}` | Rename or delete one |
+| `POST /api/footprints/check` | Check a drawn outline in local metres (`exterior`, `holes`, `storeys`, `storeyHeightM`) and return EPSM Core's footprint area, perimeter, floor area, volume and height, or Core's message |
 | `GET /api/dev/accounts`, `POST /api/dev/sign-in` | Example accounts, development and test only |
 
 A study document is checked for its shape (`epsm-study-spec/1`, a name, an
