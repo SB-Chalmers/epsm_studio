@@ -1,13 +1,13 @@
 {
-  "comment": "EPSM packages in the worker image: dev revisions that run Studio's drawn buildings through epsm's ubem_v1 assembly (epsm#140, epsm_workflows#65) with working window inputs (epsm_workflows#66), with epsm_rc's ISO 13370 default ground (epsm_rc#168), tested together locally on 15 Dec 2026 with EnergyPlus 24.2 and epsm_rc. Update all of them together.",
+  "comment": "EPSM packages in the worker image: dev revisions of 15 Dec 2026 (evening), after core#206 (faster prepare) and the D13 renames (WorkflowSpec.check), tested together locally with EnergyPlus 24.2 and epsm_rc through the journey test and the classroom load test (studio#142). Update all of them together.",
   "packages": {
-    "epsm": "26bb58ed305372003e80c150318ad4576037a574",
-    "epsm_data": "2d45eba1d4b8e019c574a5b537f016ca4e7a411e",
-    "epsm_core": "3c50b2bc8919e03459b60429570174e3a451184b",
-    "epsm_rc": "63ad2d5e5ada735d91ef59b4fa3a6ce3cca3606c",
-    "epsm_lca": "6e2c2e1265e52672a16e251df44684b1973fb23a",
-    "epsm_db": "25798791ea49f9d0063beb6b4482abfa7375b535",
-    "epsm_workflows": "694553d5f95993942735d0b89d2f6a877a9f776a",
-    "smhi2epw": "02ed701d33b1463721c4437cfe1f1888ed95d71f"
+    "epsm": "20bffbc3143852acda01d8ff5dfab245215f28b9",
+    "epsm_data": "f792a0f6895649246857111cbd1ae9e587b59065",
+    "epsm_core": "8f1455ee84864c008bb57efa79eb9e58bb6b439d",
+    "epsm_rc": "9acbbffb01a20e52d69b4a3c5d6c7b1f6ab626b4",
+    "epsm_lca": "80937d9df0c0ab67cb94c927df85bb124868b2ae",
+    "epsm_db": "c80bc6d5da2fd516fe5a87b1048d8da7d1de677c",
+    "epsm_workflows": "419746afd220e8a728061da12797f7e957f04303",
+    "smhi2epw": "73c8e62330e7d8e011c970e835e07a1d7c8b073f"
   }
 }

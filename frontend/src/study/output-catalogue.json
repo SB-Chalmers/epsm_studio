@@ -273,6 +273,40 @@
       }
     },
     {
+      "name": "dhw_carrier_input_kwh",
+      "resolution": "hourly",
+      "label": "Energy bought for hot water",
+      "description": "Energy the heating system draws from its carrier to heat domestic hot water, after efficiency and any heat pump COP.",
+      "unit": "kWh",
+      "engines": {
+        "energyplus": {
+          "available": false,
+          "reason": "Requires explicit heating delivery without an exhaust-air heat pump"
+        },
+        "epsm_rc": {
+          "available": false,
+          "reason": "Requires explicit heating delivery without an exhaust-air heat pump"
+        }
+      }
+    },
+    {
+      "name": "dhw_carrier_input_kwh",
+      "resolution": "annual",
+      "label": "Energy bought for hot water",
+      "description": "Energy the heating system draws from its carrier to heat domestic hot water, after efficiency and any heat pump COP.",
+      "unit": "kWh",
+      "engines": {
+        "energyplus": {
+          "available": false,
+          "reason": "Requires explicit heating delivery without an exhaust-air heat pump"
+        },
+        "epsm_rc": {
+          "available": false,
+          "reason": "Requires explicit heating delivery without an exhaust-air heat pump"
+        }
+      }
+    },
+    {
       "name": "ventilation_fan_electricity_kwh",
       "resolution": "hourly",
       "label": "Ventilation fan electricity",

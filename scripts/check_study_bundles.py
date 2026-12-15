@@ -28,9 +28,7 @@ def problems(bundle: dict, validator: jsonschema.protocols.Validator) -> list[st
         return found
     StudySpec.from_dict(bundle)
     workflow = WorkflowSpec.from_dict(bundle["workflow"])
-    # epsm_workflows renamed validate() to check(); the pinned worker revision
-    # (worker/epsm-packages.json) still has validate() until the pins move together.
-    report = workflow.check(cases=False) if hasattr(workflow, "check") else workflow.validate()
+    report = workflow.check(cases=False)
     return [
         f"workflow: {item['code']}: {item.get('message', '')}"
         for item in report["diagnostics"]

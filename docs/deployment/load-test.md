@@ -38,14 +38,21 @@ backend and 2 workers × 2 runs at once (4 slots), the worker pins of
 `--second-run`: 60 runs started, 30 refused by the per-student limit (2 at
 once), about 500 cases.
 
-| | Before (old code) | After the fixes below |
-| --- | --- | --- |
-| Compare runs (40): wait for a worker, median / max | 20 min / 26 min | 14 min / 18 min |
-| Explore runs (18): wait, median / max | 6 min / 11 min | 5 min / 7 min |
-| Run time once started, Compare / Explore | about 65 s / 75 s | about 65 s / 70 s |
-| Cases per minute, all workers | 18.5 | 20.3 |
-| Time per case in the 200-sample study | about 18 s | about 9 s |
-| Worker process memory, peak | 3.8 GB | 4.2 GB (while preparing a 200-case study) |
+| | Before (old code) | After the fixes below | With the pins of 15 Dec evening (#142) |
+| --- | --- | --- | --- |
+| Compare runs (40): wait for a worker, median / max | 20 min / 26 min | 14 min / 18 min | 8 min / 11 min |
+| Explore runs (18): wait, median / max | 6 min / 11 min | 5 min / 7 min | 3 min / 5 min |
+| Run time once started, Compare / Explore | about 65 s / 75 s | about 65 s / 70 s | about 38 s / 36 s |
+| Cases per minute, all workers | 18.5 | 20.3 | 24.8 |
+| Time per case in the 200-sample study | about 18 s | about 9 s | about 10 s (two such studies at once) |
+| Worker process memory, peak | 3.8 GB | 4.2 GB (while preparing a 200-case study) | 2.0 GB |
+
+The last column is the same test after the worker pins moved to the EPSM dev
+heads of 15 December evening (#142), on the same kind of machine. Both of the
+large student's 200-sample studies ran this time, so the workers carried about 820 cases in 33 minutes
+instead of about 500. Shorter cases come from Core preparing and checking each
+weather file once ([epsm_core#206](https://github.com/SB-Chalmers/epsm_core/issues/206))
+and the faster evaluation in the newer packages.
 
 What the load test found, and what changed:
 
@@ -61,7 +68,8 @@ What the load test found, and what changed:
   200-sample study took about 7 minutes and 3 to 4 GB in the worker, mostly
   re-reading the weather file for every case. Core now validates each weather
   file once ([epsm_core#206](https://github.com/SB-Chalmers/epsm_core/issues/206));
-  Studio gets it with the next pin update (#142). Studies above
+  with the pin update (#142) preparing a 200-sample study takes about 2 minutes
+  and the worker peaks at 2 GB. Studies above
   `STUDIO_MAX_CASES_PER_RUN` are now refused before preparing, not after.
 - **Run files stayed on disk** when a project, study or account was deleted.
   They are removed with the run now. Each case takes about 12 MB, most of it
