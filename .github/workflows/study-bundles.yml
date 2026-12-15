@@ -1,0 +1,61 @@
+name: Study bundles
+# Checks the bundles Studio writes against the EPSM packages the worker runs.
+# Runs only when the study code, the checker or the package pins change.
+'on':
+  pull_request:
+    branches:
+    - dev
+    - main
+    paths:
+    - frontend/src/study/**
+    - frontend/src/test/study-bundle-samples.test.ts
+    - scripts/check_study_bundles.py
+    - worker/epsm-packages.json
+    - .github/workflows/study-bundles.yml
+  workflow_dispatch: null
+permissions:
+  contents: read
+concurrency:
+  group: study-bundles-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+env:
+  # epsm_studies is not in the worker image; this is the revision whose
+  # study schema the check uses.
+  EPSM_STUDIES_REVISION: 5320dd328773550a9e7cf96b9f67432e20b72055
+jobs:
+  study-bundles:
+    name: study-bundles
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+        cache: npm
+        cache-dependency-path: frontend/package-lock.json
+    - name: Write one sample bundle per kind of study
+      working-directory: frontend
+      env:
+        STUDIO_BUNDLE_DIR: ${{ runner.temp }}/bundles
+      run: |
+        npm ci
+        npx vitest run src/test/study-bundle-samples.test.ts
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.13'
+    - name: Install the pinned EPSM packages
+      env:
+        GIT_LFS_SKIP_SMUDGE: '1'
+      run: |
+        python - > requirements.txt <<'PYTHON'
+        import json, os
+        pins = json.load(open("worker/epsm-packages.json"))["packages"]
+        for name in ("epsm_workflows", "epsm_core", "epsm_data", "smhi2epw"):
+            print(f"{name} @ git+https://github.com/SB-Chalmers/{name}@{pins[name]}")
+        print(f"epsm_studies @ git+https://github.com/SB-Chalmers/epsm_studies@{os.environ['EPSM_STUDIES_REVISION']}")
+        print("jsonschema>=4")
+        PYTHON
+        python -m pip install -r requirements.txt
+    - name: Check the bundles
+      run: python scripts/check_study_bundles.py "$RUNNER_TEMP"/bundles/*.json
