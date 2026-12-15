@@ -53,10 +53,9 @@ it in the Python packages.
    `epsm_workflows.execution`. It records progress and one `RunCase` row per
    case, with its energy summary and evaluation bundle.
    EPSM RC refuses to run without explicit settings, so a study that uses it
-   carries `engine_settings.epsm_rc`: RC's `epsm_rc_5r1c_v1` policy with the
-   same acknowledgements as the epsm_workflows campaign (unlimited supply
-   airflow, the conductance-multiplier ground, no self-shadowing). The engines
-   step says what that leaves out.
+   carries `engine_settings.epsm_rc`: RC's own defaults
+   (`epsm_rc.engine.DEFAULT_SETTINGS`: unlimited supply airflow, ISO 13370
+   ground with the slab-edge loss). The engines step says what that leaves out.
 3. The frontend polls the run and shows one row per building, version and engine:
    heating demand and delivered energy, plus CSV and result-file downloads.
 

@@ -14,8 +14,8 @@ export interface EngineChoice {
 
 export const engineChoices: EngineChoice[] = [
   {
-    id: 'epsm_rc', title: 'EPSM RC', description: 'A simplified 5R1C model of the building. Fast, good for many cases.',
-    leavesOut: 'It does not limit how much air the ventilation can supply, treats heat lost to the ground with a simple factor, and ignores shade the building casts on itself.',
+    id: 'epsm_rc', title: 'EPSM RC', description: 'A simplified hourly model of the building (ISO 52016-1). Fast, good for many cases.',
+    leavesOut: 'It does not limit how much air the ventilation can supply, and it works out heat lost to the ground with the simpler ISO 13370 method.',
   },
   { id: 'energyplus', title: 'EnergyPlus', description: 'A detailed whole-building simulation. Slower, more detail per case.' },
 ];
@@ -25,14 +25,15 @@ export const DEFAULT_ENGINES: EngineId[] = ['epsm_rc'];
 
 /**
  * The settings Studio gives EPSM RC, which refuses to run without explicit
- * ones. They are the epsm_workflows campaign's: RC's v1 reduction policy, and
- * acknowledging the three things the model leaves out (see `leavesOut`).
+ * ones. They are RC's own defaults (`epsm_rc.engine.DEFAULT_SETTINGS`), so a
+ * Studio run matches `epsm_core.engine("rc")` anywhere else: unlimited supply
+ * airflow and ISO 13370 ground with the slab-edge loss (see `leavesOut`).
  */
 export const RC_SETTINGS: JsonRecord = {
-  policy_version: 'epsm_rc_5r1c_v1',
   airflow_policy: 'sensible_only_unlimited_supply',
-  ground_policy: 'conductance_multiplier',
-  self_shadowing_policy: 'ignore',
+  ground_policy: 'iso13370_periodic_approximation',
+  iso13370_wall_thickness_m: 0.3,
+  iso13370_wall_thickness_source: 'RCEngine default: 0.3 m wall at grade, the width of the EnergyPlus Kiva default foundation wall',
 };
 
 /**
