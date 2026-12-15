@@ -49,9 +49,9 @@ def test_saved_construction_round_trips_through_epsm_data_and_stays_private():
     assert response.status_code == 201, response.content
     saved = response.json()
     assert saved["name"] == "Thick wall" and saved["uValue"] < saved["baseUValue"]
-    restored = epsm_data.construction_set_from_dict(saved["constructionSet"])
+    restored = epsm_data.catalogue.construction_set_from_dict(saved["constructionSet"])
     assert str(restored.version_id) == saved["id"]
-    assert restored.elements[epsm_data.BuildingElement.EXT_WALL].name == "Thick wall"
+    assert restored.elements[epsm_data.domain.BuildingElement.EXT_WALL].name == "Thick wall"
     assert [item["id"] for item in client.get("/api/constructions").json()] == [saved["id"]]
 
     other = signed_in("demo-sam")
