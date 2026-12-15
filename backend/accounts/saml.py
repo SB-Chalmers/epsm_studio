@@ -60,11 +60,24 @@ class StudioSaml2Backend(Saml2Backend):
         issuer = session_info["issuer"]
         attributes = self.clean_attributes(session_info["ava"], issuer)
         if not self.is_authorized(attributes, attribute_mapping or {}, issuer, assertion_info):
-            logger.warning("SAML sign-in from %s was not authorised", issuer)
+            logger.warning(
+                "SAML sign-in from %s was not authorised",
+                issuer,
+                extra={"epsm_event": "studio.sign_in.refused", "epsm_context": {"issuer": issuer}},
+            )
             return None
         subject = subject_of(session_info, attributes, settings.STUDIO_SAML_SUBJECT)
         if not subject:
-            logger.error("SAML sign-in from %s had no %s", issuer, settings.STUDIO_SAML_SUBJECT)
+            logger.error(
+                "SAML sign-in from %s had no %s",
+                issuer,
+                settings.STUDIO_SAML_SUBJECT,
+                extra={
+                    "epsm_event": "studio.sign_in.no_subject",
+                    "epsm_context": {"issuer": issuer},
+                    "epsm_details": {"attribute": settings.STUDIO_SAML_SUBJECT},
+                },
+            )
             return None
         user = account_for_identity(
             issuer,

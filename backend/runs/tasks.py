@@ -28,5 +28,9 @@ async def recover_stalled(timestamp: int) -> None:
         seconds_since_heartbeat=settings.STUDIO_STALLED_AFTER_SECONDS,
     )
     for job in stalled:
-        logger.warning("Requeueing run job %s after its worker stopped", job.id)
+        logger.warning(
+            "Requeueing run job %s after its worker stopped",
+            job.id,
+            extra={"epsm_event": "studio.run.requeued", "epsm_context": {"job_id": job.id}},
+        )
         await app.job_manager.retry_job(job)

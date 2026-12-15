@@ -211,3 +211,12 @@ def test_files_zip_holds_only_the_case_bundles(django_capture_on_commit_callback
     assert response.status_code == 200
     names = zipfile.ZipFile(io.BytesIO(b"".join(response.streaming_content))).namelist()
     assert names == ["plan/artifacts/0/bundle/manifest.json"]
+
+
+def test_a_finished_run_logs_an_event_with_its_run(django_capture_on_commit_callbacks, caplog):
+    client = signed_in()
+    with caplog.at_level("INFO", logger="runs.runner"):
+        run = start(client, new_study(client, cases=["ok"]), django_capture_on_commit_callbacks)
+    [record] = [r for r in caplog.records if getattr(r, "epsm_event", None) == "studio.run.ended"]
+    assert record.epsm_context == {"run_id": run["id"]}
+    assert record.epsm_details == {"status": "completed", "cases_total": 1, "cases_succeeded": 1}
