@@ -15,6 +15,7 @@ from ninja import Router, Status
 
 from workspace.api import StudioHttpError, own_study
 
+from . import renovation
 from .models import Run, RunCase
 from .queues import run_queue
 
@@ -32,6 +33,7 @@ def run_out(run: Run) -> dict:
         "attempts": run.attempts,
         "cases": {"total": run.cases_total, "succeeded": run.cases_succeeded, "failed": run.cases_failed},
         "versions": run.versions,
+        "kind": renovation.kind(run.document),
         "outputs": output_names(run.document),
         "createdAt": run.created_at.isoformat(),
         "startedAt": run.started_at.isoformat() if run.started_at else None,
@@ -62,6 +64,9 @@ def check_active_limit(request: HttpRequest) -> None:
 @router.post("/projects/{project_id}/studies/{study_id}/runs", response={201: dict})
 def start_run(request: HttpRequest, project_id: str, study_id: str):
     study = own_study(request, project_id, study_id)
+    problem = renovation.check(study.document)
+    if problem:
+        raise StudioHttpError(422, "INVALID_INPUT", problem)
     with transaction.atomic():
         check_active_limit(request)
         # The site's municipality goes with the frozen document: the worker reads
@@ -149,7 +154,7 @@ def annual_values(energy: dict) -> dict[str, float]:
 
 def case_out(case: RunCase) -> dict:
     energy = case.energy or {}
-    return {
+    out = {
         "index": case.index,
         "buildingId": case.building_id,
         "scenarioId": case.scenario_id,
@@ -167,6 +172,9 @@ def case_out(case: RunCase) -> dict:
         "energyClass": energy.get("energy_class"),
         "hasFiles": bool(case.bundle),
     }
+    if case.rows is not None:
+        out["rows"] = case.rows
+    return out
 
 
 @router.get("/runs/{run_id}/cases")
@@ -196,6 +204,9 @@ def results_csv(request: HttpRequest, run_id: str):
     response = HttpResponse(content_type="text/csv; charset=utf-8")
     response["Content-Disposition"] = f'attachment; filename="run-{run.id[:8]}-results.csv"'
     writer = csv.writer(response)
+    if renovation.kind(run.document) == "packages":
+        write_package_rows(writer, run)
+        return response
     writer.writerow([*CASE_COLUMNS, *map(csv_column, names), *CLASS_COLUMNS, *END_COLUMNS])
     for case in run.cases.all():
         energy = case.energy or {}
@@ -218,6 +229,41 @@ def results_csv(request: HttpRequest, run_id: str):
             ]
         )
     return response
+
+
+PACKAGE_CASE_COLUMNS = ["case", "weather", "case_status"]
+
+
+def csv_cell(value) -> object:
+    if value is None:
+        return ""
+    if isinstance(value, list):
+        return "; ".join(map(str, value))
+    return value
+
+
+def write_package_rows(writer, run: Run) -> None:
+    """A package study's CSV: one line per building, package and stage, with epsm's columns."""
+    coverage = [f"coverage_{key}" for key in renovation.COVERAGE_KEYS]
+    writer.writerow(
+        [*PACKAGE_CASE_COLUMNS, *renovation.ROW_FIELDS, *coverage, "energy_performance_kwh_m2", "energy_class", "error"]
+    )
+    for case in run.cases.all():
+        rows = case.rows or [{}]
+        for row in rows:
+            rated = row.get("energyClass") or {}
+            writer.writerow(
+                [
+                    case.index + 1,
+                    case.weather_id,
+                    case.status,
+                    *(csv_cell(row.get(name)) for name in renovation.ROW_FIELDS),
+                    *(csv_cell((row.get("coverage") or {}).get(key)) for key in renovation.COVERAGE_KEYS),
+                    rated.get("etal_kwh_m2", ""),
+                    rated.get("letter", ""),
+                    case.error,
+                ]
+            )
 
 
 @router.get("/runs/{run_id}/files.zip")
