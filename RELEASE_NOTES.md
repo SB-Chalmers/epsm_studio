@@ -83,6 +83,9 @@ Studio now saves work on a server and runs studies with the EPSM packages.
   their right-hand column; each package's *Its measures* link names its
   package for screen readers; a finished package run says every package ran
   (#185).
+- **EPSM Viewer from npm.** The 3D preview uses `@sb-chalmers/epsm-viewer`
+  0.2.0 from npm instead of a copy kept in the repository, so it shows Core's
+  newer geometry (attic and basement storeys, multi-pane windows) (#69).
 
 ## 0.3.0 and earlier
 

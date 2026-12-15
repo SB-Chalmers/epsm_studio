@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { mountViewer, type Scene, type SceneObject, type ViewerHandle } from 'epsm_viewer';
+import { mountViewer, type Scene, type SceneObject, type ViewerHandle } from '@sb-chalmers/epsm-viewer';
 import type { Building, Point } from '../domain/types';
 import { centre, signedArea, toLocal } from './spatial';
 import './spatial.css';
@@ -51,7 +51,7 @@ export function ScenePreview({ buildings, context = [], selectedId, onSelect }: 
   useEffect(() => { try { viewer.current?.setScene(scene); setError(''); } catch (failure) { setError(String(failure)); } }, [scene]);
   useEffect(() => {
     const object = scene.objects.find(item => item.metadata.building_id === selectedId);
-    try { viewer.current?.setSelection(object?.id ?? null); } catch { /* A replacement scene may have removed the selection. */ }
+    try { viewer.current?.select(object?.id ?? null); } catch { /* A replacement scene may have removed the selection. */ }
   }, [selectedId, scene]);
   return <section className="spatial-preview" aria-label="Interactive building massing preview">
     <p className="pc-notice">A simple 3D sketch in metres. It is not the model a study uses, and doesn't show shading.</p>

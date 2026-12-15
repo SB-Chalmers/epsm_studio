@@ -7,7 +7,6 @@
 FROM node:22-alpine AS build
 WORKDIR /src/frontend
 COPY frontend/package.json frontend/package-lock.json ./
-COPY frontend/vendor ./vendor
 RUN npm ci --no-audit --no-fund
 COPY LICENSE.md /src/LICENSE.md
 COPY design /src/design
