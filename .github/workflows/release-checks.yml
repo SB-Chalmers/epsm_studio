@@ -38,6 +38,19 @@ jobs:
         name: browser-journey-diagnostics
         path: frontend/test-results/
         retention-days: 7
+  # The three server images, built (never pushed) before a release tag, so a
+  # broken image shows up here instead of on the server day. The images
+  # workflow builds and publishes them on the tag itself.
+  images:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        image: [frontend, backend, worker]
+    steps:
+    - uses: actions/checkout@v4
+    - run: docker build -f ${{ matrix.image }}/Dockerfile -t epsm-studio-${{ matrix.image }}:check .
   design:
     runs-on: ubuntu-latest
     steps:

@@ -10,7 +10,7 @@ project=$1
 env_file=$2
 source=$3
 here=$(cd "$(dirname "$0")" && pwd)
-compose() { docker compose -p "$project" --env-file "$env_file" -f "$here/compose.yml" "$@"; }
+compose() { docker compose -p "$project" --env-file "$env_file" -f "$here/compose.yml" ${STUDIO_COMPOSE_EXTRA:+-f "$STUDIO_COMPOSE_EXTRA"} "$@"; }
 
 (cd "$source" && sha256sum -c SHA256SUMS)
 compose stop backend worker

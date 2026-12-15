@@ -6,8 +6,9 @@ machine**, with a way back at every step. That is the route chosen on
 15 Dec 2026 (D6, option A): reuse the existing epsm.chalmers.se VM, where
 Sanjay has sudo. Studio is installed next to the old deployment on local spare
 ports, tested there, and then takes over ports 80 and 443 from the old web
-server. Rolling back gives the ports back. The route was rehearsed locally on
-15 Dec 2026 (see the end).
+server. Rolling back gives the ports back. The route was rehearsed twice on 15 Dec 2026,
+the second time end to end with SAML and real runs ([Rehearsals](#rehearsals)).
+The [copy-paste checklist](#copy-paste-checklist-for-the-vm) has every command for the day.
 
 Values in angle brackets, such as `<old web server>`, are filled in from the
 inventory in step 1. The roles are:
@@ -17,17 +18,110 @@ inventory in step 1. The roles are:
   Studio doesn't use Let's Encrypt, and outbound firewall openings. One email
   covers all of it: [SAML registration request](saml-registration.md).
 
-Throughout, `P` is the production compose command, run from a checkout of the
-release tag in `/opt/epsm_studio`:
+Throughout, `P` is the production compose command, run as root (the env file
+is readable by root only) from a checkout of the release tag in
+`/opt/epsm_studio`:
 
 ```sh
 P="docker compose -p studio-production --env-file /etc/studio/production.env -f deploy/compose.yml"
+```
+
+## Copy-paste checklist for the VM
+
+Everything Sanjay types on the day, in order. Each block links to its step for
+the why and the checks. Replace the values in angle brackets first; the
+versions and names come from the release and from step 1.
+
+Run it all in one root shell (`sudo -i`): the env file is readable by root
+only, and `$P`, `deploy.sh` and the backup scripts all read it. The `sudo` in
+front of some commands is then harmless.
+
+```sh
+# Values for today
+VERSION=<release version, for example 0.4.0>
+HOST=epsm.chalmers.se
+OLD_WEB=<old web server, from step 1: for example nginx>
+BACKUPS=<backup destination off the VM, for example /mnt/backup/studio>
+P="docker compose -p studio-production --env-file /etc/studio/production.env -f deploy/compose.yml"
+```
+
+**Before the day** ([details](#before-the-day)):
+
+```sh
+docker compose version                         # 2.20 or newer
+df -h /var/lib/docker                          # at least 30 GB free
+curl -sI https://ghcr.io | head -1             # outbound HTTPS works
+docker buildx imagetools inspect ghcr.io/sb-chalmers/epsm-studio-backend:$VERSION   # public, no sign-in
+# SAML key pair (once; saml.crt goes in the registration email):
+sudo install -d -m 700 /etc/studio/production-secrets
+sudo openssl req -x509 -newkey rsa:3072 -sha256 -nodes -days 3650 -subj "/CN=$HOST" \
+  -keyout /etc/studio/production-secrets/saml.key -out /etc/studio/production-secrets/saml.crt
+sudo chmod 600 /etc/studio/production-secrets/saml.key
+sudo chown -R 10001:10001 /etc/studio/production-secrets
+# Certificate files from Chalmers IT (or copied from the old web server):
+sudo install -d -m 755 /etc/studio/tls && sudo cp <certificate>.pem <key>.pem /etc/studio/tls/
+```
+
+**Step 1, inventory and backup** ([details](#1-inventory-and-back-up-the-old-deployment)): run the
+block in step 1 as it stands, then copy `~/cutover` to `$BACKUPS`.
+
+**Step 2, install next to the old deployment** ([details](#2-install-studio-next-to-the-old-deployment)):
+
+```sh
+sudo git clone --branch v$VERSION https://github.com/SB-Chalmers/epsm_studio /opt/epsm_studio
+cd /opt/epsm_studio
+sudo install -m 600 deploy/env/production.env.example /etc/studio/production.env
+openssl rand -base64 48 | tr -d "/+=\n"; echo   # run twice: DJANGO_SECRET_KEY and POSTGRES_PASSWORD
+sudo nano /etc/studio/production.env          # the values in step 2, spare ports 28080/28443 on 127.0.0.1
+export STUDIO_SMOKE_CONNECT_TO=$HOST:443:127.0.0.1:28443
+deploy/deploy.sh studio-production /etc/studio/production.env $VERSION https://$HOST
+$P ps                                         # every service up; backend and frontend healthy
+```
+
+**Step 3, readiness** ([details](#3-readiness-checks)):
+
+```sh
+deploy/smoke.sh https://$HOST
+$P logs --tail 20 worker                      # "Starting worker"
+# From your own computer: the /etc/hosts line and ssh tunnel in step 3, then sign in and run a small Assess study.
+```
+
+Go or no-go. On no-go: `$P down`, and stop here.
+
+**Step 4, switch** ([details](#4-switch-the-web-server-over)):
+
+```sh
+sudo systemctl stop $OLD_WEB                   # or: docker stop $OLD_WEB
+sudo sed -i 's/^STUDIO_BIND_ADDRESS=.*/STUDIO_BIND_ADDRESS=0.0.0.0/; s/^STUDIO_HTTP_PORT=.*/STUDIO_HTTP_PORT=80/; s/^STUDIO_HTTPS_PORT=.*/STUDIO_HTTPS_PORT=443/' /etc/studio/production.env
+$P up -d proxy
+unset STUDIO_SMOKE_CONNECT_TO
+deploy/smoke.sh https://$HOST
+curl -s -o /dev/null -w "%{http_code} %{redirect_url}\n" http://$HOST/        # 308 https://epsm.chalmers.se/
+# From your own computer: sign in, then the journey test in step 4.
+sudo systemctl disable $OLD_WEB                # or: docker update --restart=no $OLD_WEB
+```
+
+**Step 5, watch** ([details](#5-watch)), daily:
+
+```sh
+$P ps
+$P logs --since 1h backend worker proxy | grep -iE "error|exception"
+deploy/backup.sh studio-production /etc/studio/production.env $BACKUPS
+```
+
+**Step 6, rollback** ([details](#6-rollback)), only if needed:
+
+```sh
+$P stop proxy
+sudo systemctl enable --now $OLD_WEB           # or: docker start $OLD_WEB
+curl -sI https://$HOST/ | head -1
 ```
 
 ## Before the day
 
 | Step | Who | Check |
 | --- | --- | --- |
+| Release verification run on `dev` before tagging (Actions → Release verification → Run workflow) | Sanjay | Green, including the three image builds |
 | Release tag pushed and the images workflow is green | Sanjay | Job summary lists three digests |
 | The three packages on ghcr.io made public (they start private) | Sanjay | `docker pull` of each digest works without signing in |
 | [Registration email](saml-registration.md) sent: SAML service provider, VM snapshot, certificate if wanted | Sanjay | Chalmers IT has the SP metadata and replies with the IdP metadata URL |
@@ -46,8 +140,8 @@ in one worker) needs about one CPU core:
   apartment block. A Compare study with two versions on both engines is about
   a minute of worker time; a 200-sample Explore study on RC is about half an
   hour.
-- A worker container uses 0.5 to 1.2 GB, and up to 4 GB while it prepares a
-  study of a few hundred cases (less after the next pin update, #142).
+- A worker container uses 0.5 to 1.2 GB, and about 2 GB while it prepares a
+  study of 200 cases (about 2 minutes).
 - Run files take about 12 MB per case. They are deleted with their project.
 
 For the VM:
@@ -55,9 +149,9 @@ For the VM:
 | | Recommended |
 | --- | --- |
 | Slots in all (worker containers × `STUDIO_WORKER_CONCURRENCY`) | number of vCPUs minus 1, which leaves a core for PostgreSQL, the backend and the proxy |
-| Memory | 2 GB for the rest of Studio, plus 1.5 GB per slot, plus 3 GB per worker container for preparing large studies. 8 vCPUs: 16 GB |
+| Memory | 2 GB for the rest of Studio, plus 1.5 GB per slot, plus 2 GB per worker container for preparing large studies. 8 vCPUs: 16 GB |
 | Disk for run files | 100 GB. A class of 30 with small studies uses a few GB per session |
-| `STUDIO_MAX_CASES_PER_RUN` | 200 until #142 is in the worker (default 500) |
+| `STUDIO_MAX_CASES_PER_RUN` | the default, 500 |
 
 With 7 slots, a class of 30 that all start a small Compare study at once
 (about 180 cases) has every result in about 5 minutes; with 4 slots, about
@@ -105,7 +199,12 @@ cd /etc/studio/production-secrets
 sudo openssl req -x509 -newkey rsa:3072 -sha256 -nodes -days 3650 \
   -subj "/CN=epsm.chalmers.se" -keyout saml.key -out saml.crt
 sudo chmod 600 saml.key
+sudo chown -R 10001:10001 /etc/studio/production-secrets   # the backend and worker run as uid 10001
 ```
+
+Without the `chown`, the containers can't read `saml.key`: Studio starts, but
+`/saml2/metadata/` and sign-in fail with a server error. The smoke test
+checks the metadata, so it catches this.
 
 ## 0. Snapshot
 
@@ -191,8 +290,7 @@ the env file, migrates, starts everything and runs the smoke test.
 On the VM:
 
 ```sh
-deploy/smoke.sh https://epsm.chalmers.se          # STUDIO_SMOKE_CONNECT_TO from step 2 still set
-curl -sk --resolve epsm.chalmers.se:28443:127.0.0.1 https://epsm.chalmers.se:28443/saml2/metadata/ | head -c 200
+deploy/smoke.sh https://epsm.chalmers.se          # STUDIO_SMOKE_CONNECT_TO from step 2 still set; checks the SAML metadata too
 $P logs --tail 20 worker                                # "Starting worker"
 ```
 
@@ -307,7 +405,9 @@ sudo systemctl disable --now <old app services>
 Ask Chalmers IT to delete the step 0 snapshot. Close #65 with the date and the
 backup location.
 
-## Rehearsal, 15 Dec 2026 (same machine)
+## Rehearsals
+
+### 15 Dec 2026, afternoon (same machine)
 
 Done locally against `deploy/compose.yml` with the images built from this
 repository. An nginx container stood in for the old web server on the
@@ -332,3 +432,33 @@ settings, `/saml2/metadata/` returned the metadata described in the
 
 The data rollback (`deploy/restore.sh`) was rehearsed in the #91 rehearsal: a
 project and a run file deleted after a backup came back.
+
+### 15 Dec 2026, evening (full rehearsal with SAML and real runs)
+
+Done with [rehearsal.md](rehearsal.md): all three images built from this
+repository (backend with `xmlsec1`, worker with EnergyPlus 24.2 and the EPSM
+packages at their pins), `deploy/compose.yml` plus the SAML test identity
+provider, an nginx container holding ports 80 and 443 as the old web server,
+and a Göteborg EPW in place of SMHI weather. Every command in the checklist
+above was run in order:
+
+1. Steps 1 to 3: `deploy.sh` installed Studio on 127.0.0.1:28080/28443 in 47 s
+   and the smoke test passed. Signing in through the test identity provider,
+   with the browser pointed at the spare port as the ssh tunnel would, worked.
+2. Step 4: the switch took 1 s; smoke test, 308 redirect and certificate as
+   expected. Both journey tests passed against the switched server: a drawn
+   building with the student's own wall on both engines (4 cases), and a
+   ready-made plus a staged renovation package.
+3. Steps 5 and 6: `backup.sh`, rollback to the old web server (1.4 s), switch
+   again, `restore.sh` from the backup and an upgrade with `deploy.sh -`
+   (backup, migrations, smoke test) all worked.
+
+What the rehearsal found and fixed:
+
+- The frontend image didn't build: a test reads `worker/epsm-packages.json`,
+  which the Dockerfile didn't copy. CI builds the images only on a release
+  tag, so the Release verification workflow now builds all three.
+- The SAML key made as written was unreadable inside the containers (root
+  owned, mode 600; they run as uid 10001), so sign-in failed while the smoke
+  test still passed. The runbook now `chown`s the secrets directory, and the
+  smoke test checks `/saml2/metadata/`.

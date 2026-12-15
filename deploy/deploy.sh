@@ -13,7 +13,8 @@
 # example to roll back to <env file>.previous. Set STUDIO_BACKUP_DIR to change
 # where backups go (default /var/backups/studio), and STUDIO_SMOKE_FLAGS to
 # --insecure for rehearsals with internal certificates. STUDIO_SKIP_PULL=1 skips
-# the pull, for rehearsals with locally built images.
+# the pull, for rehearsals with locally built images, and STUDIO_COMPOSE_EXTRA
+# adds a compose file (deploy/compose.rehearsal.yml in rehearsals).
 set -eu
 project=${1:?give the compose project, for example studio-production}
 env_file=${2:?give the env file, for example /etc/studio/production.env}
@@ -21,7 +22,7 @@ version=${3:?give the version, for example 0.4.0, or - to keep the env file imag
 url=${4:?give the public URL, for example https://epsm.chalmers.se}
 here=$(cd "$(dirname "$0")" && pwd)
 backups=${STUDIO_BACKUP_DIR:-/var/backups/studio}
-compose() { docker compose -p "$project" --env-file "$env_file" -f "$here/compose.yml" "$@"; }
+compose() { docker compose -p "$project" --env-file "$env_file" -f "$here/compose.yml" ${STUDIO_COMPOSE_EXTRA:+-f "$STUDIO_COMPOSE_EXTRA"} "$@"; }
 
 if [ "$version" != "-" ]; then
   version=${version#v}

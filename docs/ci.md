@@ -7,7 +7,8 @@ The executable commands are in [.github/workflows/ci.yml](../.github/workflows/c
 
 Run **Release verification** explicitly before tagging or publishing a release,
 and when a change needs the full engine, database, browser or installed-package
-checks. Select one exact dependency cohort and keep that selection through the
+checks. It also builds the three container images, which otherwise only
+build on a release tag. Select one exact dependency cohort and keep that selection through the
 release; do not use labels to change the tested dependencies. A merge or branch
 synchronization does not publish a release or dispatch another full suite.
 

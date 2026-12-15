@@ -1,0 +1,42 @@
+# Rehearse a server install on your own machine: deploy/compose.yml plus a
+# SAML test identity provider and an EPW file in place of SMHI weather.
+#
+#   P="docker compose -p studio-rehearsal --env-file rehearsal.env -f deploy/compose.yml -f deploy/compose.rehearsal.yml"
+#
+# See docs/deployment/rehearsal.md. Never use this file on a server: the test
+# provider (SimpleSAMLphp with fixed example keys) lets anyone sign in as
+# user1 / user1pass or user2 / user2pass.
+services:
+  saml-idp:
+    image: ${STUDIO_TEST_IDP_IMAGE:-kristophjunge/test-saml-idp:latest}
+    environment:
+      SIMPLESAMLPHP_SP_ENTITY_ID: https://${STUDIO_HOSTNAME}/saml2/metadata/
+      SIMPLESAMLPHP_SP_ASSERTION_CONSUMER_SERVICE: https://${STUDIO_HOSTNAME}/saml2/acs/
+      SIMPLESAMLPHP_SP_SINGLE_LOGOUT_SERVICE: https://${STUDIO_HOSTNAME}/saml2/ls/
+  idp-proxy:
+    image: ${STUDIO_PROXY_IMAGE:-caddy:2-alpine}
+    volumes:
+    - ./rehearsal/Caddyfile.idp:/etc/caddy/Caddyfile:ro
+    ports:
+    - 127.0.0.1:8081:8081
+    depends_on: [saml-idp]
+  backend:
+    environment:
+      STUDIO_SAML_IDP_METADATA: http://idp-proxy:8081/simplesaml/saml2/idp/metadata.php
+      STUDIO_SAML_SUBJECT_ATTRIBUTE: uid
+      STUDIO_SAML_EMAIL_ATTRIBUTE: email
+    depends_on: [idp-proxy]
+  migrate:
+    environment:
+      STUDIO_SAML_IDP_METADATA: http://idp-proxy:8081/simplesaml/saml2/idp/metadata.php
+  worker:
+    environment:
+      # The EPW stand-in is refused on staging and production, so the worker
+      # alone runs as "test" here. A real server fetches SMHI weather.
+      STUDIO_ENV: test
+      STUDIO_WEATHER_EPW: /weather/stand-in.epw
+      STUDIO_SAML_IDP_METADATA: http://idp-proxy:8081/simplesaml/saml2/idp/metadata.php
+    volumes:
+    - ${STUDIO_SECRETS_DIR}:/run/secrets/studio:ro
+    - runs:/data/runs
+    - ${STUDIO_REHEARSAL_EPW:?set STUDIO_REHEARSAL_EPW to an EPW file}:/weather/stand-in.epw:ro

@@ -11,7 +11,7 @@ project=$1
 env_file=$2
 destination=$3
 here=$(cd "$(dirname "$0")" && pwd)
-compose() { docker compose -p "$project" --env-file "$env_file" -f "$here/compose.yml" "$@"; }
+compose() { docker compose -p "$project" --env-file "$env_file" -f "$here/compose.yml" ${STUDIO_COMPOSE_EXTRA:+-f "$STUDIO_COMPOSE_EXTRA"} "$@"; }
 
 target="$destination/$project-$(date -u +%Y%m%dT%H%M%SZ)"
 mkdir -p "$target"
