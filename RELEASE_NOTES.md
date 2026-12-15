@@ -73,6 +73,12 @@ Studio now saves work on a server and runs studies with the EPSM packages.
   1980 apartment block in Gothenburg and a package comparison already set up,
   and opens it ready to run. Opening it again goes back to the same example. A
   signed-out student comes back to the link after signing in (#181).
+- **Guides brought up to date.** The student and teacher guides cover the
+  teaching example, comparing renovation packages, Reference data, the study
+  readiness marks, the municipality picked from the site and the energy class
+  with its hot-water assumption, with fresh screenshots (#180). The journey
+  tests now delete what they made on an HTTPS server too; before, Django's
+  Referer check refused the delete silently (#183).
 
 ## 0.3.0 and earlier
 

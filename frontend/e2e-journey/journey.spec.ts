@@ -53,9 +53,10 @@ test.afterAll(async ({ browser }) => {
   const context = await browser.newContext({ baseURL: test.info().project.use.baseURL, storageState: process.env.STUDIO_STORAGE_STATE || undefined, ignoreHTTPSErrors: process.env.STUDIO_INSECURE === '1' });
   const page = await context.newPage();
   if (!process.env.STUDIO_STORAGE_STATE) await signIn(page);
-  const headers = { 'X-CSRFToken': await csrf(page.request) };
-  if (created.project) await page.request.delete(`/api/projects/${encodeURIComponent(created.project)}`, { headers });
-  if (created.construction) await page.request.delete(`/api/constructions/${encodeURIComponent(created.construction)}`, { headers });
+  // Django checks the Referer of an HTTPS request against the site, so send one, or the delete is refused.
+  const headers = { 'X-CSRFToken': await csrf(page.request), Referer: `${test.info().project.use.baseURL}/` };
+  if (created.project) expect((await page.request.delete(`/api/projects/${encodeURIComponent(created.project)}`, { headers })).status(), 'The project was deleted').toBe(204);
+  if (created.construction) expect((await page.request.delete(`/api/constructions/${encodeURIComponent(created.construction)}`, { headers })).status(), 'The construction was deleted').toBe(204);
   await context.close();
 });
 
@@ -74,6 +75,16 @@ test('a student goes from a drawn building to downloaded results', async ({ page
     await expect(page.getByRole('heading', { name: 'Buildings', exact: true })).toBeVisible();
     created.project = page.url().match(/\/projects\/([^/]+)\//)![1];
     await shot(page, '02-buildings');
+    if (screenshots) {
+      // For the guide only: the project page with its municipality, and the Reference data tab.
+      await page.goto(`/projects/${created.project}`);
+      await page.getByLabel(/Municipality/).scrollIntoViewIfNeeded();
+      await expect(page.getByLabel(/Municipality/)).toBeVisible();
+      await shot(page, 'project-municipality');
+      await page.goto('/materials?tab=reference');
+      await page.locator('tbody tr .table-link').first().click();
+      await shot(page, 'reference-data');
+    }
   });
 
   await test.step('make a construction in the Material Database', async () => {
@@ -110,6 +121,14 @@ test('a student goes from a drawn building to downloaded results', async ({ page
     await page.getByLabel('Study name').fill(screenshots ? 'Thicker wall insulation' : 'Journey check');
     await page.getByLabel('Study name').blur();
     await shot(page, '04-question');
+    if (screenshots) {
+      // For the guide only: Run and results lists what the study still needs.
+      const question = page.url();
+      await page.goto(question.replace(/\/question$/, '/results'));
+      await expect(page.getByRole('button', { name: 'Run study' })).toBeDisabled();
+      await shot(page, 'readiness');
+      await page.goto(question);
+    }
     await page.getByRole('button', { name: 'Continue to buildings' }).click();
     const building = page.getByRole('checkbox').first();
     await expect(building, 'The drawn building can join a study').toBeEnabled();

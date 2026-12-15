@@ -8,6 +8,12 @@ demand of a 1980 apartment block, and by how much?
 You need a Chalmers account. Open Studio (your teacher gives you the address)
 and sign in with Chalmers.
 
+If your teacher gives you a link to the **teaching example**, or you choose
+**Open the teaching example** on Home, Studio makes a project with a 1980
+apartment block and a renovation package study that is ready to run: press
+**Run study** and go to [Compare renovation packages](#compare-renovation-packages)
+to read the results. The rest of this guide builds a study from scratch.
+
 ## 1. Make a project with your building
 
 Choose **New project**, then **Draw your own building** and **Hypothetical
@@ -23,6 +29,14 @@ age you give, so these values matter. Values marked *override* are ones you
 set; you can change them here.
 
 ![The Buildings page with the drawn building in the table](assets/guide/02-buildings.webp)
+
+The project page (**Overview**) shows the project's **Municipality**. Studio
+picks it from the site's location; change it if it's wrong. Once you choose
+one yourself, Studio keeps your choice, even if the site moves. The
+municipality sets the climate adjustment in Boverket's energy class (see
+[Run it and read the results](#4-run-it-and-read-the-results)).
+
+![The project page with the municipality set to Göteborg](assets/guide/project-municipality.webp)
 
 ## 2. Make your own construction
 
@@ -43,6 +57,8 @@ behind a run that are not materials: operating profiles (Sveby), ventilation
 and heating systems, the renovation cost model, service lives, end-of-life
 factors, energy carriers and the energy-class rules. Each one lists its sources.
 
+![The Reference data view showing the Sveby operating profile for homes](assets/guide/reference-data.webp)
+
 A saved construction is the whole set of constructions of the building type it
 was copied from, with your one change. Use it with buildings of that same type
 and age; otherwise the other parts (roof, windows, floor) change too.
@@ -53,7 +69,10 @@ From **Home**, choose **Compare**, then **Compare versions of a building**.
 Studio takes you through the study one step at a time. You can go back to any
 step from the list on the left. A tick in the list means a step is done; a
 round mark means it still needs something. Download and Run and results list
-what is missing, with a link to each step.
+what is missing, with a link to each step, and **Run study** waits until
+nothing is.
+
+![Run and results listing what the study still needs, with Run study turned off](assets/guide/readiness.webp)
 
 1. **Your question.** Name the study and write the question it answers.
 
@@ -101,17 +120,19 @@ year. In this example:
 
 | Version | EPSM RC (kWh/year) | EnergyPlus (kWh/year) |
 | --- | --- | --- |
-| As it is | 54,692 | 52,713 |
-| Wall with 200 mm stone wool | 49,252 | 47,842 |
+| As it is | 53,855 | 52,713 |
+| Wall with 200 mm stone wool | 48,459 | 47,842 |
 
 Both engines show about a 10 % lower heating demand with the thicker
 insulation. Compare versions *within* one engine: that difference is what your
 change does. The gap *between* engines shows how much two models of the same
 building disagree, not which one is right.
 
-When the project names its municipality (on the project page), the table also
+When the project has a municipality (on the project page), the table also
 gives each case's **energy class**: Boverket's A to G scale from 1 October 2026,
-and the energy performance number behind it in kWh/m² per year. It is an
+and the energy performance number behind it in kWh/m² per year. Here the block
+is class B both as it is (about 73 kWh/m²) and with the thicker wall (about
+68 kWh/m²). It is an
 estimate from the simulated year, not an energy declaration. It counts space
 heating, hot water and ventilation fans, but not cooling or lighting in shared
 spaces, which the model doesn't include, so a declaration can come out one class
@@ -142,11 +163,23 @@ of versions, the third step is **Renovation packages**:
 - **Period** and **discount rate** set how many years climate impact and costs
   are counted over, and how future costs are discounted.
 
+![The Renovation packages step with Envelope ticked and a staged package of the student's own](assets/guide/packages.webp)
+
 The results have one row per building, engine and package (and stage):
 delivered energy, the saving against the building as it is, climate impact
 over the period, investment, global cost and payback. A number EPSM could not
 count says *Not known*, and **Notes** says what a row leaves out. Treat those
-rows as incomplete, not as zero.
+rows as incomplete, not as zero. Tick **Energy**, **Climate impact** and
+**Cost** above the table to show only some of the columns. Costs are in SEK at
+2024 prices, without VAT; the cost model is in the Material Database's
+**Reference data**.
+
+![Package results: the building as it is, Envelope, and both stages of the staged package](assets/guide/package-results.webp)
+
+A staged package has one row per stage: the second stage's numbers include
+the first. In this example the envelope alone saves about 30 % of delivered
+energy, and adding the heat pump ten years later brings it to under a third of
+the building as it is.
 
 ## Good to know
 

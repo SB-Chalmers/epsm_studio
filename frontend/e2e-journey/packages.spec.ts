@@ -10,11 +10,20 @@
  * (docs/deployment/journey-test.md).
  */
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
-import { readFile } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 
 const stamp = new Date().toISOString().slice(0, 16).replace('T', ' ');
 const created: { project?: string } = {};
 const STAGED = 'Envelope now, heat pump later';
+const screenshots = process.env.STUDIO_JOURNEY_SCREENSHOTS;
+
+async function shot(page: Page, name: string) {
+  if (!screenshots) return;
+  await mkdir(screenshots, { recursive: true });
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: join(screenshots, `${name}.png`) });
+}
 
 /** Table column → CSV column (PortfolioResults names), for the checked values. */
 const COLUMNS: Record<string, string> = {
@@ -62,7 +71,9 @@ test.afterAll(async ({ browser }) => {
   const context = await browser.newContext({ baseURL: test.info().project.use.baseURL, storageState: process.env.STUDIO_STORAGE_STATE || undefined, ignoreHTTPSErrors: process.env.STUDIO_INSECURE === '1' });
   const page = await context.newPage();
   if (!process.env.STUDIO_STORAGE_STATE) await signIn(page);
-  await page.request.delete(`/api/projects/${encodeURIComponent(created.project)}`, { headers: { 'X-CSRFToken': await csrf(page.request) } });
+  // Django checks the Referer of an HTTPS request against the site, so send one, or the delete is refused.
+  const response = await page.request.delete(`/api/projects/${encodeURIComponent(created.project)}`, { headers: { 'X-CSRFToken': await csrf(page.request), Referer: `${test.info().project.use.baseURL}/` } });
+  expect(response.status(), 'The project was deleted').toBe(204);
   await context.close();
 });
 
@@ -75,7 +86,7 @@ test('a student compares a ready-made and a staged renovation package', async ({
     await page.goto('/projects/new');
     await page.getByRole('button', { name: /Draw your own building/ }).click();
     await page.getByRole('button', { name: 'Hypothetical site', exact: true }).click();
-    await page.getByLabel('Project name · required').fill(`Package journey ${stamp}`);
+    await page.getByLabel('Project name · required').fill(screenshots ? 'Apartment block 1980, renovation' : `Package journey ${stamp}`);
     await page.getByRole('button', { name: 'Create project and check buildings' }).click();
     await expect(page.getByRole('heading', { name: 'Buildings', exact: true })).toBeVisible();
     created.project = page.url().match(/\/projects\/([^/]+)\//)![1];
@@ -85,7 +96,7 @@ test('a student compares a ready-made and a staged renovation package', async ({
     await page.goto(`/studies/new?project=${encodeURIComponent(created.project!)}&intent=compare`);
     await page.getByRole('button', { name: /Compare renovation packages/ }).click();
     await expect(page.getByRole('heading', { name: 'Your question' })).toBeVisible();
-    await page.getByLabel('Study name').fill('Package journey');
+    await page.getByLabel('Study name').fill(screenshots ? 'Which package pays off?' : 'Package journey');
     await page.getByLabel('Study name').blur();
     await page.getByRole('button', { name: 'Continue to buildings' }).click();
     const building = page.getByRole('checkbox').first();
@@ -99,6 +110,7 @@ test('a student compares a ready-made and a staged renovation package', async ({
     await page.getByLabel('Stage 2').selectOption({ label: 'Heat pump' });
     await page.getByRole('button', { name: 'Add package' }).click();
     await expect(page.getByRole('status').filter({ hasText: 'with 2 packages' })).toBeVisible();
+    await shot(page, 'packages');
     await page.getByRole('button', { name: 'Continue to weather' }).click();
     await page.getByLabel('Weather year').selectOption(String(new Date().getFullYear() - 1));
     await page.getByRole('button', { name: 'Continue to simulation engines' }).click();
@@ -132,6 +144,8 @@ test('a student compares a ready-made and a staged renovation package', async ({
     const rows = table.locator('tbody tr');
     // The building as it is, Envelope, and the two stages of the staged package.
     await expect(rows).toHaveCount(4);
+    if (screenshots) await table.scrollIntoViewIfNeeded();
+    await shot(page, 'package-results');
     const texts = (await rows.allInnerTexts()).map(row => row.replace(/\s+/g, ' '));
     console.log(texts.join('\n'));
     expect(texts[0]).toContain('Baseline');
