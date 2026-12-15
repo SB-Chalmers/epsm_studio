@@ -101,7 +101,9 @@ deploy/deploy.sh studio-production /etc/studio/production.env - https://epsm.loc
 `-` in place of a version keeps the image names in the env file. From there,
 run the [copy-paste checklist](cutover.md#copy-paste-checklist-for-the-vm)
 with `HOST=epsm.localhost`, `OLD_WEB=old-web` and the `docker` forms of the
-old web server commands.
+old web server commands. Add `--insecure` after the address whenever you run
+`deploy/smoke.sh` by hand, and `-k` to `curl`, because of the self-signed
+certificate.
 
 Signing in before the switch (step 3) needs the browser to reach the spare
 port while asking for epsm.localhost on 443. On one machine, start Chromium
