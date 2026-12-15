@@ -53,8 +53,9 @@ python3 design/pocket-cad/scripts/sync_readme_assets.py --repos epsm_studio --ch
 
 The design checks use Python 3.10 or newer and its standard library. The frontend
 imports the canonical Pocket CAD tokens and theme and bundles the supplied fonts
-and icons; their sources and licences stay in the design kit. The pinned Viewer
-artifact keeps its own provenance and notices under `frontend/vendor/`.
+and icons; their sources and licences stay in the design kit. EPSM Viewer comes
+from npm (`@sb-chalmers/epsm-viewer`, exact version, published with
+provenance); the build copies its notices into `dist/licenses/`.
 
 ## Contributing and attribution
 
