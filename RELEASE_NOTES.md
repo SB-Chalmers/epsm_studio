@@ -45,6 +45,7 @@ Studio now saves work on a server and runs studies with the EPSM packages.
   `docs/deployment/` (#83, #101, #102, #109, #111).
 - **Wording.** Plain language across Studio, and Material Database values shown
   with labels and units (#79, #80).
+- **Clearer results and overview.** The energy class column appears only when a class was worked out; the server-mode project overview says work is saved with the account and includes running the study (#157, #158).
 - **More of EPSM Data in the Material Database.** Building types by era and
   state with their constructions and U-values, the renovation packages with
   their steps, and each material's Boverket climate record (#152).
