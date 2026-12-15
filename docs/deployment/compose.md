@@ -77,6 +77,11 @@ time:
 deploy/smoke.sh https://epsm.chalmers.se
 ```
 
+The smoke test shows that the services answer. To check that a study really
+runs end to end (drawn building, own construction, both engines, SMHI weather,
+results and downloads), run the [journey test](journey-test.md) from your own
+machine after an upgrade.
+
 **First install.** Copy the env template (see above), fill it in, create the
 secrets directory with `saml.key` and `saml.crt`, then run `deploy.sh`.
 

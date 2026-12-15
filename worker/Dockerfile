@@ -23,6 +23,13 @@ COPY backend/constructions ./constructions
 COPY worker/epsm-packages.json worker/install_epsm.py ./
 RUN python -m venv /venv && /venv/bin/pip install .
 RUN /venv/bin/python install_epsm.py epsm-packages.json
+# EnergyPlus 24.2, the version EPSM Core is tested with. Documentation, examples
+# and weather files are left out.
+ARG ENERGYPLUS_URL=https://github.com/NatLabRockies/EnergyPlus/releases/download/v24.2.0/EnergyPlus-24.2.0-e7ecb2d53b-Linux-Ubuntu22.04-x86_64.tar.gz
+RUN mkdir /opt/energyplus \
+ && curl -sSfL "$ENERGYPLUS_URL" | tar -xz -C /opt/energyplus --strip-components=1 \
+ && rm -rf /opt/energyplus/Documentation /opt/energyplus/ExampleFiles /opt/energyplus/WeatherData \
+      /opt/energyplus/PreProcess/IDFVersionUpdater
 
 FROM python:3.13-slim
 ARG VERSION=dev
@@ -33,7 +40,13 @@ LABEL org.opencontainers.image.title="EPSM Studio worker" \
       org.opencontainers.image.version="${VERSION}" \
       org.opencontainers.image.revision="${REVISION}"
 ENV PATH=/venv/bin:$PATH PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 \
-    STUDIO_ENV=production STUDIO_RUNS_DIR=/data/runs STUDIO_WORKER_CONCURRENCY=2
+    STUDIO_ENV=production STUDIO_RUNS_DIR=/data/runs STUDIO_WORKER_CONCURRENCY=2 \
+    ENERGYPLUS_EXE=/opt/energyplus/energyplus
+# EnergyPlus needs OpenMP and X11 client libraries.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends libgomp1 libx11-6 \
+ && rm -rf /var/lib/apt/lists/*
+COPY --from=build /opt/energyplus /opt/energyplus
 RUN useradd --system --uid 10001 --home /app studio \
  && mkdir -p /data/runs && chown studio /data/runs
 COPY --from=build /venv /venv

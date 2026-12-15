@@ -84,6 +84,11 @@ STUDIO_RUNS_DIR = os.environ.get("STUDIO_RUNS_DIR", str(BASE_DIR / "var" / "runs
 STUDIO_MAX_ACTIVE_RUNS = int(os.environ.get("STUDIO_MAX_ACTIVE_RUNS", "2"))
 STUDIO_MAX_CASES_PER_RUN = int(os.environ.get("STUDIO_MAX_CASES_PER_RUN", "500"))
 STUDIO_CASE_TIMEOUT_SECONDS = float(os.environ.get("STUDIO_CASE_TIMEOUT_SECONDS", "3600"))
+# Development and test only: an EPW file that stands in for every study's weather,
+# for machines that can't reach SMHI (local stacks, the journey smoke test).
+STUDIO_WEATHER_EPW = os.environ.get("STUDIO_WEATHER_EPW") or None
+if STUDIO_WEATHER_EPW and DEPLOYED:
+    raise ImproperlyConfigured(f"STUDIO_WEATHER_EPW is for development and test, not {STUDIO_ENV}.")
 STUDIO_STALLED_AFTER_SECONDS = float(os.environ.get("STUDIO_STALLED_AFTER_SECONDS", "60"))
 
 # ---------------------------------------------------------------- sign-in

@@ -211,3 +211,28 @@ def test_files_zip_holds_only_the_case_bundles(django_capture_on_commit_callback
     assert response.status_code == 200
     names = zipfile.ZipFile(io.BytesIO(b"".join(response.streaming_content))).namelist()
     assert names == ["plan/artifacts/0/bundle/manifest.json"]
+
+
+def test_weather_stand_in_replaces_every_weather_request(monkeypatch, settings, tmp_path):
+    """Development and test stacks without SMHI access run with one EPW instead."""
+    import sys
+    import types
+
+    from runs.engine import EpsmWorkflowsEngine, NotReady
+
+    seen = {}
+
+    class Spec:
+        @staticmethod
+        def from_dict(workflow):
+            seen["weather"] = workflow["weather"]
+            raise ValueError("stop here")
+
+    monkeypatch.setitem(sys.modules, "epsm_workflows", types.SimpleNamespace(WorkflowSpec=Spec))
+    settings.STUDIO_WEATHER_EPW = "/data/gbg.epw"
+    request = {"kind": "amy_batch", "provider": "smhi", "years": [2024]}
+    document = {"workflow": {"weather": [{"id": "smhi-2024", "request": request}]}}
+    with pytest.raises(NotReady):
+        EpsmWorkflowsEngine().prepare(document, tmp_path / "run")
+    assert seen["weather"] == [{"id": "smhi-2024", "request": {"kind": "epw", "path": "/data/gbg.epw"}}]
+    assert document["workflow"]["weather"][0]["request"] == request
