@@ -17,3 +17,15 @@ export function ResponsiveInspector({ children, label, className, onClose, defau
 }
 export const formatNumber = (value: number | null | undefined, digits = 0) => value == null || !Number.isFinite(value) ? 'Not available' : new Intl.NumberFormat('en-GB', { maximumFractionDigits: digits }).format(value);
 export const formatDate = (value: string) => new Date(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+
+/** A number input that saves when the student leaves it, and only a finite number. */
+export function NumberField({ id, value, min, max, step, onCommit }: { id: string; value: number; min: number; max: number; step: number; onCommit: (value: number) => void }) {
+  const [text, setText] = useState(String(value));
+  useEffect(() => { setText(String(value)); }, [value]);
+  const commit = () => {
+    const parsed = Number(text);
+    if (text.trim() === '' || !Number.isFinite(parsed)) { setText(String(value)); return; }
+    if (parsed !== value) onCommit(parsed);
+  };
+  return <input id={id} className="pc-input" type="number" inputMode="decimal" value={text} min={min} max={max} step={step} onChange={event => setText(event.target.value)} onBlur={commit} onKeyDown={event => { if (event.key === 'Enter') commit(); }}/>;
+}

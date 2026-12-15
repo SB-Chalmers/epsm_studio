@@ -13,6 +13,11 @@ What it does today:
   account's project answers 404, as if it did not exist. Project updates carry
   the revision they were based on, and a stale one answers 409.
 - Display settings per account.
+- Constructions students make in the Material Database (`constructions/`): a
+  building type's constructions with one building part changed. EPSM Data,
+  installed at the worker's pin, builds and checks every value
+  (`constructions/authoring.py`); Studio adds no physics rules. Saved ones are
+  private to their account, like projects.
 - `GET /api/health` answers when the process is up. `GET /api/ready` answers
   200 only when PostgreSQL is reachable and every migration is applied.
 
@@ -40,6 +45,9 @@ to the user.
 | `GET /api/runs/{runId}/cases` | One row per case: building, version, engine, status or reason, delivered energy |
 | `GET /api/runs/{runId}/results.csv` | The same as CSV, energy in kWh per year |
 | `GET /api/runs/{runId}/files.zip` | The saved evaluation bundles of the finished cases |
+| `POST /api/constructions/check` | Apply layer edits to one building part of a building type (`archetype`, `state`, `part`, `edits`) and return its layers and U-value, or EPSM Data's message |
+| `GET`, `POST /api/constructions` | List and save constructions (`name` plus the edits); the server rebuilds the set from the edits |
+| `PATCH`, `DELETE /api/constructions/{id}` | Rename or delete one |
 | `GET /api/dev/accounts`, `POST /api/dev/sign-in` | Example accounts, development and test only |
 
 A study document is checked for its shape (`epsm-study-spec/1`, a name, an

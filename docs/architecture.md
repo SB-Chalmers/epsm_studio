@@ -7,7 +7,7 @@ the EPSM packages. It has three parts, each shipped as a container image
 | Part | Code | What it does |
 | --- | --- | --- |
 | Frontend | [frontend/](../frontend/README.md) | React app: projects, buildings, the study journey, runs and results |
-| Backend | [backend/](../backend/README.md) | Django API under `/api`: accounts and SAML sign-in, private projects and studies, runs |
+| Backend | [backend/](../backend/README.md) | Django API under `/api`: accounts and SAML sign-in, private projects and studies, runs, and the constructions students make (with epsm_data) |
 | Worker | [worker/](../worker/Dockerfile) | The backend code plus the pinned EPSM packages, carrying out study runs |
 
 A Caddy proxy serves the frontend and forwards `/api` to the backend. PostgreSQL
@@ -56,6 +56,19 @@ IDs, names and values, and adds only plain names for building parts, measure
 types and building-type codes (`frontend/src/data/epsmData.ts`). After changing
 the epsm_data pin, run `scripts/update_data_catalogue.py`; CI checks that the
 file matches the pin.
+
+Students can also make their own constructions there. On a construction,
+"Copy and edit" starts from the constructions EPSM Data gives one building type
+and state (the same ones a drawn building of that type and age is assembled
+with) and changes the layers of that building part: thickness, the material of
+a single-material layer, or a new material made on the spot. The backend has
+epsm_data at the worker's pin and builds and checks each change with it
+(`backend/constructions/`), so Studio adds no physics rules; the browser demo,
+without a server, can't make constructions. A saved construction is a whole
+construction set (`construction_set_to_dict`). In a Compare study's versions
+step, the student picks saved ones, and each is a version on the
+`envelope.construction_set` binding. The set is written into the study
+document, so it travels in the bundle unchanged.
 
 ## A run
 

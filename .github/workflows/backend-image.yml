@@ -8,6 +8,8 @@ name: Backend image build
     paths:
     - backend/Dockerfile
     - backend/pyproject.toml
+    - worker/epsm-packages.json
+    - worker/install_epsm.py
     - .github/workflows/backend-image.yml
 permissions:
   contents: read
@@ -26,4 +28,4 @@ jobs:
     - name: Settings load in the image
       run: |
         docker run --rm -e STUDIO_ENV=development epsm-studio-backend:pr \
-          sh -c 'xmlsec1 --version && python manage.py check'
+          sh -c 'xmlsec1 --version && python manage.py check && python -c "import epsm_data; epsm_data.Catalogue.load()"'
