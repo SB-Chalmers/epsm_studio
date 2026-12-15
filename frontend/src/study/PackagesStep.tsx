@@ -163,6 +163,16 @@ export function rowValue(value: number | null | undefined, unit = ''): string {
   return `${(Math.abs(value) >= 100 ? whole : tenths).format(value)}${unit ? ` ${unit}` : ''}`;
 }
 
+/**
+ * A payback in years. EPSM leaves it empty both when it can't be counted and
+ * when the savings never repay the outlay; with the outlay and savings known,
+ * an empty payback means the second.
+ */
+export function paybackValue(years: number | null, outlay: number | null, saving: number | null): string {
+  if (typeof years === 'number') return rowValue(years);
+  return typeof outlay === 'number' && typeof saving === 'number' ? 'Never pays back' : 'Not known';
+}
+
 const COVERAGE: Record<string, string> = {
   energy: 'energy', carbon_a1_a5: 'climate impact of materials (A1–A5)', carbon_b4: 'climate impact of replacements (B4)',
   carbon_b6: 'climate impact of energy use (B6)', carbon_c: 'climate impact at end of life (C)', investment: 'investment',
@@ -189,20 +199,38 @@ function stageLabel(row: PackageRow, rows: PackageRow[]): string {
   return `${row.package}, stage ${row.stage}${row.year ? ` (${row.year})` : ''}`;
 }
 
-/** The results of a package run: one row per building, engine, package and stage. */
+type ResultGroup = 'energy' | 'climate' | 'cost';
+const GROUPS: { id: ResultGroup; title: string }[] = [{ id: 'energy', title: 'Energy' }, { id: 'climate', title: 'Climate impact' }, { id: 'cost', title: 'Cost' }];
+
+interface ResultColumn { group: ResultGroup; title: (currency: string) => string; value: (row: PackageRow) => string }
+const baseline = (row: PackageRow) => row.package === 'Baseline';
+const RESULT_COLUMNS: ResultColumn[] = [
+  { group: 'energy', title: () => 'Delivered energy, kWh/m² a year', value: row => rowValue(row.delivered_kwh_m2) },
+  { group: 'energy', title: () => 'Energy saving, kWh a year', value: row => baseline(row) ? '–' : rowValue(row.energy_saving_kwh) },
+  { group: 'climate', title: () => 'Climate impact, kg CO₂e', value: row => rowValue(row.carbon_total_kgco2e) },
+  { group: 'climate', title: () => 'Climate saving, kg CO₂e', value: row => baseline(row) ? '–' : rowValue(row.carbon_saving_kgco2e) },
+  { group: 'climate', title: () => 'Climate payback, years', value: row => baseline(row) ? '–' : paybackValue(row.carbon_payback_years, row.carbon_a1_a5_kgco2e, row.carbon_saving_kgco2e) },
+  { group: 'cost', title: currency => `Investment, ${currency}`, value: row => rowValue(row.investment) },
+  { group: 'cost', title: currency => `Global cost, ${currency}`, value: row => rowValue(row.global_cost) },
+  { group: 'cost', title: () => 'Payback, years', value: row => baseline(row) ? '–' : paybackValue(row.cost_payback_years, row.investment, row.energy_cost_per_year) },
+];
+
+/** The results of a package run: one row per building, engine, package and stage, by topic. */
 export function PackageResults({ cases, buildingName, engineTitle }: { cases: RunCase[]; buildingName: (id: string) => string; engineTitle: (id: string) => string }) {
+  const [shown, setShown] = useState<ResultGroup[]>(['energy', 'climate', 'cost']);
   const rows = cases.flatMap(item => item.status === 'succeeded' ? (item.rows ?? []).map((row, position) => ({ item, row, position })) : []);
   const failed = cases.filter(item => item.status !== 'succeeded');
   const currency = rows.find(({ row }) => row.currency)?.row.currency ?? 'SEK';
+  const columns = RESULT_COLUMNS.filter(column => shown.includes(column.group));
+  const toggle = (group: ResultGroup, on: boolean) => setShown(current => on ? GROUPS.map(item => item.id).filter(id => id === group || current.includes(id)) : current.filter(id => id !== group));
   return <>
     <p className="pc-help">Results of the latest run. Savings are against the building as it is. Climate impact and costs are totals over the study's period; a number EPSM could not count says "Not known".</p>
+    <fieldset className="result-groups"><legend>Show</legend>{GROUPS.map(group => <label key={group.id}><input type="checkbox" checked={shown.includes(group.id)} disabled={shown.length === 1 && shown.includes(group.id)} onChange={event => toggle(group.id, event.target.checked)}/>{group.title}</label>)}</fieldset>
     <div className="pc-table-wrap"><table className="pc-table study-results">
       <thead><tr>
         <th scope="col">Building</th><th scope="col">Engine</th><th scope="col">Package</th>
-        <th scope="col">Delivered energy, kWh/m² a year</th><th scope="col">Energy saving, kWh a year</th>
-        <th scope="col">Climate impact, kg CO₂e</th><th scope="col">Climate saving, kg CO₂e</th>
-        <th scope="col">Investment, {currency}</th><th scope="col">Global cost, {currency}</th>
-        <th scope="col">Payback, years</th><th scope="col">Climate payback, years</th><th scope="col">Notes</th>
+        {columns.map(column => <th key={column.title('')} scope="col">{column.title(currency)}</th>)}
+        <th scope="col">Notes</th>
       </tr></thead>
       <tbody>
         {rows.map(({ item, row, position }) => {
@@ -211,21 +239,14 @@ export function PackageResults({ cases, buildingName, engineTitle }: { cases: Ru
             <td data-label="Building">{buildingName(item.buildingId)}</td>
             <td data-label="Engine">{engineTitle(item.engine)}</td>
             <td data-label="Package">{stageLabel(row, item.rows ?? [])}{row.package_id && <> · <Link to={`/materials?tab=package&selected=${encodeURIComponent(row.package_id)}`}>measures</Link></>}{row.status !== 'complete' && <small className="cell-detail">{row.status}</small>}</td>
-            <td data-label="Delivered energy, kWh/m² a year">{rowValue(row.delivered_kwh_m2)}</td>
-            <td data-label="Energy saving, kWh a year">{row.stage === 0 && row.package === 'Baseline' ? '–' : rowValue(row.energy_saving_kwh)}</td>
-            <td data-label="Climate impact, kg CO₂e">{rowValue(row.carbon_total_kgco2e)}</td>
-            <td data-label="Climate saving, kg CO₂e">{row.package === 'Baseline' ? '–' : rowValue(row.carbon_saving_kgco2e)}</td>
-            <td data-label={`Investment, ${currency}`}>{rowValue(row.investment)}</td>
-            <td data-label={`Global cost, ${currency}`}>{rowValue(row.global_cost)}</td>
-            <td data-label="Payback, years">{row.package === 'Baseline' ? '–' : rowValue(row.cost_payback_years)}</td>
-            <td data-label="Climate payback, years">{row.package === 'Baseline' ? '–' : rowValue(row.carbon_payback_years)}</td>
+            {columns.map(column => <td key={column.title('')} data-label={column.title(currency)}>{column.value(row)}</td>)}
             <td data-label="Notes">{notes.length ? <details><summary>{notes.length === 1 ? '1 note' : `${notes.length} notes`}</summary><ul>{notes.map(note => <li key={note}>{note}</li>)}</ul></details> : '–'}</td>
           </tr>;
         })}
         {failed.map(item => <tr key={`failed-${item.index}`}>
           <td data-label="Building">{buildingName(item.buildingId)}</td>
           <td data-label="Engine">{engineTitle(item.engine)}</td>
-          <td data-label="Result" colSpan={10}>{item.status === 'failed' ? `Failed: ${item.error || 'no reason given'}` : 'Not run yet'}</td>
+          <td data-label="Result" colSpan={columns.length + 2}>{item.status === 'failed' ? `Failed: ${item.error || 'no reason given'}` : 'Not run yet'}</td>
         </tr>)}
       </tbody>
     </table></div>
