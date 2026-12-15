@@ -74,4 +74,19 @@ describe('the run and results step', () => {
     expect(screen.getByText('Calculated with epsm_rc 0.12.0.')).toBeInTheDocument();
     await waitFor(() => expect(screen.getByRole('button', { name: 'Run again' })).toBeEnabled());
   });
+
+  it('shows Boverket\'s energy class from EPSM next to the results, or why there is none', async () => {
+    server.runs = [run('completed', { reason: '' })];
+    const base = { buildingId: 'b1', engine: 'epsm_rc', weatherId: 'smhi-2024', status: 'succeeded' as const, error: '', values: { delivered_energy: 12000 }, annualDeliveredEnergyKwh: 12000, missing: [], deliveredByCarrierKwh: {}, complete: true, boundary: 'space_heating_and_fans', hasFiles: false };
+    server.cases = [
+      { ...base, index: 0, scenarioId: 'baseline', energyClass: { etal_kwh_m2: 85.8, letter: 'C', category: 'multi_family', fgeo: 0.9, uses: ['space_heating', 'hot_water', 'fans'], not_counted: ['comfort_cooling', 'common_area_lighting'] } },
+      { ...base, index: 1, scenarioId: 'baseline', engine: 'energyplus', energyClass: { unavailable: "Choose the site's municipality on the project page to see the energy class." } },
+    ];
+    renderResults();
+    const rows = await screen.findAllByRole('row');
+    expect(rows[0]).toHaveTextContent('Energy class');
+    expect(rows[1]).toHaveTextContent('C · 86 kWh/m²');
+    expect(rows[2]).toHaveTextContent("Not available: Choose the site's municipality on the project page");
+    expect(screen.getByText(/not an energy declaration/)).toBeInTheDocument();
+  });
 });

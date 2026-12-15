@@ -64,7 +64,10 @@ def start_run(request: HttpRequest, project_id: str, study_id: str):
     study = own_study(request, project_id, study_id)
     with transaction.atomic():
         check_active_limit(request)
-        run = Run.objects.create(owner=request.user, study=study, document=study.document)
+        # The site's municipality goes with the frozen document: the worker reads
+        # Boverket's Fgeo from it for each case's energy class.
+        document = {**study.document, "site": {"municipality_code": study.project.municipality_code}}
+        run = Run.objects.create(owner=request.user, study=study, document=document)
         run_queue().enqueue(run)
     run.refresh_from_db()
     return Status(201, run_out(run))
@@ -161,6 +164,7 @@ def case_out(case: RunCase) -> dict:
         "deliveredByCarrierKwh": energy.get("delivered_by_carrier", {}),
         "complete": energy.get("complete"),
         "boundary": energy.get("boundary", ""),
+        "energyClass": energy.get("energy_class"),
         "hasFiles": bool(case.bundle),
     }
 
@@ -172,6 +176,7 @@ def list_cases(request: HttpRequest, run_id: str):
 
 
 CASE_COLUMNS = ["case", "building", "version", "engine", "weather", "status"]
+CLASS_COLUMNS = ["energy_performance_kwh_m2", "energy_class"]
 END_COLUMNS = ["boundary", "complete", "error"]
 
 
@@ -191,10 +196,11 @@ def results_csv(request: HttpRequest, run_id: str):
     response = HttpResponse(content_type="text/csv; charset=utf-8")
     response["Content-Disposition"] = f'attachment; filename="run-{run.id[:8]}-results.csv"'
     writer = csv.writer(response)
-    writer.writerow([*CASE_COLUMNS, *map(csv_column, names), *END_COLUMNS])
+    writer.writerow([*CASE_COLUMNS, *map(csv_column, names), *CLASS_COLUMNS, *END_COLUMNS])
     for case in run.cases.all():
         energy = case.energy or {}
         values = annual_values(energy)
+        rated = energy.get("energy_class") or {}
         writer.writerow(
             [
                 case.index + 1,
@@ -204,6 +210,8 @@ def results_csv(request: HttpRequest, run_id: str):
                 case.weather_id,
                 case.status,
                 *(values.get(name, "") for name in names),
+                rated.get("etal_kwh_m2", ""),
+                rated.get("letter", ""),
                 energy.get("boundary", ""),
                 energy.get("complete", ""),
                 case.error,

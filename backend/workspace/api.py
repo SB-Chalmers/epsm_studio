@@ -152,6 +152,7 @@ class ProjectIn(Schema):
     siteType: Literal["hypothetical", "actual"]
     description: str = ""
     location: Point | None = None
+    municipalityCode: str = ""
     contextPreset: str = "none"
     targetBoundary: list[Point] | None = None
     contextBoundary: list[Point] | None = None
@@ -164,6 +165,7 @@ class ProjectPatch(Schema):
     name: str | None = None
     description: str | None = None
     location: Point | None = None
+    municipalityCode: str | None = None
     contextPreset: str | None = None
     targetBoundary: list[Point] | None = None
     contextBoundary: list[Point] | None = None
@@ -175,6 +177,7 @@ FIELDS = {
     "name": "name",
     "description": "description",
     "location": "location",
+    "municipalityCode": "municipality_code",
     "contextPreset": "context_preset",
     "targetBoundary": "target_boundary",
     "contextBoundary": "context_boundary",
@@ -195,6 +198,7 @@ def project_out(project: Project) -> dict:
         "route": project.route,
         "siteType": project.site_type,
         "location": project.location,
+        "municipalityCode": project.municipality_code,
         "contextPreset": project.context_preset,
         "targetBoundary": project.target_boundary,
         "contextBoundary": project.context_boundary,
@@ -217,6 +221,14 @@ def named(value: str | None) -> str:
     return value.strip()
 
 
+def municipality(value: str | None) -> str:
+    """A four-digit municipality code, or empty for none."""
+    code = (value or "").strip()
+    if code and not (len(code) == 4 and code.isdigit()):
+        raise StudioHttpError(422, "INVALID_INPUT", "Choose the site's municipality from the list.")
+    return code
+
+
 @projects.get("")
 def list_projects(request: HttpRequest):
     return [project_out(p) for p in Project.objects.filter(owner=request.user)]
@@ -231,6 +243,7 @@ def create_project(request: HttpRequest, payload: ProjectIn):
         route=payload.route,
         site_type=payload.siteType,
         location=payload.location or DEFAULT_LOCATION,
+        municipality_code=municipality(payload.municipalityCode),
         context_preset=payload.contextPreset,
         target_boundary=payload.targetBoundary,
         context_boundary=payload.contextBoundary,
@@ -255,6 +268,8 @@ def update_project(request: HttpRequest, project_id: str, patch: ProjectPatch):
     changes.pop("expectedRevision")
     if "name" in changes:
         changes["name"] = named(changes["name"])
+    if "municipalityCode" in changes:
+        changes["municipalityCode"] = municipality(changes["municipalityCode"])
     for key, value in changes.items():
         setattr(project, FIELDS[key], value)
     project.revision += 1

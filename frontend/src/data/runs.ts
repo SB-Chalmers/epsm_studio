@@ -49,7 +49,22 @@ export interface RunCase {
   deliveredByCarrierKwh: Record<string, number>;
   complete: boolean | null;
   boundary: string;
+  /**
+   * Boverket's energy performance number and class from EPSM, or why there is none.
+   * Null for cases without a result, and absent on older runs.
+   */
+  energyClass?: EnergyClass | { unavailable: string } | null;
   hasFiles: boolean;
+}
+
+/** EPSM's `EnergyResult.energy_class`: Etal in kWh/m² Atemp per year and the A to G letter. */
+export interface EnergyClass {
+  etal_kwh_m2: number;
+  letter: string;
+  category: string;
+  fgeo: number;
+  uses: string[];
+  not_counted: string[];
 }
 
 export interface RunClient {

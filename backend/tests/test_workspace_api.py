@@ -125,3 +125,14 @@ def test_unknown_demo_account_is_refused():
     client = Client()
     response = client.post("/api/dev/sign-in", {"accountId": "nobody"}, content_type="application/json")
     assert response.status_code == 422
+
+
+def test_a_project_names_its_municipality_by_code():
+    client = signed_in()
+    assert new_project(client)["municipalityCode"] == ""
+    project = new_project(client, municipalityCode="0180")
+    assert project["municipalityCode"] == "0180"
+    url = f"/api/projects/{project['id']}"
+    bad = client.patch(url, {"expectedRevision": project["revision"], "municipalityCode": "Göteborg"},
+                       content_type="application/json")  # fmt: skip
+    assert bad.status_code == 422 and "municipality" in bad.json()["message"]
