@@ -28,6 +28,8 @@ const valueLabels: Record<string, ValueLabel> = {
   mechanical_vent_l_s_m2: { label: 'Mechanical ventilation', unit: 'L/(s·m²) of floor' },
   seasonal_cop: { label: 'Seasonal coefficient of performance (COP)' },
   serviceLifeYears: { label: 'Service life', unit: 'years' },
+  constructionYear: { label: 'Typical construction year' },
+  infiltration_l_s_m2: { label: 'Air leakage', unit: 'L/(s·m²) of heated floor area (Atemp)' },
 };
 
 /** A value with its plain label and unit, for example "Thermal conductivity: 0.037 W/(m·K)". */

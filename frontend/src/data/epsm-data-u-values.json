@@ -1,0 +1,775 @@
+{
+ "epsm_data_version": "0.9.0rc2",
+ "source_revision": "2d45eba1d4b8e019c574a5b537f016ca4e7a411e",
+ "note": "Archetype.envelope_u_values: ground and basement parts are the material layers only, without the soil.",
+ "archetypes": {
+  "mf_se01": {
+   "advanced": {
+    "BASEMENT_WALL": 0.692,
+    "EXT_WALL": 0.093,
+    "GROUND_FLOOR": 0.417,
+    "INTERMEDIATE_FLOOR": 1.734,
+    "INT_WALL_NONLOADBEARING": 0.637,
+    "TOP_FLOOR": 0.065,
+    "WINDOW": 0.76
+   },
+   "existing": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.688,
+    "GROUND_FLOOR": 0.886,
+    "INTERMEDIATE_FLOOR": 1.734,
+    "INT_WALL_NONLOADBEARING": 0.637,
+    "TOP_FLOOR": 0.36,
+    "WINDOW": 2.22
+   },
+   "standard": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.315,
+    "GROUND_FLOOR": 0.443,
+    "INTERMEDIATE_FLOOR": 1.734,
+    "INT_WALL_NONLOADBEARING": 0.637,
+    "TOP_FLOOR": 0.129,
+    "WINDOW": 0.9
+   }
+  },
+  "mf_se02": {
+   "advanced": {
+    "BASEMENT_WALL": 0.672,
+    "EXT_WALL": 0.086,
+    "GROUND_FLOOR": 0.35,
+    "INTERMEDIATE_FLOOR": 1.774,
+    "INT_WALL_NONLOADBEARING": 0.604,
+    "TOP_FLOOR": 0.057,
+    "WINDOW": 0.76
+   },
+   "existing": {
+    "BASEMENT_WALL": 3.17,
+    "EXT_WALL": 0.422,
+    "GROUND_FLOOR": 0.633,
+    "INTERMEDIATE_FLOOR": 1.774,
+    "INT_WALL_NONLOADBEARING": 0.604,
+    "TOP_FLOOR": 0.2,
+    "WINDOW": 2.22
+   },
+   "standard": {
+    "BASEMENT_WALL": 3.17,
+    "EXT_WALL": 0.245,
+    "GROUND_FLOOR": 0.368,
+    "INTERMEDIATE_FLOOR": 1.774,
+    "INT_WALL_NONLOADBEARING": 0.604,
+    "TOP_FLOOR": 0.1,
+    "WINDOW": 0.9
+   }
+  },
+  "mf_se03": {
+   "advanced": {
+    "BASEMENT_WALL": 0.692,
+    "EXT_WALL": 0.081,
+    "GROUND_FLOOR": 0.348,
+    "INTERMEDIATE_FLOOR": 1.747,
+    "INT_WALL_NONLOADBEARING": 0.561,
+    "TOP_FLOOR": 0.055,
+    "WINDOW": 0.76
+   },
+   "existing": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.328,
+    "GROUND_FLOOR": 0.626,
+    "INTERMEDIATE_FLOOR": 1.747,
+    "INT_WALL_NONLOADBEARING": 0.561,
+    "TOP_FLOOR": 0.172,
+    "WINDOW": 2.04
+   },
+   "standard": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.21,
+    "GROUND_FLOOR": 0.365,
+    "INTERMEDIATE_FLOOR": 1.747,
+    "INT_WALL_NONLOADBEARING": 0.561,
+    "TOP_FLOOR": 0.093,
+    "WINDOW": 0.9
+   }
+  },
+  "mf_se04": {
+   "advanced": {
+    "BASEMENT_WALL": 0.692,
+    "EXT_WALL": 0.073,
+    "GROUND_FLOOR": 0.293,
+    "INTERMEDIATE_FLOOR": 1.747,
+    "INT_WALL_NONLOADBEARING": 0.561,
+    "TOP_FLOOR": 0.053,
+    "WINDOW": 0.76
+   },
+   "existing": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.225,
+    "GROUND_FLOOR": 0.468,
+    "INTERMEDIATE_FLOOR": 1.747,
+    "INT_WALL_NONLOADBEARING": 0.561,
+    "TOP_FLOOR": 0.157,
+    "WINDOW": 1.8
+   },
+   "standard": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.162,
+    "GROUND_FLOOR": 0.305,
+    "INTERMEDIATE_FLOOR": 1.747,
+    "INT_WALL_NONLOADBEARING": 0.561,
+    "TOP_FLOOR": 0.088,
+    "WINDOW": 0.9
+   }
+  },
+  "mf_se05": {
+   "advanced": {
+    "BASEMENT_WALL": 0.692,
+    "EXT_WALL": 0.07,
+    "GROUND_FLOOR": 0.237,
+    "INTERMEDIATE_FLOOR": 1.747,
+    "INT_WALL_NONLOADBEARING": 0.561,
+    "TOP_FLOOR": 0.049,
+    "WINDOW": 0.76
+   },
+   "existing": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.2,
+    "GROUND_FLOOR": 0.339,
+    "INTERMEDIATE_FLOOR": 1.747,
+    "INT_WALL_NONLOADBEARING": 0.561,
+    "TOP_FLOOR": 0.129,
+    "WINDOW": 1.97
+   },
+   "standard": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.149,
+    "GROUND_FLOOR": 0.245,
+    "INTERMEDIATE_FLOOR": 1.747,
+    "INT_WALL_NONLOADBEARING": 0.561,
+    "TOP_FLOOR": 0.078,
+    "WINDOW": 0.9
+   }
+  },
+  "mf_se06": {
+   "advanced": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.115,
+    "GROUND_FLOOR": 0.175,
+    "INTERMEDIATE_FLOOR": 1.747,
+    "INT_WALL_NONLOADBEARING": 0.561,
+    "TOP_FLOOR": 0.087,
+    "WINDOW": 0.85
+   },
+   "existing": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.156,
+    "GROUND_FLOOR": 0.175,
+    "INTERMEDIATE_FLOOR": 1.747,
+    "INT_WALL_NONLOADBEARING": 0.561,
+    "TOP_FLOOR": 0.117,
+    "WINDOW": 1.5
+   },
+   "standard": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.156,
+    "GROUND_FLOOR": 0.175,
+    "INTERMEDIATE_FLOOR": 1.747,
+    "INT_WALL_NONLOADBEARING": 0.561,
+    "TOP_FLOOR": 0.102,
+    "WINDOW": 1.22
+   }
+  },
+  "mf_se07": {
+   "default": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.115,
+    "GROUND_FLOOR": 0.175,
+    "INTERMEDIATE_FLOOR": 1.747,
+    "INT_WALL_NONLOADBEARING": 0.561,
+    "TOP_FLOOR": 0.087,
+    "WINDOW": 0.85
+   }
+  },
+  "office_se01": {
+   "advanced": {
+    "BASEMENT_FLOOR": 4.684,
+    "BASEMENT_WALL": 1.222,
+    "EXT_WALL": 0.154,
+    "GROUND_FLOOR": 0.321,
+    "INTERMEDIATE_FLOOR": 0.767,
+    "INT_WALL_NONLOADBEARING": 0.814,
+    "ROOF": 2.839,
+    "TOP_FLOOR": 0.108,
+    "WINDOW": 0.9
+   },
+   "existing": {
+    "BASEMENT_FLOOR": 4.684,
+    "BASEMENT_WALL": 1.222,
+    "EXT_WALL": 0.7,
+    "GROUND_FLOOR": 0.321,
+    "INTERMEDIATE_FLOOR": 0.767,
+    "INT_WALL_NONLOADBEARING": 0.814,
+    "ROOF": 2.839,
+    "TOP_FLOOR": 0.476,
+    "WINDOW": 2.3
+   },
+   "standard": {
+    "BASEMENT_FLOOR": 4.684,
+    "BASEMENT_WALL": 1.222,
+    "EXT_WALL": 0.245,
+    "GROUND_FLOOR": 0.321,
+    "INTERMEDIATE_FLOOR": 0.767,
+    "INT_WALL_NONLOADBEARING": 0.814,
+    "ROOF": 2.839,
+    "TOP_FLOOR": 0.176,
+    "WINDOW": 1.22
+   }
+  },
+  "office_se02": {
+   "advanced": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.14,
+    "GROUND_FLOOR": 0.606,
+    "INTERMEDIATE_FLOOR": 1.448,
+    "INT_WALL_NONLOADBEARING": 0.561,
+    "ROOF": 0.107,
+    "WINDOW": 0.9
+   },
+   "existing": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.4,
+    "GROUND_FLOOR": 0.606,
+    "INTERMEDIATE_FLOOR": 1.448,
+    "INT_WALL_NONLOADBEARING": 0.561,
+    "ROOF": 0.364,
+    "WINDOW": 1.9
+   },
+   "standard": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.213,
+    "GROUND_FLOOR": 0.606,
+    "INTERMEDIATE_FLOOR": 1.448,
+    "INT_WALL_NONLOADBEARING": 0.561,
+    "ROOF": 0.149,
+    "WINDOW": 1.22
+   }
+  },
+  "office_se03": {
+   "advanced": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.126,
+    "GROUND_FLOOR": 0.606,
+    "INTERMEDIATE_FLOOR": 1.448,
+    "INT_WALL_NONLOADBEARING": 0.561,
+    "ROOF": 0.106,
+    "WINDOW": 0.9
+   },
+   "existing": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.4,
+    "GROUND_FLOOR": 0.606,
+    "INTERMEDIATE_FLOOR": 1.448,
+    "INT_WALL_NONLOADBEARING": 0.561,
+    "ROOF": 0.294,
+    "WINDOW": 2.8
+   },
+   "standard": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.181,
+    "GROUND_FLOOR": 0.606,
+    "INTERMEDIATE_FLOOR": 1.448,
+    "INT_WALL_NONLOADBEARING": 0.561,
+    "ROOF": 0.136,
+    "WINDOW": 1.22
+   }
+  },
+  "office_se04": {
+   "advanced": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.119,
+    "GROUND_FLOOR": 0.406,
+    "INTERMEDIATE_FLOOR": 1.448,
+    "INT_WALL_NONLOADBEARING": 0.561,
+    "ROOF": 0.106,
+    "WINDOW": 0.9
+   },
+   "existing": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.342,
+    "GROUND_FLOOR": 0.406,
+    "INTERMEDIATE_FLOOR": 1.448,
+    "INT_WALL_NONLOADBEARING": 0.561,
+    "ROOF": 0.238,
+    "WINDOW": 2.359
+   },
+   "standard": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.168,
+    "GROUND_FLOOR": 0.406,
+    "INTERMEDIATE_FLOOR": 1.448,
+    "INT_WALL_NONLOADBEARING": 0.561,
+    "ROOF": 0.123,
+    "WINDOW": 1.22
+   }
+  },
+  "office_se05": {
+   "advanced": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.101,
+    "GROUND_FLOOR": 0.323,
+    "INTERMEDIATE_FLOOR": 1.448,
+    "INT_WALL_NONLOADBEARING": 0.595,
+    "ROOF": 0.093,
+    "WINDOW": 0.9
+   },
+   "existing": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.225,
+    "GROUND_FLOOR": 0.323,
+    "INTERMEDIATE_FLOOR": 1.448,
+    "INT_WALL_NONLOADBEARING": 0.595,
+    "ROOF": 0.181,
+    "WINDOW": 1.988
+   },
+   "standard": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.134,
+    "GROUND_FLOOR": 0.323,
+    "INTERMEDIATE_FLOOR": 1.448,
+    "INT_WALL_NONLOADBEARING": 0.595,
+    "ROOF": 0.106,
+    "WINDOW": 1.22
+   }
+  },
+  "office_se06": {
+   "advanced": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.09,
+    "GROUND_FLOOR": 0.175,
+    "INTERMEDIATE_FLOOR": 1.448,
+    "INT_WALL_NONLOADBEARING": 0.561,
+    "ROOF": 0.083,
+    "WINDOW": 0.9
+   },
+   "existing": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.175,
+    "GROUND_FLOOR": 0.175,
+    "INTERMEDIATE_FLOOR": 1.448,
+    "INT_WALL_NONLOADBEARING": 0.561,
+    "ROOF": 0.146,
+    "WINDOW": 1.3
+   },
+   "standard": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.114,
+    "GROUND_FLOOR": 0.175,
+    "INTERMEDIATE_FLOOR": 1.448,
+    "INT_WALL_NONLOADBEARING": 0.561,
+    "ROOF": 0.093,
+    "WINDOW": 1.22
+   }
+  },
+  "office_se07": {
+   "default": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.09,
+    "GROUND_FLOOR": 0.175,
+    "INTERMEDIATE_FLOOR": 1.448,
+    "INT_WALL_NONLOADBEARING": 0.561,
+    "ROOF": 0.083,
+    "WINDOW": 0.9
+   }
+  },
+  "school_se01": {
+   "advanced": {
+    "BASEMENT_FLOOR": 4.684,
+    "BASEMENT_WALL": 1.222,
+    "EXT_WALL": 0.145,
+    "GROUND_FLOOR": 0.321,
+    "INTERMEDIATE_FLOOR": 0.767,
+    "INT_WALL_NONLOADBEARING": 1.858,
+    "ROOF": 2.839,
+    "TOP_FLOOR": 0.146,
+    "WINDOW": 0.9
+   },
+   "existing": {
+    "BASEMENT_FLOOR": 4.684,
+    "BASEMENT_WALL": 1.222,
+    "EXT_WALL": 0.7,
+    "GROUND_FLOOR": 0.321,
+    "INTERMEDIATE_FLOOR": 0.767,
+    "INT_WALL_NONLOADBEARING": 1.858,
+    "ROOF": 2.839,
+    "TOP_FLOOR": 0.476,
+    "WINDOW": 2.3
+   },
+   "standard": {
+    "BASEMENT_FLOOR": 4.684,
+    "BASEMENT_WALL": 1.222,
+    "EXT_WALL": 0.258,
+    "GROUND_FLOOR": 0.321,
+    "INTERMEDIATE_FLOOR": 0.767,
+    "INT_WALL_NONLOADBEARING": 1.858,
+    "ROOF": 2.839,
+    "TOP_FLOOR": 0.176,
+    "WINDOW": 1.22
+   }
+  },
+  "school_se02": {
+   "advanced": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.123,
+    "GROUND_FLOOR": 0.606,
+    "INTERMEDIATE_FLOOR": 1.448,
+    "INT_WALL_NONLOADBEARING": 1.356,
+    "ROOF": 2.839,
+    "TOP_FLOOR": 0.126,
+    "WINDOW": 0.9
+   },
+   "existing": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.4,
+    "GROUND_FLOOR": 0.606,
+    "INTERMEDIATE_FLOOR": 1.448,
+    "INT_WALL_NONLOADBEARING": 1.356,
+    "ROOF": 2.839,
+    "TOP_FLOOR": 0.312,
+    "WINDOW": 1.9
+   },
+   "standard": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.195,
+    "GROUND_FLOOR": 0.606,
+    "INTERMEDIATE_FLOOR": 1.448,
+    "INT_WALL_NONLOADBEARING": 1.356,
+    "ROOF": 2.839,
+    "TOP_FLOOR": 0.148,
+    "WINDOW": 1.22
+   }
+  },
+  "school_se03": {
+   "advanced": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.111,
+    "GROUND_FLOOR": 0.456,
+    "INTERMEDIATE_FLOOR": 1.448,
+    "INT_WALL_NONLOADBEARING": 1.083,
+    "ROOF": 2.839,
+    "TOP_FLOOR": 0.112,
+    "WINDOW": 0.9
+   },
+   "existing": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.34,
+    "GROUND_FLOOR": 0.456,
+    "INTERMEDIATE_FLOOR": 1.448,
+    "INT_WALL_NONLOADBEARING": 1.083,
+    "ROOF": 2.839,
+    "TOP_FLOOR": 0.242,
+    "WINDOW": 2.25
+   },
+   "standard": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.167,
+    "GROUND_FLOOR": 0.456,
+    "INTERMEDIATE_FLOOR": 1.448,
+    "INT_WALL_NONLOADBEARING": 1.083,
+    "ROOF": 2.839,
+    "TOP_FLOOR": 0.13,
+    "WINDOW": 1.22
+   }
+  },
+  "school_se04": {
+   "advanced": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.106,
+    "GROUND_FLOOR": 0.333,
+    "INTERMEDIATE_FLOOR": 1.448,
+    "INT_WALL_NONLOADBEARING": 0.715,
+    "ROOF": 2.839,
+    "TOP_FLOOR": 0.099,
+    "WINDOW": 0.9
+   },
+   "existing": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.293,
+    "GROUND_FLOOR": 0.333,
+    "INTERMEDIATE_FLOOR": 1.448,
+    "INT_WALL_NONLOADBEARING": 0.715,
+    "ROOF": 2.839,
+    "TOP_FLOOR": 0.186,
+    "WINDOW": 1.9
+   },
+   "standard": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.155,
+    "GROUND_FLOOR": 0.333,
+    "INTERMEDIATE_FLOOR": 1.448,
+    "INT_WALL_NONLOADBEARING": 0.715,
+    "ROOF": 2.839,
+    "TOP_FLOOR": 0.112,
+    "WINDOW": 1.22
+   }
+  },
+  "school_se05": {
+   "advanced": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.101,
+    "GROUND_FLOOR": 0.23,
+    "INTERMEDIATE_FLOOR": 1.448,
+    "INT_WALL_NONLOADBEARING": 0.649,
+    "ROOF": 2.839,
+    "TOP_FLOOR": 0.088,
+    "WINDOW": 0.9
+   },
+   "existing": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.258,
+    "GROUND_FLOOR": 0.23,
+    "INTERMEDIATE_FLOOR": 1.448,
+    "INT_WALL_NONLOADBEARING": 0.649,
+    "ROOF": 2.839,
+    "TOP_FLOOR": 0.151,
+    "WINDOW": 1.6
+   },
+   "standard": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.145,
+    "GROUND_FLOOR": 0.23,
+    "INTERMEDIATE_FLOOR": 1.448,
+    "INT_WALL_NONLOADBEARING": 0.649,
+    "ROOF": 2.839,
+    "TOP_FLOOR": 0.098,
+    "WINDOW": 1.22
+   }
+  },
+  "school_se06": {
+   "advanced": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.089,
+    "GROUND_FLOOR": 0.142,
+    "INTERMEDIATE_FLOOR": 1.448,
+    "INT_WALL_NONLOADBEARING": 0.561,
+    "ROOF": 2.839,
+    "TOP_FLOOR": 0.068,
+    "WINDOW": 0.9
+   },
+   "existing": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.195,
+    "GROUND_FLOOR": 0.142,
+    "INTERMEDIATE_FLOOR": 1.448,
+    "INT_WALL_NONLOADBEARING": 0.561,
+    "ROOF": 2.839,
+    "TOP_FLOOR": 0.101,
+    "WINDOW": 1.143
+   },
+   "standard": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.123,
+    "GROUND_FLOOR": 0.142,
+    "INTERMEDIATE_FLOOR": 1.448,
+    "INT_WALL_NONLOADBEARING": 0.561,
+    "ROOF": 2.839,
+    "TOP_FLOOR": 0.074,
+    "WINDOW": 1.08
+   }
+  },
+  "school_se07": {
+   "default": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.089,
+    "GROUND_FLOOR": 0.142,
+    "INTERMEDIATE_FLOOR": 1.448,
+    "INT_WALL_NONLOADBEARING": 0.561,
+    "ROOF": 2.839,
+    "TOP_FLOOR": 0.068,
+    "WINDOW": 0.9
+   }
+  },
+  "sf_se01": {
+   "advanced": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.267,
+    "GROUND_FLOOR": 0.648,
+    "INTERMEDIATE_FLOOR": 0.46,
+    "INT_WALL_NONLOADBEARING": 0.814,
+    "TOP_FLOOR": 0.063,
+    "WINDOW": 0.76
+   },
+   "existing": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.688,
+    "GROUND_FLOOR": 3.801,
+    "INTERMEDIATE_FLOOR": 0.46,
+    "INT_WALL_NONLOADBEARING": 0.814,
+    "TOP_FLOOR": 0.299,
+    "WINDOW": 2.34
+   },
+   "standard": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.335,
+    "GROUND_FLOOR": 0.712,
+    "INTERMEDIATE_FLOOR": 0.46,
+    "INT_WALL_NONLOADBEARING": 0.814,
+    "TOP_FLOOR": 0.12,
+    "WINDOW": 0.9
+   }
+  },
+  "sf_se02": {
+   "advanced": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.18,
+    "GROUND_FLOOR": 0.348,
+    "INTERMEDIATE_FLOOR": 0.455,
+    "INT_WALL_NONLOADBEARING": 0.591,
+    "TOP_FLOOR": 0.059,
+    "WINDOW": 0.76
+   },
+   "existing": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.305,
+    "GROUND_FLOOR": 0.626,
+    "INTERMEDIATE_FLOOR": 0.455,
+    "INT_WALL_NONLOADBEARING": 0.591,
+    "TOP_FLOOR": 0.225,
+    "WINDOW": 2.3
+   },
+   "standard": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.208,
+    "GROUND_FLOOR": 0.365,
+    "INTERMEDIATE_FLOOR": 0.455,
+    "INT_WALL_NONLOADBEARING": 0.591,
+    "TOP_FLOOR": 0.106,
+    "WINDOW": 0.9
+   }
+  },
+  "sf_se03": {
+   "advanced": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.156,
+    "GROUND_FLOOR": 0.293,
+    "INTERMEDIATE_FLOOR": 0.455,
+    "INT_WALL_NONLOADBEARING": 0.591,
+    "TOP_FLOOR": 0.054,
+    "WINDOW": 0.76
+   },
+   "existing": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.243,
+    "GROUND_FLOOR": 0.468,
+    "INTERMEDIATE_FLOOR": 0.455,
+    "INT_WALL_NONLOADBEARING": 0.591,
+    "TOP_FLOOR": 0.166,
+    "WINDOW": 2.01
+   },
+   "standard": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.177,
+    "GROUND_FLOOR": 0.305,
+    "INTERMEDIATE_FLOOR": 0.455,
+    "INT_WALL_NONLOADBEARING": 0.591,
+    "TOP_FLOOR": 0.091,
+    "WINDOW": 0.9
+   }
+  },
+  "sf_se04": {
+   "advanced": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.138,
+    "GROUND_FLOOR": 0.237,
+    "INTERMEDIATE_FLOOR": 0.455,
+    "INT_WALL_NONLOADBEARING": 0.591,
+    "TOP_FLOOR": 0.051,
+    "WINDOW": 0.76
+   },
+   "existing": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.202,
+    "GROUND_FLOOR": 0.339,
+    "INTERMEDIATE_FLOOR": 0.455,
+    "INT_WALL_NONLOADBEARING": 0.591,
+    "TOP_FLOOR": 0.137,
+    "WINDOW": 1.94
+   },
+   "standard": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.154,
+    "GROUND_FLOOR": 0.245,
+    "INTERMEDIATE_FLOOR": 0.455,
+    "INT_WALL_NONLOADBEARING": 0.591,
+    "TOP_FLOOR": 0.081,
+    "WINDOW": 0.9
+   }
+  },
+  "sf_se05": {
+   "advanced": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.13,
+    "GROUND_FLOOR": 0.179,
+    "INTERMEDIATE_FLOOR": 0.455,
+    "INT_WALL_NONLOADBEARING": 0.591,
+    "TOP_FLOOR": 0.051,
+    "WINDOW": 0.76
+   },
+   "existing": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.184,
+    "GROUND_FLOOR": 0.233,
+    "INTERMEDIATE_FLOOR": 0.455,
+    "INT_WALL_NONLOADBEARING": 0.591,
+    "TOP_FLOOR": 0.137,
+    "WINDOW": 1.87
+   },
+   "standard": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.144,
+    "GROUND_FLOOR": 0.184,
+    "INTERMEDIATE_FLOOR": 0.455,
+    "INT_WALL_NONLOADBEARING": 0.591,
+    "TOP_FLOOR": 0.081,
+    "WINDOW": 0.9
+   }
+  },
+  "sf_se06": {
+   "advanced": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.138,
+    "GROUND_FLOOR": 0.142,
+    "INTERMEDIATE_FLOOR": 0.455,
+    "INT_WALL_NONLOADBEARING": 0.561,
+    "TOP_FLOOR": 0.074,
+    "WINDOW": 0.8
+   },
+   "existing": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.195,
+    "GROUND_FLOOR": 0.142,
+    "INTERMEDIATE_FLOOR": 0.455,
+    "INT_WALL_NONLOADBEARING": 0.561,
+    "TOP_FLOOR": 0.101,
+    "WINDOW": 1.3
+   },
+   "standard": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.166,
+    "GROUND_FLOOR": 0.142,
+    "INTERMEDIATE_FLOOR": 0.455,
+    "INT_WALL_NONLOADBEARING": 0.561,
+    "TOP_FLOOR": 0.095,
+    "WINDOW": 1.22
+   }
+  },
+  "sf_se07": {
+   "default": {
+    "BASEMENT_WALL": 3.677,
+    "EXT_WALL": 0.138,
+    "GROUND_FLOOR": 0.142,
+    "INTERMEDIATE_FLOOR": 0.455,
+    "INT_WALL_NONLOADBEARING": 0.561,
+    "TOP_FLOOR": 0.074,
+    "WINDOW": 0.8
+   }
+  }
+ }
+}

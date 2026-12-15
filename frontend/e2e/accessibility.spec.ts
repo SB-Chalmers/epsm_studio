@@ -54,6 +54,15 @@ test('the student journey has no automatically detectable accessibility problems
   await check(page, 'Material Database');
   await page.locator('tbody .table-link').first().click();
   await check(page, 'Construction details');
+  await page.goto('/materials?tab=material&selected=' + encodeURIComponent('material:083e77ac66bad9d0'));
+  await expect(page.getByRole('heading', { name: 'Climate data' })).toBeVisible();
+  await check(page, 'Material with its climate record');
+  await page.goto('/materials?tab=building-type&selected=mf_se02:existing');
+  await expect(page.getByRole('heading', { name: 'Constructions and U-values' })).toBeVisible();
+  await check(page, 'Building type details');
+  await page.goto('/materials?tab=package&selected=deep');
+  await expect(page.getByRole('heading', { name: 'Steps' })).toBeVisible();
+  await check(page, 'Renovation package details');
 
   await page.goto('/home');
   await page.getByRole('link', { name: /Compare/ }).click();
