@@ -3,7 +3,7 @@
 
 Studio stores only documents the packages can read. This checks the outer shape
 of an ``epsm-study-spec/1`` document. Full workflow validation is
-``WorkflowSpec.validate()`` in epsm_workflows (#37).
+``WorkflowSpec.check()`` in epsm_workflows (#37).
 """
 
 import json
