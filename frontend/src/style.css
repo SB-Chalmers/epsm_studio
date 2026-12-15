@@ -22,3 +22,4 @@ html,body,#root{margin:0;min-height:100%;background:#fbfbf9}body{min-width:320px
 @media(max-width:850px){.epsm-pocket-cad .app-sidebar:not(.is-open){visibility:hidden}.epsm-pocket-cad .app-sidebar.is-open{visibility:visible}}
 .epsm-pocket-cad .responsive-inspector-dialog { position: fixed; margin: 0 0 0 auto; inset: 0 0 0 auto; box-sizing: border-box; width: min(100%, 440px); height: 100dvh; max-height: 100dvh; max-width: 100%; padding: 24px; border: 1px solid var(--epsm-color-border); background: var(--epsm-color-background); color: var(--epsm-color-text); overflow-y: auto; }
 .epsm-pocket-cad .responsive-inspector-dialog::backdrop { background: #272b2b55; }
+.epsm-pocket-cad .record-id{font-family:var(--epsm-font-mono,ui-monospace,monospace);font-size:10px;color:var(--epsm-color-muted);overflow-wrap:anywhere}

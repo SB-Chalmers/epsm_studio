@@ -8,7 +8,8 @@
 import type { Account, DraftPatch, Project, ProjectInput, Settings, StudioClient } from '../domain/types';
 import type { SavedStudy, StudyStore } from '../study/store';
 import { recipeDocument } from '../study/store';
-import { catalogue, sample } from './fixtures';
+import { loadDataCatalogue } from './epsmData';
+import { sample } from './fixtures';
 import { StudioError } from './errors';
 
 type Fetch = typeof fetch;
@@ -87,7 +88,7 @@ export function createHttpStudioClient(options: HttpOptions = {}): StudioClient 
     createProject: (input: ProjectInput) => call<Project>('POST', '/projects', input),
     updateProject: (id: string, patch: DraftPatch, expectedRevision: number) => call<Project>('PATCH', `/projects/${encodeURIComponent(id)}`, { ...patch, expectedRevision }),
     deleteProject: async id => { await call('DELETE', `/projects/${encodeURIComponent(id)}`); },
-    getCatalogue: async () => structuredClone(catalogue),
+    getCatalogue: async () => structuredClone((await loadDataCatalogue()).items),
     getSampleBuildings: async () => structuredClone(sample),
   };
 }

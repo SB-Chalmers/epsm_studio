@@ -83,8 +83,9 @@ The worker image installs the EPSM packages pinned in
 `worker/epsm-packages.json`: dev revisions tested together for Studio's drawn
 buildings (the file's comment says which). All of those repositories are
 public, so the build needs no token. When you change a pin, install the pinned
-packages and run `scripts/export_output_catalogue.py`, so the Outputs step
-matches what the worker can record.
+packages and run `scripts/export_output_catalogue.py` and
+`scripts/update_data_catalogue.py`, so the Outputs step and the Material
+Database match what the worker runs.
 
 ## Configuration
 
