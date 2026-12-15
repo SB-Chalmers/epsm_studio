@@ -60,7 +60,7 @@ export function PackagesStep({ document, onChange }: { document: StudyDocument; 
       <legend className="study-legend">EPSM Data's packages</legend>
       {options.packages.map(item => <label key={item.id} className="study-option">
         <input type="checkbox" checked={chosen.has(item.id)} disabled={full && !chosen.has(item.id)} onChange={event => void onChange(current => setStandardPackage(current, item.id, event.target.checked))}/>
-        <span><strong>{item.name}</strong><small>{item.description} <Link to={`/materials?tab=package&selected=${encodeURIComponent(item.id)}`}>Its measures</Link></small></span>
+        <span><strong>{item.name}</strong><small>{item.description} <Link to={`/materials?tab=package&selected=${encodeURIComponent(item.id)}`} aria-label={`${item.name}: its measures`}>Its measures</Link></small></span>
       </label>)}
     </fieldset>
     <OwnPackages document={document} options={options} onChange={onChange} disabled={full}/>

@@ -146,7 +146,8 @@ export function describeRun(run: Run): string {
   switch (run.status) {
     case 'queued': return 'Waiting for a free worker.';
     case 'running': return run.cancelRequested ? `Stopping after the current case.${done}` : `Running.${done}`;
-    case 'completed': return total === 1 ? 'Finished. The case ran.' : `Finished. All ${total} cases ran.`;
+    // A package run has one case per building and engine, each running every package.
+    case 'completed': return run.kind === 'packages' ? 'Finished. Every package ran.' : total === 1 ? 'Finished. The case ran.' : `Finished. All ${total} cases ran.`;
     case 'failed': return run.reason || 'The run stopped.';
     case 'cancelled': return run.reason || 'Cancelled.';
   }

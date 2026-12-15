@@ -137,7 +137,7 @@ test('a student compares a ready-made and a staged renovation package', async ({
     await page.getByRole('button', { name: 'Run study' }).click();
     const status = page.getByRole('status').first();
     await expect(status).toHaveText(/^Finished\.|stopped|Failed|Cancelled/, { timeout: test.info().timeout - 120_000 });
-    await expect(status, 'The run finished').toHaveText(/^Finished\. (The case ran|All \d+ cases ran)\./);
+    await expect(status, 'The run finished').toHaveText('Finished. Every package ran.');
 
     const table = page.locator('table.study-results');
     const headers = (await table.locator('thead th').allInnerTexts()).map(text => text.trim());
