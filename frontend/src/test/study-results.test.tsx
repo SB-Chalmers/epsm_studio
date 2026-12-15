@@ -12,7 +12,7 @@ const study = vi.hoisted(() => ({
 }));
 
 function run(status: Run['status'], extra: Partial<Run> = {}): Run {
-  return { id: 'r1', studyId: 's1', projectId: 'p1', status, reason: '', cancelRequested: false, attempts: 1, cases: { total: 2, succeeded: 1, failed: 1 }, versions: { epsm_rc: '0.12.0' }, createdAt: '', startedAt: null, finishedAt: null, ...extra };
+  return { id: 'r1', studyId: 's1', projectId: 'p1', status, reason: '', cancelRequested: false, attempts: 1, cases: { total: 2, succeeded: 1, failed: 1 }, versions: { epsm_rc: '0.12.0' }, outputs: ['space_heating_demand_kwh', 'delivered_energy'], createdAt: '', startedAt: null, finishedAt: null, ...extra };
 }
 
 vi.mock('../data/client', () => ({ studioClient: { getProject: async (id: string) => ({ id, buildings: [{ id: 'b1', name: 'Landala 01' }], location: [11.97, 57.7] }) }, studioDrafts: {}, serverMode: true }));
@@ -57,9 +57,9 @@ describe('the run and results step', () => {
   it('shows one row per case with its energy or why it failed, and the downloads', async () => {
     server.runs = [run('failed', { reason: '1 of 2 cases failed.' })];
     server.cases = [
-      { index: 0, buildingId: 'b1', scenarioId: 'baseline', engine: 'epsm_rc', weatherId: 'smhi-2024', status: 'succeeded', error: '', heatingDemandKwh: 15000, annualDeliveredEnergyKwh: 12345.6, missing: [], deliveredByCarrierKwh: {}, complete: true, boundary: 'space_heating_and_fans', hasFiles: true },
-      { index: 1, buildingId: 'b1', scenarioId: 'baseline', engine: 'energyplus', weatherId: 'smhi-2024', status: 'failed', error: 'EnergyPlus is not installed', heatingDemandKwh: null, annualDeliveredEnergyKwh: null, missing: [], deliveredByCarrierKwh: {}, complete: null, boundary: '', hasFiles: false },
-      { index: 2, buildingId: 'b1', scenarioId: 'sample-000000', engine: 'energyplus', weatherId: 'smhi-2024', status: 'succeeded', error: '', heatingDemandKwh: 82100, annualDeliveredEnergyKwh: null, missing: ['Ventilation fan electricity is missing or invalid'], deliveredByCarrierKwh: {}, complete: false, boundary: 'space_heating', hasFiles: true },
+      { index: 0, buildingId: 'b1', scenarioId: 'baseline', engine: 'epsm_rc', weatherId: 'smhi-2024', status: 'succeeded', error: '', values: { space_heating_demand_kwh: 15000, delivered_energy: 12345.6 }, annualDeliveredEnergyKwh: 12345.6, missing: [], deliveredByCarrierKwh: {}, complete: true, boundary: 'space_heating_and_fans', hasFiles: true },
+      { index: 1, buildingId: 'b1', scenarioId: 'baseline', engine: 'energyplus', weatherId: 'smhi-2024', status: 'failed', error: 'EnergyPlus is not installed', values: {}, annualDeliveredEnergyKwh: null, missing: [], deliveredByCarrierKwh: {}, complete: null, boundary: '', hasFiles: false },
+      { index: 2, buildingId: 'b1', scenarioId: 'sample-000000', engine: 'energyplus', weatherId: 'smhi-2024', status: 'succeeded', error: '', values: { space_heating_demand_kwh: 82100, cooling_demand_kwh: 0 }, annualDeliveredEnergyKwh: null, missing: ['Ventilation fan electricity is missing or invalid'], deliveredByCarrierKwh: {}, complete: false, boundary: 'space_heating', hasFiles: true },
     ];
     renderResults();
     expect(await screen.findByText('1 of 2 cases failed.')).toBeInTheDocument();
@@ -67,6 +67,7 @@ describe('the run and results step', () => {
     expect(rows[1]).toHaveTextContent('Landala 01As it isEPSM RC15,00012,346');
     expect(rows[2]).toHaveTextContent('Failed: EnergyPlus is not installed');
     expect(rows[3]).toHaveTextContent('82,100Not available: Ventilation fan electricity is missing or invalid');
+    expect(rows[0]).toHaveTextContent('Space heating demand (kWh/year)Delivered energy by carrier (kWh/year)');
     expect(screen.getByRole('link', { name: 'Download results (CSV)' })).toHaveAttribute('href', '/api/runs/r1/results.csv');
     expect(screen.getByRole('link', { name: 'Download result files' })).toHaveAttribute('href', '/api/runs/r1/files.zip');
     expect(screen.getByText('Calculated with epsm_rc 0.12.0.')).toBeInTheDocument();

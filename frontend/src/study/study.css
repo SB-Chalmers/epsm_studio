@@ -41,6 +41,18 @@
 .epsm-pocket-cad .study-option span { display: grid; gap: 4px; }
 .epsm-pocket-cad .study-option strong { font-size: 14px; font-weight: 550; }
 .epsm-pocket-cad .study-option small { font-size: 12px; line-height: 1.6; color: var(--epsm-color-muted); }
+.epsm-pocket-cad .study-output { justify-content: space-between; cursor: default; }
+.epsm-pocket-cad .study-output:has(input:checked) { border-color: var(--epsm-color-text); }
+.epsm-pocket-cad .study-output-resolutions { display: flex; flex-wrap: wrap; gap: 8px 18px; align-content: flex-start; justify-content: flex-end; min-width: 220px; font-size: 13px; }
+.epsm-pocket-cad .study-output-resolutions label { display: flex; gap: 8px; align-items: center; cursor: pointer; white-space: nowrap; }
+.epsm-pocket-cad .study-output-resolutions input { margin-top: 0; }
+.epsm-pocket-cad .study-output-resolutions label:has(input:disabled) { cursor: default; color: var(--epsm-color-muted); }
+.epsm-pocket-cad .study-unavailable summary { cursor: pointer; font-size: 13px; padding: 4px 0; }
+.epsm-pocket-cad .study-unavailable[open] summary { margin-bottom: 12px; }
+@media (max-width: 640px) {
+  .epsm-pocket-cad .study-output { flex-direction: column; }
+  .epsm-pocket-cad .study-output-resolutions { justify-content: flex-start; min-width: 0; }
+}
 .epsm-pocket-cad .study-input { flex-direction: column; gap: 12px; cursor: default; }
 .epsm-pocket-cad .study-input > label { display: flex; gap: 14px; align-items: flex-start; cursor: pointer; }
 .epsm-pocket-cad .study-input-values { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; align-items: end; width: 100%; }

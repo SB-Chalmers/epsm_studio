@@ -1,0 +1,516 @@
+{
+  "format": "epsm-studio-output-catalogue/1",
+  "comment": "Written by scripts/export_output_catalogue.py from the worker's EPSM pins. Do not edit by hand.",
+  "packages": {
+    "epsm_core": "0.11.0",
+    "epsm_rc": "0.13.0"
+  },
+  "outputs": [
+    {
+      "name": "space_heating_demand_kwh",
+      "resolution": "hourly",
+      "label": "Space heating demand",
+      "description": "Heat the building's heating system must supply to keep the rooms at their heating set point.",
+      "unit": "kWh",
+      "engines": {
+        "energyplus": {
+          "available": true
+        },
+        "epsm_rc": {
+          "available": true
+        }
+      }
+    },
+    {
+      "name": "space_heating_demand_kwh",
+      "resolution": "annual",
+      "label": "Space heating demand",
+      "description": "Heat the building's heating system must supply to keep the rooms at their heating set point.",
+      "unit": "kWh",
+      "engines": {
+        "energyplus": {
+          "available": true
+        },
+        "epsm_rc": {
+          "available": true
+        }
+      }
+    },
+    {
+      "name": "space_heating_demand_eui_kwh_m2",
+      "resolution": "annual",
+      "label": "Space heating demand per floor area",
+      "description": "Annual space heating demand divided by the conditioned floor area.",
+      "unit": "kWh/m2",
+      "engines": {
+        "energyplus": {
+          "available": true
+        }
+      }
+    },
+    {
+      "name": "peak_hourly_average_space_heating_demand_kw",
+      "resolution": "annual",
+      "label": "Peak space heating demand",
+      "description": "Highest hourly average space heating demand during the run.",
+      "unit": "kW",
+      "engines": {
+        "energyplus": {
+          "available": true
+        }
+      }
+    },
+    {
+      "name": "cooling_demand_kwh",
+      "resolution": "hourly",
+      "label": "Cooling demand",
+      "description": "Heat the cooling system must remove to keep the rooms at their cooling set point.",
+      "unit": "kWh",
+      "engines": {
+        "energyplus": {
+          "available": true
+        },
+        "epsm_rc": {
+          "available": true
+        }
+      }
+    },
+    {
+      "name": "cooling_demand_kwh",
+      "resolution": "annual",
+      "label": "Cooling demand",
+      "description": "Heat the cooling system must remove to keep the rooms at their cooling set point.",
+      "unit": "kWh",
+      "engines": {
+        "energyplus": {
+          "available": true
+        },
+        "epsm_rc": {
+          "available": true
+        }
+      }
+    },
+    {
+      "name": "cooling_demand_eui_kwh_m2",
+      "resolution": "annual",
+      "label": "Cooling demand per floor area",
+      "description": "Annual cooling demand divided by the conditioned floor area.",
+      "unit": "kWh/m2",
+      "engines": {
+        "energyplus": {
+          "available": true
+        }
+      }
+    },
+    {
+      "name": "peak_hourly_average_cooling_demand_kw",
+      "resolution": "annual",
+      "label": "Peak cooling demand",
+      "description": "Highest hourly average cooling demand during the run.",
+      "unit": "kW",
+      "engines": {
+        "energyplus": {
+          "available": true
+        }
+      }
+    },
+    {
+      "name": "dhw_load_kwh",
+      "resolution": "hourly",
+      "label": "Domestic hot water demand",
+      "description": "Heat needed to warm the building's domestic hot water.",
+      "unit": "kWh",
+      "engines": {
+        "energyplus": {
+          "available": true
+        },
+        "epsm_rc": {
+          "available": true
+        }
+      }
+    },
+    {
+      "name": "dhw_load_kwh",
+      "resolution": "annual",
+      "label": "Domestic hot water demand",
+      "description": "Heat needed to warm the building's domestic hot water.",
+      "unit": "kWh",
+      "engines": {
+        "energyplus": {
+          "available": true
+        },
+        "epsm_rc": {
+          "available": true
+        }
+      }
+    },
+    {
+      "name": "dhw_load_eui_kwh_m2",
+      "resolution": "annual",
+      "label": "Domestic hot water demand per floor area",
+      "description": "Annual domestic hot water demand divided by the conditioned floor area.",
+      "unit": "kWh/m2",
+      "engines": {
+        "energyplus": {
+          "available": true
+        }
+      }
+    },
+    {
+      "name": "ideal_thermal_load_kwh",
+      "resolution": "hourly",
+      "label": "Heating and hot water demand",
+      "description": "Space heating demand plus domestic hot water demand.",
+      "unit": "kWh",
+      "engines": {
+        "energyplus": {
+          "available": true
+        }
+      }
+    },
+    {
+      "name": "ideal_thermal_load_kwh",
+      "resolution": "annual",
+      "label": "Heating and hot water demand",
+      "description": "Space heating demand plus domestic hot water demand.",
+      "unit": "kWh",
+      "engines": {
+        "energyplus": {
+          "available": true
+        }
+      }
+    },
+    {
+      "name": "ideal_thermal_load_eui_kwh_m2",
+      "resolution": "annual",
+      "label": "Heating and hot water demand per floor area",
+      "description": "Annual heating and hot water demand divided by the conditioned floor area.",
+      "unit": "kWh/m2",
+      "engines": {
+        "energyplus": {
+          "available": true
+        }
+      }
+    },
+    {
+      "name": "maximum_hourly_average_zone_temperature_c",
+      "resolution": "annual",
+      "label": "Highest room temperature",
+      "description": "Highest hourly average air temperature reached in any zone during the run.",
+      "unit": "C",
+      "engines": {
+        "energyplus": {
+          "available": true
+        }
+      }
+    },
+    {
+      "name": "space_heating_carrier_input_kwh",
+      "resolution": "hourly",
+      "label": "Energy bought for space heating",
+      "description": "Energy the heating system draws from its carrier, after distribution losses, efficiency and any heat pump COP.",
+      "unit": "kWh",
+      "engines": {
+        "energyplus": {
+          "available": false,
+          "reason": "Requires explicit heating delivery"
+        },
+        "epsm_rc": {
+          "available": false,
+          "reason": "Requires explicit heating delivery"
+        }
+      }
+    },
+    {
+      "name": "space_heating_carrier_input_kwh",
+      "resolution": "annual",
+      "label": "Energy bought for space heating",
+      "description": "Energy the heating system draws from its carrier, after distribution losses, efficiency and any heat pump COP.",
+      "unit": "kWh",
+      "engines": {
+        "energyplus": {
+          "available": false,
+          "reason": "Requires explicit heating delivery"
+        },
+        "epsm_rc": {
+          "available": false,
+          "reason": "Requires explicit heating delivery"
+        }
+      }
+    },
+    {
+      "name": "net_distribution_loss_kwh",
+      "resolution": "hourly",
+      "label": "Heat distribution losses",
+      "description": "Heat lost from pipes and ducts between the heat source and the rooms.",
+      "unit": "kWh",
+      "engines": {
+        "energyplus": {
+          "available": false,
+          "reason": "Requires explicit heating delivery"
+        },
+        "epsm_rc": {
+          "available": false,
+          "reason": "Requires explicit heating delivery"
+        }
+      }
+    },
+    {
+      "name": "net_distribution_loss_kwh",
+      "resolution": "annual",
+      "label": "Heat distribution losses",
+      "description": "Heat lost from pipes and ducts between the heat source and the rooms.",
+      "unit": "kWh",
+      "engines": {
+        "energyplus": {
+          "available": false,
+          "reason": "Requires explicit heating delivery"
+        },
+        "epsm_rc": {
+          "available": false,
+          "reason": "Requires explicit heating delivery"
+        }
+      }
+    },
+    {
+      "name": "ventilation_fan_electricity_kwh",
+      "resolution": "hourly",
+      "label": "Ventilation fan electricity",
+      "description": "Electricity used by the mechanical ventilation fans.",
+      "unit": "kWh",
+      "engines": {
+        "energyplus": {
+          "available": false,
+          "reason": "Requires explicit specific fan power"
+        },
+        "epsm_rc": {
+          "available": false,
+          "reason": "Requires explicit specific fan power"
+        }
+      }
+    },
+    {
+      "name": "ventilation_fan_electricity_kwh",
+      "resolution": "annual",
+      "label": "Ventilation fan electricity",
+      "description": "Electricity used by the mechanical ventilation fans.",
+      "unit": "kWh",
+      "engines": {
+        "energyplus": {
+          "available": false,
+          "reason": "Requires explicit specific fan power"
+        },
+        "epsm_rc": {
+          "available": false,
+          "reason": "Requires explicit specific fan power"
+        }
+      }
+    },
+    {
+      "name": "fvp_heat_kwh",
+      "resolution": "hourly",
+      "label": "Exhaust-air heat pump heat",
+      "description": "Heat the exhaust-air heat pump delivers to space heating and hot water.",
+      "unit": "kWh",
+      "engines": {
+        "energyplus": {
+          "available": false,
+          "reason": "Requires explicit FVP delivery"
+        },
+        "epsm_rc": {
+          "available": false,
+          "reason": "Requires explicit FVP delivery"
+        }
+      }
+    },
+    {
+      "name": "fvp_heat_kwh",
+      "resolution": "annual",
+      "label": "Exhaust-air heat pump heat",
+      "description": "Heat the exhaust-air heat pump delivers to space heating and hot water.",
+      "unit": "kWh",
+      "engines": {
+        "energyplus": {
+          "available": false,
+          "reason": "Requires explicit FVP delivery"
+        },
+        "epsm_rc": {
+          "available": false,
+          "reason": "Requires explicit FVP delivery"
+        }
+      }
+    },
+    {
+      "name": "fvp_electricity_kwh",
+      "resolution": "hourly",
+      "label": "Exhaust-air heat pump electricity",
+      "description": "Electricity used by the exhaust-air heat pump's compressor.",
+      "unit": "kWh",
+      "engines": {
+        "energyplus": {
+          "available": false,
+          "reason": "Requires explicit FVP delivery"
+        },
+        "epsm_rc": {
+          "available": false,
+          "reason": "Requires explicit FVP delivery"
+        }
+      }
+    },
+    {
+      "name": "fvp_electricity_kwh",
+      "resolution": "annual",
+      "label": "Exhaust-air heat pump electricity",
+      "description": "Electricity used by the exhaust-air heat pump's compressor.",
+      "unit": "kWh",
+      "engines": {
+        "energyplus": {
+          "available": false,
+          "reason": "Requires explicit FVP delivery"
+        },
+        "epsm_rc": {
+          "available": false,
+          "reason": "Requires explicit FVP delivery"
+        }
+      }
+    },
+    {
+      "name": "backup_input_kwh",
+      "resolution": "hourly",
+      "label": "Backup heater energy",
+      "description": "Energy bought for the backup heater that covers what the exhaust-air heat pump cannot.",
+      "unit": "kWh",
+      "engines": {
+        "energyplus": {
+          "available": false,
+          "reason": "Requires explicit FVP delivery"
+        },
+        "epsm_rc": {
+          "available": false,
+          "reason": "Requires explicit FVP delivery"
+        }
+      }
+    },
+    {
+      "name": "backup_input_kwh",
+      "resolution": "annual",
+      "label": "Backup heater energy",
+      "description": "Energy bought for the backup heater that covers what the exhaust-air heat pump cannot.",
+      "unit": "kWh",
+      "engines": {
+        "energyplus": {
+          "available": false,
+          "reason": "Requires explicit FVP delivery"
+        },
+        "epsm_rc": {
+          "available": false,
+          "reason": "Requires explicit FVP delivery"
+        }
+      }
+    },
+    {
+      "name": "fvp_extracted_heat_kwh",
+      "resolution": "hourly",
+      "label": "Heat recovered from exhaust air",
+      "description": "Heat the exhaust-air heat pump extracts from the outgoing ventilation air.",
+      "unit": "kWh",
+      "engines": {
+        "energyplus": {
+          "available": false,
+          "reason": "Requires explicit FVP delivery"
+        },
+        "epsm_rc": {
+          "available": false,
+          "reason": "Requires explicit FVP delivery"
+        }
+      }
+    },
+    {
+      "name": "fvp_extracted_heat_kwh",
+      "resolution": "annual",
+      "label": "Heat recovered from exhaust air",
+      "description": "Heat the exhaust-air heat pump extracts from the outgoing ventilation air.",
+      "unit": "kWh",
+      "engines": {
+        "energyplus": {
+          "available": false,
+          "reason": "Requires explicit FVP delivery"
+        },
+        "epsm_rc": {
+          "available": false,
+          "reason": "Requires explicit FVP delivery"
+        }
+      }
+    },
+    {
+      "name": "pv_generation_kwh",
+      "resolution": "hourly",
+      "label": "Solar electricity generation",
+      "description": "Electricity produced by the building's declared PV systems.",
+      "unit": "kWh",
+      "engines": {
+        "energyplus": {
+          "available": false,
+          "reason": "Requires a declared PV system"
+        },
+        "epsm_rc": {
+          "available": false,
+          "reason": "Requires a declared PV system"
+        }
+      }
+    },
+    {
+      "name": "pv_generation_kwh",
+      "resolution": "annual",
+      "label": "Solar electricity generation",
+      "description": "Electricity produced by the building's declared PV systems.",
+      "unit": "kWh",
+      "engines": {
+        "energyplus": {
+          "available": false,
+          "reason": "Requires a declared PV system"
+        },
+        "epsm_rc": {
+          "available": false,
+          "reason": "Requires a declared PV system"
+        }
+      }
+    },
+    {
+      "name": "delivered_energy",
+      "resolution": "hourly",
+      "label": "Delivered energy by carrier",
+      "description": "Energy bought from each carrier (district heating, electricity, fuel), with PV used on site netted hour by hour.",
+      "unit": "kWh",
+      "derived": true,
+      "engines": {
+        "energyplus": {
+          "available": false,
+          "reason": "Requires explicit heating or FVP delivery"
+        },
+        "epsm_rc": {
+          "available": false,
+          "reason": "Requires explicit heating or FVP delivery"
+        }
+      }
+    },
+    {
+      "name": "delivered_energy",
+      "resolution": "annual",
+      "label": "Delivered energy by carrier",
+      "description": "Energy bought from each carrier (district heating, electricity, fuel), with PV used on site netted hour by hour.",
+      "unit": "kWh",
+      "derived": true,
+      "engines": {
+        "energyplus": {
+          "available": false,
+          "reason": "Requires explicit heating or FVP delivery"
+        },
+        "epsm_rc": {
+          "available": false,
+          "reason": "Requires explicit heating or FVP delivery"
+        }
+      }
+    }
+  ]
+}

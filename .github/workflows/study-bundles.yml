@@ -1,5 +1,6 @@
 name: Study bundles
-# Checks the bundles Studio writes against the EPSM packages the worker runs.
+# Checks the bundles Studio writes, and the output catalogue it reads, against
+# the EPSM packages the worker runs.
 # Runs only when the study code, the checker or the package pins change.
 'on':
   pull_request:
@@ -10,6 +11,7 @@ name: Study bundles
     - frontend/src/study/**
     - frontend/src/test/study-bundle-samples.test.ts
     - scripts/check_study_bundles.py
+    - scripts/export_output_catalogue.py
     - worker/epsm-packages.json
     - .github/workflows/study-bundles.yml
   workflow_dispatch: null
@@ -59,3 +61,7 @@ jobs:
         python -m pip install -r requirements.txt
     - name: Check the bundles
       run: python scripts/check_study_bundles.py "$RUNNER_TEMP"/bundles/*.json
+    # epsm_rc is not installed here (it builds from Rust), so this checks the
+    # EnergyPlus part of the catalogue; the RC part is written with the pins.
+    - name: Check the output catalogue against Core
+      run: python scripts/export_output_catalogue.py --check

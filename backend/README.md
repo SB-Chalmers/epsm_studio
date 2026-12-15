@@ -82,7 +82,9 @@ directory, then each case runs in its own process with a time limit.
 The worker image installs the EPSM packages pinned in
 `worker/epsm-packages.json`: dev revisions tested together for Studio's drawn
 buildings (the file's comment says which). All of those repositories are
-public, so the build needs no token.
+public, so the build needs no token. When you change a pin, install the pinned
+packages and run `scripts/export_output_catalogue.py`, so the Outputs step
+matches what the worker can record.
 
 ## Configuration
 
