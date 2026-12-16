@@ -17,7 +17,7 @@ function run(status: Run['status'], extra: Partial<Run> = {}): Run {
 
 vi.mock('../data/client', () => ({ studioClient: { getProject: async (id: string) => ({ id, buildings: [{ id: 'b1', name: 'Landala 01' }], location: [11.97, 57.7] }) }, studioDrafts: {}, serverMode: true }));
 const readiness = vi.hoisted(() => ({ needs: [] as { step: string; text: string }[] }));
-vi.mock('../study/readiness', () => ({ studyNeeds: () => readiness.needs }));
+vi.mock('../study/readiness', () => ({ studyNeeds: () => readiness.needs, caseLimitProblem: () => '', VERA_GUIDE_URL: 'https://example.org/vera' }));
 vi.mock('../study/studyStore', () => ({ studyStore: { get: async () => study, save: async (value: unknown) => value } }));
 vi.mock('../data/runs', async importOriginal => {
   const original = await importOriginal<typeof import('../data/runs')>();

@@ -19,7 +19,7 @@ const { memory, storage } = vi.hoisted(() => {
   return { memory, storage };
 });
 const studio = vi.hoisted(() => ({ projects: [] as { id: string; name: string }[] }));
-vi.mock('../state/StudioContext', () => ({ useStudio: () => studio }));
+vi.mock('../state/StudioContext', () => ({ useStudio: () => studio, useAccount: () => null }));
 const client = vi.hoisted(() => ({ buildings: [] as unknown[] }));
 vi.mock('../data/client', () => ({ studioClient: { getProject: async (id: string) => ({ id, buildings: client.buildings, location: [11.97, 57.7] }) }, studioDrafts: {}, serverMode: false }));
 vi.mock('../study/studyStore', async () => {

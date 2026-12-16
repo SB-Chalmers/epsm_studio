@@ -35,8 +35,15 @@ class CaseOutcome:
     message: str = ""
 
 
-def too_many_cases(total: int) -> str:
-    return f"This study has {total} cases. Studio runs at most {settings.STUDIO_MAX_CASES_PER_RUN} in one run."
+VERA_GUIDE_URL = "https://github.com/SB-Chalmers/epsm_studio/blob/main/docs/vera-guide.md"
+
+
+def too_many_cases(total: int, limit: int) -> str:
+    return (
+        f"This study has {total} cases. Studio runs at most {limit} in one run. "
+        "Run fewer buildings, versions or engines at a time, ask your teacher for a higher limit, "
+        f"or run the study on Vera: {VERA_GUIDE_URL}"
+    )
 
 
 @dataclass(frozen=True)
@@ -86,7 +93,7 @@ class Progress:
 
 
 class Engine(Protocol):
-    def prepare(self, document: dict[str, Any], directory: Path) -> int:
+    def prepare(self, document: dict[str, Any], directory: Path, *, max_cases: int) -> int:
         """Freeze the study's cases in ``directory`` and return how many there are."""
 
     def pending(self, directory: Path, *, retry_failed: bool) -> list[int]:
@@ -106,7 +113,7 @@ class Engine(Protocol):
 class EpsmWorkflowsEngine:
     """Runs a study document through epsm_workflows' prepared execution."""
 
-    def prepare(self, document: dict[str, Any], directory: Path) -> int:
+    def prepare(self, document: dict[str, Any], directory: Path, *, max_cases: int) -> int:
         from epsm_workflows import WorkflowSpec
 
         directory.mkdir(parents=True, exist_ok=True)
@@ -139,8 +146,8 @@ class EpsmWorkflowsEngine:
                 raise NotReady(f"The study could not be read: {error}") from error
         estimate = variants * max(len(workflow.get("subjects") or []), 1) * max(len(workflow.get("weather") or []), 1)
         estimate *= max(len(workflow.get("engines") or []), 1)
-        if estimate > settings.STUDIO_MAX_CASES_PER_RUN:
-            raise NotReady(too_many_cases(estimate))
+        if estimate > max_cases:
+            raise NotReady(too_many_cases(estimate, max_cases))
         try:
             # Turns drawn buildings into Core buildings and fetches the chosen
             # SMHI weather with smhi2epw, into this run's own directory.

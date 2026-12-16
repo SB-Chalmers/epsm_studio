@@ -16,7 +16,7 @@ const { memory, storage } = vi.hoisted(() => {
   return { memory, storage };
 });
 const studio = vi.hoisted(() => ({ account: { id: 'a', name: 'Alex Lind', initials: 'AL', email: '' }, projects: [] as Project[] }));
-vi.mock('../state/StudioContext', () => ({ useStudio: () => studio }));
+vi.mock('../state/StudioContext', () => ({ useStudio: () => studio, useAccount: () => null }));
 vi.mock('../data/client', () => ({ studioClient: {}, studioDrafts: storage }));
 vi.mock('../study/studyStore', async () => {
   const { createStudyStore: create } = await import('../study/store');

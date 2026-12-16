@@ -108,6 +108,28 @@ that `deploy.sh` took before it (below), and then deploy the previous images.
 The worker image needs outbound HTTPS to the SMHI and Open-Meteo hosts listed
 in the [backend README](../../backend/README.md) for study weather.
 
+## Run limits
+
+A run may hold at most `STUDIO_MAX_CASES_PER_RUN` cases (default 200). A
+study above that is refused before any case is prepared; the Run step says so
+and links the [Vera guide](../vera-guide.md), which runs any size of study on
+Chalmers' cluster.
+
+To raise the limit for everyone, set `STUDIO_MAX_CASES_PER_RUN` in the env file
+and run `deploy/deploy.sh` again. To raise it for one person, such as a teacher
+or a researcher, run `manage.py run_limit` in the backend container. The person
+must have signed in once; name them by email, user name or sign-in identity:
+
+```sh
+c() { docker compose -p studio-production --env-file /etc/studio/production.env -f deploy/compose.yml "$@"; }
+c exec backend python manage.py run_limit                                  # who has their own limit
+c exec backend python manage.py run_limit teacher@chalmers.se --set 1000   # one or more accounts
+c exec backend python manage.py run_limit teacher@chalmers.se --default    # back to the default
+```
+
+A higher limit takes the same worker time: runs take turns, so one large run
+doesn't hold up a class, but the class's results wait for the total.
+
 ## Backups
 
 ```sh

@@ -36,7 +36,7 @@ Run `npm test` and `npm run build` from `frontend/` to check the application.
 
 ## Documentation
 
-- [Student guide](docs/student-guide.md) and [teacher guide](docs/teacher-guide.md)
+- [Student guide](docs/student-guide.md) and [teacher guide](docs/teacher-guide.md), and [running a large study on Vera](docs/vera-guide.md)
 - [How Studio works](docs/architecture.md)
 - [Frontend setup and checks](frontend/README.md)
 - [Backend, API and workers](backend/README.md)
