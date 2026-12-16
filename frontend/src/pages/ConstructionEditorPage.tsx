@@ -14,6 +14,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Save } from 'lucide-react';
 import { Loading, Notice, NumberField, PageHeading } from '../components/UI';
+import { LayerSection } from '../components/LayerSection';
 import { AUTHORING_UNAVAILABLE, constructionClient, type CheckedConstruction, type LayerEdit, type LayerRow } from '../data/constructions';
 import { BUILDING_PARTS, loadDataCatalogue, type DataCatalogueExport } from '../data/epsmData';
 import type { CatalogueItem } from '../domain/types';
@@ -92,6 +93,10 @@ export function ConstructionEditorPage() {
       </div>}
       {bases.length === 1 && <p className="pc-help">Copied from the constructions of {chosen.label}. The other building parts stay as this building type has them.</p>}
 
+      {checked && <div className="construction-preview">
+        <LayerSection layers={checked.layers.map(row => ({ name: row.name, thickness: row.thicknessM, materials: row.materials.map(m => ({ id: m.id, name: m.name, fraction: m.fraction })) }))} role={source.role} sideConvention={source.sideConvention} label={`your ${part.toLowerCase()}`}/>
+        {source.layers && <details><summary>Compare with the copied construction</summary><LayerSection layers={source.layers} role={source.role} sideConvention={source.sideConvention} label={`the copied ${part.toLowerCase()}`}/></details>}
+      </div>}
       <fieldset className="study-options">
         <legend>Layers, from the outside or upper side in</legend>
         {(checked?.layers ?? []).map(row => <LayerFields key={key(row)} row={row} edit={edits[key(row)]} materials={materials} onChange={patch => change(row, patch)}/>)}
