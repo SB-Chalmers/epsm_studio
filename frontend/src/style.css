@@ -65,6 +65,30 @@ html,body,#root{margin:0;min-height:100%;background:#fbfbf9}body{min-width:320px
 .epsm-pocket-cad .reference-sources li{margin:6px 0}
 @media(max-width:640px){.epsm-pocket-cad .reference-properties>div{flex-direction:column;gap:4px}.epsm-pocket-cad .reference-properties dt{flex:none}.epsm-pocket-cad .reference-dataset .monthly{display:block;overflow-x:auto}}
 .epsm-pocket-cad .teaching-example h2{font-size:18px;letter-spacing:-.03em}.epsm-pocket-cad .teaching-example p:not(.eyebrow){font-size:13px;color:var(--epsm-color-muted);line-height:1.7;max-width:730px;margin:8px 0 16px}
+/* Operating schedules (pages/OperatingSchedules.tsx) */
+.epsm-pocket-cad .operating-schedules{margin-top:22px;max-width:900px}.epsm-pocket-cad .operating-schedules h3{font-size:14px;margin:26px 0 8px}
+.epsm-pocket-cad .programme-picker{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}
+.epsm-pocket-cad .programme-option{display:flex;align-items:center;gap:10px;padding:14px;border:1px solid var(--epsm-color-divider);background:#fff;font-size:12px;cursor:pointer;color:var(--epsm-color-text);text-align:left}
+.epsm-pocket-cad .programme-option:hover{border-color:var(--epsm-color-border)}.epsm-pocket-cad .programme-option.is-selected{border-color:var(--epsm-color-text);background:#f1f2ec;font-weight:550}
+.epsm-pocket-cad .schedule-values{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:16px 0}
+.epsm-pocket-cad .schedule-values>div{background:#f3f4ef;padding:12px 14px}.epsm-pocket-cad .schedule-values dt{font-size:10px;color:var(--epsm-color-muted)}.epsm-pocket-cad .schedule-values dd{margin:6px 0 0;font-size:18px;font-weight:500;letter-spacing:-.02em}.epsm-pocket-cad .schedule-values dd small{font-size:10px;font-weight:400;color:var(--epsm-color-muted)}
+.epsm-pocket-cad .schedule-controls{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-top:18px}
+.epsm-pocket-cad .chart-legend{display:flex;flex-wrap:wrap;gap:6px}.epsm-pocket-cad .legend-toggle{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--epsm-color-divider);background:#fff;padding:5px 9px;font-size:11px;cursor:pointer;color:var(--epsm-color-text)}
+.epsm-pocket-cad .legend-toggle[aria-pressed=false]{opacity:.45;text-decoration:line-through}
+.epsm-pocket-cad .legend-toggle i,.epsm-pocket-cad .chart-tooltip i{display:inline-block;width:10px;height:3px;border-radius:2px}
+.epsm-pocket-cad .day-tabs{margin:0}
+.epsm-pocket-cad .schedule-day svg{display:block;width:100%;height:auto}.epsm-pocket-cad .chart-grid{stroke:#e3e5de;stroke-width:1}.epsm-pocket-cad .chart-axis{font-size:9px;fill:var(--epsm-color-muted);font-family:var(--epsm-font-mono)}
+.epsm-pocket-cad .chart-hover-band{fill:#272b2b10}
+.epsm-pocket-cad .chart-tooltip{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:11px;min-height:22px;margin:6px 0}.epsm-pocket-cad .chart-tooltip span{display:inline-flex;align-items:center;gap:5px}
+.epsm-pocket-cad .schedule-week{font-size:10px}.epsm-pocket-cad .week-days,.epsm-pocket-cad .week-strip{display:grid;grid-template-columns:110px minmax(0,1fr);align-items:center;gap:8px}
+.epsm-pocket-cad .week-days{grid-template-columns:110px repeat(7,minmax(0,1fr));color:var(--epsm-color-muted);margin-bottom:4px}
+.epsm-pocket-cad .week-strip{margin:3px 0}.epsm-pocket-cad .week-label{color:var(--epsm-color-muted)}
+.epsm-pocket-cad .week-cells{display:grid;grid-template-columns:repeat(168,1fr);height:22px;background:#fff;border:1px solid var(--epsm-color-divider)}
+.epsm-pocket-cad .week-cells span:nth-child(24n){box-shadow:1px 0 0 #fff}
+.epsm-pocket-cad .schedule-months{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}.epsm-pocket-cad .schedule-months figure{margin:0}.epsm-pocket-cad .schedule-months figcaption{font-size:11px;margin-bottom:4px}.epsm-pocket-cad .schedule-months svg{width:100%;height:auto}
+.epsm-pocket-cad .schedule-table summary{font-size:11px;cursor:pointer;color:var(--epsm-color-muted);margin-top:14px}
+@media(max-width:700px){.epsm-pocket-cad .programme-picker{grid-template-columns:repeat(2,minmax(0,1fr))}.epsm-pocket-cad .week-strip,.epsm-pocket-cad .week-days{grid-template-columns:70px minmax(0,1fr)}.epsm-pocket-cad .week-days{grid-template-columns:70px repeat(7,minmax(0,1fr))}}
+.epsm-pocket-cad .schedule-day{max-width:760px}
 /* Construction cross-sections (components/LayerSection.tsx) */
 .epsm-pocket-cad .layer-section{margin:12px 0 6px}.epsm-pocket-cad .layer-section svg{display:block;width:100%;height:auto;overflow:visible}
 .epsm-pocket-cad .layer-section .section-side{font-size:9px;letter-spacing:.14em;fill:var(--epsm-color-muted);font-family:var(--epsm-font-mono)}

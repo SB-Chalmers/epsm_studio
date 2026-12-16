@@ -4,6 +4,12 @@
 
 Studio now saves work on a server and runs studies with the EPSM packages.
 
+- **Operating schedules.** A new Material Database view draws how people,
+  equipment, lighting, hot water and ventilation run through a day, a week
+  and a year for a multi-family building, a single-family house, an office and
+  a school, with the values they scale. The hours are EPSM Core's own, written
+  from the pinned packages by `scripts/export_operating_schedules.py` and
+  checked in CI (#192).
 - **Drawn constructions and building types.** In the Material Database every
   construction is drawn as a cross-section to scale, hatched by material:
   hover over a layer to read it, click it to open its material. Each building
