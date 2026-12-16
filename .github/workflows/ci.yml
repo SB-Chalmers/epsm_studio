@@ -11,13 +11,16 @@ permissions:
   contents: read
 
 jobs:
-  notebook-assets:
+  catalogue:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Verify pinned Data catalogue offline
+        working-directory: frontend
+        run: python3 scripts/export-data-catalogue.py --check
       - name: Preserve original training integration assets
         working-directory: frontend
         run: python3 scripts/test_notebook_building_contract.py

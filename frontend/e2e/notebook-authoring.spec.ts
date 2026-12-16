@@ -23,6 +23,19 @@ test('fixed assessment skips irrelevant authoring and keeps delivery destination
  await start(page,'Assess',/^Fixed assessment /);await expect(page.getByText('Studio server',{exact:true})).toHaveCount(0);await chapter(page,'Review').click();await expect(page.getByRole('button',{name:'Accept authoring review'})).toBeEnabled();await page.getByRole('button',{name:'Accept authoring review'}).click();await expect(page.getByRole('heading',{name:'Studio server',exact:true})).toBeVisible();
 });
 
+test('fixed assessment continues through optional chapters in order and supplied weather applies without blocking review',async({page})=>{
+ await start(page,'Assess',/^Fixed assessment /);const go=async(label:RegExp,url:RegExp)=>{await page.getByRole('button',{name:label}).click();await expect(page).toHaveURL(url);};
+ await go(/^Continue$/,/\/buildings$/);
+ await expect(page.getByRole('button',{name:'Skip to Conditions',exact:true})).toBeVisible();
+ await go(/^Continue to Inputs & changes \(optional\)/,/\/inputs$/);
+ await go(/^Continue to Experiment design \(optional\)/,/\/design$/);
+ await go(/^Continue$/,/\/conditions$/);
+ const stations=page.getByRole('group',{name:'Weather locations',exact:true});await stations.getByRole('checkbox',{name:/Select location Stockholm/}).check();
+ await expect(page.getByText(/Weather edits retained/)).toHaveCount(0);await expect(page.locator('.nb-save')).toContainText('Saved in this browser');
+ await go(/^Continue$/,/\/outputs$/);await go(/^Continue$/,/\/review$/);
+ await expect(page.getByText(/unfinished weather selection edits/)).toHaveCount(0);await expect(page.getByRole('button',{name:'Accept authoring review'})).toBeEnabled();
+});
+
 test('paired weather comparisons keep physical inputs fixed without forcing a baseline',async({page})=>{
  await start(page,'Compare',/^Compare weather /);await chapter(page,'Inputs & changes').click();await page.getByRole('button',{name:'Add input',exact:true}).click();await page.locator('.nb-discovery').getByRole('button',{name:/^Footprint area/}).click();
  await expect(page.getByRole('button',{name:'Fixed',exact:true})).toBeEnabled();await expect(page.getByRole('button',{name:'Compare choices',exact:true})).toBeDisabled();await expect(page.getByRole('button',{name:'Vary a range',exact:true})).toBeDisabled();

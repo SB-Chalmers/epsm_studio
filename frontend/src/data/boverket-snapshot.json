@@ -1,0 +1,101 @@
+{
+  "publisher": "Boverket, Sweden",
+  "datasetVersion": "02.07.000",
+  "publishedDate": "2026-01-21T07:03:11Z",
+  "sourceUrl": "https://api.boverket.se/klimatdatabas/api/Klimat/v2/GetAllResources/02.07.000/en/json",
+  "retrieved": "2026-09-17",
+  "dataRevision": "bc8449402b9e0dbe0ea85ff76c954cf36d209f86",
+  "dataPath": "src/epsm_data/datasets/layered/boverket.json",
+  "sha256": "89b40b1a8b34c900161fc7bf8e7a70466026b3d0826499a0cc8688577ae4786b",
+  "note": "Numeric subset from the pinned epsm_data Boverket snapshot. Factors retain Boverket attribution and units. Modern generic manufacturing proxies, not historical emissions. Studio quantities and product-family assignments are illustrative. A5.1 is installation waste, not complete A5. No biogenic timing or full lifecycle total is inferred.",
+  "resources": {
+    "mat-render": {
+      "resourceId": "6000000091",
+      "name": "Masonry mortar and plastering type B (CS III)",
+      "dataMaterialId": "epsm:mf_se02_existing:plaster",
+      "datasetVersion": "02.07.000",
+      "indicator": "GWP-GHG AR4",
+      "unit": "kg CO₂e/kg",
+      "mapping": "Illustrative generic-family match",
+      "referenceDensity": 1600,
+      "factors": {
+        "typical": {
+          "A1A3": 0.167,
+          "A4": 0.045,
+          "A5.1": 0.0127
+        },
+        "conservative": {
+          "A1A3": 0.209,
+          "A4": 0.045,
+          "A5.1": 0.0127
+        }
+      }
+    },
+    "mat-mineral-wool": {
+      "resourceId": "6000000123",
+      "name": "Stone wool, batts and rolls",
+      "dataMaterialId": "epsm:mf_se02_existing:mineral_wool",
+      "datasetVersion": "02.07.000",
+      "indicator": "GWP-GHG AR4",
+      "unit": "kg CO₂e/kg",
+      "mapping": "Illustrative generic-family match",
+      "referenceDensity": 29,
+      "factors": {
+        "typical": {
+          "A1A3": 1.28,
+          "A4": 0.045,
+          "A5.1": 0.115
+        },
+        "conservative": {
+          "A1A3": 1.6,
+          "A4": 0.045,
+          "A5.1": 0.115
+        }
+      }
+    },
+    "mat-concrete": {
+      "resourceId": "6000000029",
+      "name": "Ready-mix made concrete, buildings C25/30",
+      "dataMaterialId": "epsm:mf_se02_existing:concrete",
+      "datasetVersion": "02.07.000",
+      "indicator": "GWP-GHG AR4",
+      "unit": "kg CO₂e/kg",
+      "mapping": "Illustrative generic-family match",
+      "referenceDensity": 2350,
+      "factors": {
+        "typical": {
+          "A1A3": 0.103,
+          "A4": 0.00472,
+          "A5.1": 0.004
+        },
+        "conservative": {
+          "A1A3": 0.129,
+          "A4": 0.00472,
+          "A5.1": 0.004
+        }
+      }
+    },
+    "mat-timber": {
+      "resourceId": "6000000007",
+      "name": "Sawn timber, u 16 %, coniferous",
+      "dataMaterialId": "epsm:mf_se02_existing:wooden_stud",
+      "datasetVersion": "02.07.000",
+      "indicator": "GWP-GHG AR4",
+      "unit": "kg CO₂e/kg",
+      "mapping": "Illustrative generic-family match",
+      "referenceDensity": 455,
+      "factors": {
+        "typical": {
+          "A1A3": 0.064,
+          "A4": 0.0225,
+          "A5.1": 0.0103
+        },
+        "conservative": {
+          "A1A3": 0.08,
+          "A4": 0.0225,
+          "A5.1": 0.0103
+        }
+      }
+    }
+  }
+}

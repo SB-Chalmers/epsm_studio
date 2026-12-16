@@ -54,17 +54,17 @@ describe('Conditions weather discovery', () => {
     expect(climateScenarioLabel('rcp85')).toBe('RCP8.5');
   });
 
-  it('applies known supplied source requests atomically while preserving other pending edits', async () => {
+  it('applies a supplied weather choice at once while preserving other pending edits', async () => {
     const user = userEvent.setup(), initial = baseStudy();
     initial.editor.buffers.other = { text: 'unfinished', source: 'input', label: 'Other edit', chapter: 'inputs' };
     const { state } = show(initial);
     await screen.findByRole('figure', { name: 'Weather station map' });
     const list = screen.getByRole('group', { name: 'Weather locations' });
     await user.click(within(list).getByRole('checkbox', { name: /Malmö/ }));
-    expect(applied).not.toHaveBeenCalled();
-    expect(readWeatherSelection(state.study.editor.buffers[WEATHER_BUFFER].text).supplied).not.toContain('malmo-tmy');
-    await user.click(screen.getByRole('button', { name: 'Apply supplied weather selection' }));
+    expect(applied).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('button', { name: 'Apply supplied weather selection' })).toBeNull();
     expect(state.study.spec.workflow.weather).toHaveLength(4);
+    expect(notebookFormDiagnostics(state.study).some(issue => issue.chapter === 'conditions' && issue.severity === 'error')).toBe(false);
     expect(state.study.editor.buffers[WEATHER_BUFFER]).toBeUndefined();
     expect(state.study.editor.buffers.other.text).toBe('unfinished');
     expect(state.study.spec.workflow.engine_settings).toEqual(initial.spec.workflow.engine_settings);
@@ -102,9 +102,9 @@ describe('Conditions weather discovery', () => {
     expect(readWeatherSelection(state.study.editor.buffers[WEATHER_BUFFER].text).files['onebuilding:one-got']).toHaveLength(2);
     for (const link of screen.getAllByRole('link', { name: /Inspect source archive/ })) expect(link.getAttribute('href')).toMatch(/^https:\/\/climate.onebuilding.org\//);
     await user.click(screen.getByRole('button', { name: /Supplied EPWs Original teaching/ }));
-    await user.click(screen.getByRole('button', { name: 'Apply supplied weather selection' }));
+    await user.click(within(screen.getByRole('group', { name: 'Weather locations' })).getByRole('checkbox', { name: /Malmö/ }));
     expect(readWeatherSelection(state.study.editor.buffers[WEATHER_BUFFER].text).locations).toHaveLength(2);
-    expect(state.study.spec.workflow.weather).toHaveLength(5);
+    expect(state.study.spec.workflow.weather).toHaveLength(4);
     expect(state.study.spec.workflow.baseline).toBe(false);
   });
 
@@ -141,7 +141,7 @@ describe('Conditions weather discovery', () => {
   it('keeps supplied weather usable when catalogue metadata is unavailable', async () => {
     vi.mocked(loadWeatherCatalogue).mockRejectedValue(new Error('The provider catalogue snapshot is unavailable. Supplied weather remains usable.'));
     const user = userEvent.setup(); show();
-    expect(screen.getByRole('button', { name: 'Apply supplied weather selection' })).toBeEnabled();
+    expect(screen.getByRole('checkbox', { name: /Supplied TMYx/ })).toBeEnabled();
     await user.click(screen.getByRole('button', { name: /OneBuilding Typical meteorological/ }));
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('snapshot is unavailable'));
     expect(screen.queryByRole('figure', { name: 'Weather station map' })).toBeNull();
@@ -166,17 +166,24 @@ describe('Conditions weather discovery', () => {
     expect(JSON.stringify(state.study.spec)).toBe(original);
   });
 
-  it('stages an empty supplied selection without deleting any assigned owner requests', async () => {
-    const user = userEvent.setup(), { state, unmount } = show();
+  it('keeps at least one supplied weather file assigned instead of staging an empty selection', async () => {
+    const user = userEvent.setup(), { state } = show();
     await user.click(screen.getByRole('button', { name: 'Unselect all in this view' }));
     expect(state.study.spec.workflow.weather).toHaveLength(5);
-    expect(readWeatherSelection(state.study.editor.buffers[WEATHER_BUFFER].text).supplied).toEqual([]);
-    expect(screen.getByRole('button', { name: 'Apply supplied weather selection' })).toBeDisabled();
-    const recovered = structuredClone(state.study); unmount(); show(recovered);
-    expect(screen.getByRole('button', { name: 'Apply supplied weather selection' })).toBeDisabled();
-    await user.click(screen.getByRole('button', { name: 'Clear all pending weather choices' }));
-    expect(screen.getByRole('button', { name: 'Apply supplied weather selection' })).toBeEnabled();
+    expect(state.study.editor.buffers[WEATHER_BUFFER]).toBeUndefined();
+    expect(screen.getByRole('alert')).toHaveTextContent('Keep at least one weather file assigned');
     expect(applied).not.toHaveBeenCalled();
+  });
+
+  it('lets an earlier unapplied supplied selection be applied so the review is no longer blocked', async () => {
+    const user = userEvent.setup(), initial = baseStudy();
+    initial.editor.buffers[WEATHER_BUFFER] = { source: 'weather-catalogue-selection', label: 'Weather', chapter: 'conditions', text: JSON.stringify({ format: 'epsm-studio-weather-selection/1', supplied: ['malmo-tmy'], locations: [], files: {}, years: {}, future: { enabled: false, family: 'ssp', scenarios: [], periods: [2050], retainBaseline: true } }) };
+    expect(notebookFormDiagnostics(initial).some(issue => issue.code === 'unfinished_inputs')).toBe(true);
+    const { state } = show(initial);
+    await user.click(screen.getByRole('button', { name: 'Apply supplied weather selection' }));
+    expect(state.study.spec.workflow.weather).toHaveLength(1);
+    expect(state.study.editor.buffers[WEATHER_BUFFER]).toBeUndefined();
+    expect(notebookFormDiagnostics(state.study).some(issue => issue.code === 'unfinished_inputs')).toBe(false);
   });
 
   it('preserves readable pending station and dataset labels without a catalogue service', async () => {

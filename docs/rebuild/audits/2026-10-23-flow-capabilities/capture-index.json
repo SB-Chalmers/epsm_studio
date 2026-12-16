@@ -1,0 +1,109 @@
+{
+  "date": "2026-10-23",
+  "source": "current local working tree",
+  "screenshots": [
+    "01-login.png",
+    "02-home.png",
+    "03-project.png",
+    "04-recipes.png",
+    "05-question.png",
+    "06-buildings-unavailable.png",
+    "07-inputs.png",
+    "08-design.png",
+    "09-conditions.png",
+    "10-outputs.png",
+    "11-review.png",
+    "12-delivery.png",
+    "13-review-pending.png",
+    "14-delivery-pending-bypass.png",
+    "15-results-empty.png",
+    "16-results-verified.png",
+    "17-buildings-connected.png",
+    "18-roof.png",
+    "19-compare-presets.png",
+    "20-window-question.png",
+    "21-explore-presets.png",
+    "22-invalid-samples.png",
+    "23-samples-review.png"
+  ],
+  "primary_steps": [
+    {
+      "step": 1,
+      "title": "Sign in",
+      "health": "Needs clearer wording",
+      "capture": "01-login.png"
+    },
+    {
+      "step": 2,
+      "title": "Choose Assess / Compare / Explore",
+      "health": "Good foundation",
+      "capture": "02-home.png"
+    },
+    {
+      "step": 3,
+      "title": "Choose a project",
+      "health": "Healthy",
+      "capture": "03-project.png"
+    },
+    {
+      "step": 4,
+      "title": "Choose a recipe or preset",
+      "health": "Mixed",
+      "capture": "04-recipes.png"
+    },
+    {
+      "step": 5,
+      "title": "Record question and assumptions",
+      "health": "Healthy",
+      "capture": "05-question.png"
+    },
+    {
+      "step": 6,
+      "title": "Define buildings and reference",
+      "health": "Conditional",
+      "capture": "17-buildings-connected.png"
+    },
+    {
+      "step": 7,
+      "title": "Choose physical inputs",
+      "health": "Partial integration",
+      "capture": "07-inputs.png"
+    },
+    {
+      "step": 8,
+      "title": "Choose experiment design",
+      "health": "Needs correction",
+      "capture": "08-design.png"
+    },
+    {
+      "step": 9,
+      "title": "Assign conditions",
+      "health": "Blocked for catalogue choices",
+      "capture": "09-conditions.png"
+    },
+    {
+      "step": 10,
+      "title": "Request outputs and assessment",
+      "health": "Narrow",
+      "capture": "10-outputs.png"
+    },
+    {
+      "step": 11,
+      "title": "Review the authored setup",
+      "health": "Scientifically careful; state bug",
+      "capture": "11-review.png"
+    },
+    {
+      "step": 12,
+      "title": "Execute or export",
+      "health": "Prototype only",
+      "capture": "12-delivery.png"
+    },
+    {
+      "step": 13,
+      "title": "Inspect results and export evidence",
+      "health": "Strong provenance; missing return path",
+      "capture": "16-results-verified.png"
+    }
+  ]
+}

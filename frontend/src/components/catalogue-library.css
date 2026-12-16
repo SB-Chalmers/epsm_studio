@@ -1,0 +1,24 @@
+/* SPDX-License-Identifier: MIT */
+.epsm-pocket-cad .catalogue-library-intro{border:1px solid var(--epsm-color-divider);padding:18px 22px;background:#f3f4ee;margin:20px 0}
+.epsm-pocket-cad .catalogue-library-intro p{font-size:11px;line-height:1.8;margin:7px 0 0;color:var(--epsm-color-muted)}
+.epsm-pocket-cad .catalogue-library-intro strong{font-size:12px;font-weight:550}
+.epsm-pocket-cad .catalogue-library-controls{display:flex;align-items:end;gap:14px;flex-wrap:wrap;margin:24px 0 16px}
+.epsm-pocket-cad .catalogue-library-controls .pc-field{display:flex;flex-direction:column;gap:7px;min-width:155px}
+.epsm-pocket-cad .catalogue-library-controls .pc-field>span{font-size:10px;color:var(--epsm-color-muted)}
+.epsm-pocket-cad .catalogue-library-controls .search-field{min-width:210px;max-width:none}
+.epsm-pocket-cad .catalogue-library-controls .catalogue-variant-toggle{font-size:11px;display:flex;gap:8px;align-items:center;min-height:38px}
+.epsm-pocket-cad .catalogue-result-count{font-size:11px;color:var(--epsm-color-muted);margin:14px 0}
+.epsm-pocket-cad .catalogue-pagination{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:26px 0 8px;border-top:1px solid var(--epsm-color-divider);padding-top:18px;font-size:11px}
+.epsm-pocket-cad .catalogue-source-caption{font-size:10px;line-height:1.7;margin:12px 0;color:var(--epsm-color-muted)}
+.epsm-pocket-cad .catalogue-source-evidence{padding:13px 15px;background:#f4f5ef;border:1px solid var(--epsm-color-divider);font-size:11px;line-height:1.8}
+.epsm-pocket-cad .catalogue-source-evidence ul{padding-left:17px;margin:8px 0}
+.epsm-pocket-cad .catalogue-source-evidence p{font-size:11px;line-height:1.8;margin:8px 0}
+.epsm-pocket-cad .catalogue-source-evidence details{margin:12px 0}
+.epsm-pocket-cad .catalogue-source-thermal{margin:12px 0}
+.epsm-pocket-cad .catalogue-source-thermal>div{padding:12px 0;border-bottom:1px solid var(--epsm-color-divider)}
+.epsm-pocket-cad .catalogue-source-thermal dt{font-size:11px;font-weight:550;margin-bottom:6px}
+.epsm-pocket-cad .catalogue-source-thermal dd{margin:0;font-size:10px;line-height:1.8}
+.epsm-pocket-cad .catalogue-source-fingerprint{overflow-wrap:anywhere;font-size:10px;line-height:1.6}
+.epsm-pocket-cad .catalogue-source-qualifications{font-size:11px;line-height:1.8}
+.epsm-pocket-cad .catalogue-source-qualifications li+li{margin-top:8px}
+@media(max-width:640px){.epsm-pocket-cad .catalogue-library-controls{display:grid;grid-template-columns:1fr 1fr;align-items:stretch}.epsm-pocket-cad .catalogue-library-controls .search-field{grid-column:1/-1;min-width:0}.epsm-pocket-cad .catalogue-library-controls .pc-field{min-width:0}.epsm-pocket-cad .catalogue-library-controls .pc-input{width:100%}.epsm-pocket-cad .catalogue-library-intro{padding:16px}.epsm-pocket-cad .catalogue-pagination{flex-wrap:wrap}}

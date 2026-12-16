@@ -1,0 +1,22 @@
+/* SPDX-License-Identifier: MIT */
+.epsm-pocket-cad .archetype-spec-details { min-width: 0; scroll-margin-top: 110px; }
+.epsm-pocket-cad .catalogue-full-preview > .archetype-spec-details { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 24px; }
+.epsm-pocket-cad .catalogue-full-preview > .archetype-spec-details > p { grid-column: 1 / -1; margin: 0; }
+.epsm-pocket-cad .catalogue-full-preview > .archetype-spec-details > section { margin-top: 0; }
+.epsm-pocket-cad .archetype-spec-identity { margin: 0 0 14px; font: 11px/1.7 var(--epsm-font-mono, monospace); color: var(--epsm-color-muted); overflow-wrap: anywhere; }
+.epsm-pocket-cad .archetype-spec-values { margin: 0; font-size: 11px; line-height: 1.6; }
+.epsm-pocket-cad .archetype-spec-values > div { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--epsm-color-divider); }
+.epsm-pocket-cad .archetype-spec-values > div:last-child { border-bottom: 0; }
+.epsm-pocket-cad .archetype-spec-values dt { color: var(--epsm-color-muted); }
+.epsm-pocket-cad .archetype-spec-values dd { margin: 0; min-width: 0; overflow-wrap: anywhere; text-align: right; }
+.epsm-pocket-cad .archetype-spec-values > .archetype-spec-group { display: block; }
+.epsm-pocket-cad .archetype-spec-group > dt { font-weight: 550; color: var(--epsm-color-text); margin: 5px 0 6px; }
+.epsm-pocket-cad .archetype-spec-group > dd { padding-left: 12px; text-align: left; }
+.epsm-pocket-cad .archetype-spec-provenance { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--epsm-color-divider); font-size: 11px; line-height: 1.7; overflow-wrap: anywhere; }
+.epsm-pocket-cad .archetype-spec-provenance summary, .epsm-pocket-cad .archetype-spec-schedule summary, .epsm-pocket-cad .archetype-spec-sequence summary { cursor: pointer; }
+.epsm-pocket-cad .archetype-spec-provenance ul { margin: 6px 0; padding-left: 18px; }
+.epsm-pocket-cad .archetype-spec-schedule > .archetype-spec-values { margin-top: 8px; text-align: left; }
+.epsm-pocket-cad .archetype-spec-sequence ol { list-style: none; margin: 8px 0; padding: 0; max-height: 230px; overflow-y: auto; overscroll-behavior: contain; }
+.epsm-pocket-cad .archetype-spec-sequence li { display: flex; justify-content: space-between; gap: 16px; padding: 3px 6px; border-bottom: 1px solid var(--epsm-color-divider); }
+.epsm-pocket-cad .archetype-spec-sequence li > span:first-child { color: var(--epsm-color-muted); }
+@media(max-width: 640px) { .epsm-pocket-cad .catalogue-full-preview > .archetype-spec-details { grid-template-columns: minmax(0, 1fr); }.epsm-pocket-cad .archetype-spec-values > div { gap: 10px; } }

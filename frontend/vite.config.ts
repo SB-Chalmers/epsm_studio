@@ -19,6 +19,10 @@ export default defineConfig({
         'VIEWER-NOTICES.md': './node_modules/epsm_viewer/THIRD_PARTY_NOTICES.md',
         'THREE-LICENSE.txt': './node_modules/epsm_viewer/dist/standalone/THREE_LICENSE',
         'VIEWER-PROVENANCE.json': './vendor/epsm_viewer-0.1.0.provenance.json',
+        'BOVERKET-PROVENANCE.json': './src/data/boverket-snapshot.json',
+        'DATA-CATALOGUE-PROVENANCE.json': './vendor/epsm_data-catalogue/PROVENANCE.json',
+        'DATA-CATALOGUE-NOTICE.md': './vendor/epsm_data-catalogue/NOTICE.md',
+        'DATA-CATALOGUE-EXPORTER-LICENSE.txt': './vendor/epsm_data-catalogue/LICENSE-exporter.txt',
       };
       for (const [name, source] of Object.entries(notices)) this.emitFile({ type: 'asset', fileName: `licenses/${name}`, source: readFileSync(new URL(source, import.meta.url), 'utf8') });
     },

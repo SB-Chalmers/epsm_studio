@@ -101,10 +101,11 @@ test('OneBuilding source periods remain readable in summaries and supplied batch
   await expect(summary.getByText(/TMYx · 2011–2025/)).toContainText('2004–2018');
   await source(page, 'Supplied EPWs');
   await page.getByRole('button', { name: 'Unselect all in this view', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Apply supplied weather selection', exact: true })).toBeDisabled();
+  await expect(page.getByRole('alert')).toContainText('Keep at least one weather file assigned');
   await expect(summary.getByText('Malmö', { exact: true })).toBeVisible();
-  await page.getByRole('group', { name: 'Weather locations', exact: true }).getByRole('checkbox', { name: /Select location Gothenburg/ }).check();
-  await page.getByRole('button', { name: 'Apply supplied weather selection', exact: true }).click();
+  const stations = page.getByRole('group', { name: 'Weather locations', exact: true });
+  for (const name of [/Select location Malmö/, /Select location Ljungskile/, /Select location Stockholm/, /Select location Kiruna/]) await stations.getByRole('checkbox', { name }).uncheck();
+  await expect(stations.getByRole('checkbox', { name: /Select location Gothenburg/ })).toBeChecked();
   await expect(summary.getByText('Goteborg VG SWE', { exact: true })).toBeVisible();
   const workflow = await workflowDownload(page, info);
   const original = JSON.parse(await readFile(path.resolve('public/study-authoring/notebook/studies/training-pilot.workflow.json'), 'utf8'));
