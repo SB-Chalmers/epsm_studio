@@ -52,7 +52,7 @@ test('the student journey has no automatically detectable accessibility problems
   await page.goto('/materials?tab=construction');
   await page.getByLabel('Category').selectOption('External wall');
   await check(page, 'Material Database');
-  await page.locator('tbody .table-link').first().click();
+  await page.locator('.catalogue-card-button').first().click();
   await check(page, 'Construction details');
   await page.goto('/materials?tab=material&selected=' + encodeURIComponent('material:083e77ac66bad9d0'));
   await expect(page.getByRole('heading', { name: 'Climate data' })).toBeVisible();
