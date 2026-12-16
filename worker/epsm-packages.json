@@ -1,5 +1,5 @@
 {
-  "comment": "EPSM packages in the worker image: the dev heads of 15 Dec 2026, 23:10 UTC, tested together locally with EnergyPlus 24.2 and epsm_rc through the journey test. Update all of them together. They include epsm#219 (a period given as a number of years starts in 2027, so package studies without stages get replacement carbon, carbon total and global cost; studio#176) and the D13 rename WorkflowSpec.validate() -> check(cases=False) (studio#145). After a change, rerun scripts/export_output_catalogue.py, scripts/update_data_catalogue.py and scripts/update_municipalities.py.",
+  "comment": "EPSM packages in the worker image: the dev heads of 15 Dec 2026, 23:10 UTC, tested together locally with EnergyPlus 24.2 and epsm_rc through the journey test. Update all of them together. They include epsm#219 (a period given as a number of years starts in 2027, so package studies without stages get replacement carbon, carbon total and global cost; studio#176) and the D13 rename WorkflowSpec.validate() -> check(cases=False) (studio#145). After a change, rerun scripts/export_output_catalogue.py, scripts/update_data_catalogue.py, scripts/export_operating_schedules.py and scripts/update_municipalities.py.",
   "packages": {
     "epsm": "63e7cd3d7479eeef86256de8f362248e28ee1676",
     "epsm_data": "c969b71002710f10ac8a2224ad7e2acd3989fc4c",

@@ -52,6 +52,10 @@ choose **Save construction**. It now appears under **Your constructions**.
 
 ![The construction editor with the stone wool layer at 200 mm and the new U-value](assets/guide/03-construction.webp)
 
+The **Operating schedules** view draws how a building is used hour by hour:
+when people are home or at work, and how equipment, hot water and ventilation
+follow, for each kind of building. Point at an hour to read every schedule.
+
 The **Reference data** view of the Material Database shows the assumptions
 behind a run that are not materials: operating profiles (Sveby), ventilation
 and heating systems, the renovation cost model, service lives, end-of-life
