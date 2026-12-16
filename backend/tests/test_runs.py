@@ -259,8 +259,10 @@ def test_a_case_keeps_a_short_summary_of_what_it_changes():
             "envelope.construction_set": construction_set,
             "hvac.airflow.envelope_infiltration_l_s_m2": 0.8,
             "unknown.list": [1, 2],
+            "operation": {"occupancy_fraction": {"source": "Studio programme p-1", "values": [1.0] * 24}},
         }
     ) == {
+        "operation": {"programme_id": "p-1"},
         "envelope.construction_set": {"version_id": "c-1"},
         "hvac.airflow.envelope_infiltration_l_s_m2": 0.8,
         "unknown.list": None,

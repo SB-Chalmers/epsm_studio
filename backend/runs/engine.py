@@ -61,10 +61,16 @@ class CaseRecord:
 
 def parameter_summary(parameters: dict[str, Any]) -> dict[str, Any]:
     """Keep a case's input values short enough to store and show: a whole
-    construction set becomes the `version_id` of the construction it came from."""
+    construction set becomes the `version_id` of the construction it came from,
+    a whole operation the `programme_id` of the student's programme."""
+    from programmes.authoring import programme_id
+
     summary = {}
     for binding, value in parameters.items():
-        if isinstance(value, dict):
+        if isinstance(value, dict) and binding == "operation":
+            found = programme_id(value)
+            value = {"programme_id": found} if found else None
+        elif isinstance(value, dict):
             value = {"version_id": value["version_id"]} if isinstance(value.get("version_id"), str) else None
         elif not isinstance(value, (str, int, float, bool)) and value is not None:
             value = None

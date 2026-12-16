@@ -381,6 +381,10 @@ from constructions.api import router as constructions_router  # noqa: E402
 
 api.add_router("/constructions", constructions_router)
 
+from programmes.api import router as programmes_router  # noqa: E402
+
+api.add_router("/programmes", programmes_router)
+
 from footprints.api import router as footprints_router  # noqa: E402
 
 api.add_router("/footprints", footprints_router)

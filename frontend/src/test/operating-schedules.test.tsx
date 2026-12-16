@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 import { describe, expect, it } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { OperatingSchedules, SERIES_COLOURS, dayOf, describeSetpoint, drawnSeries, schedules } from '../pages/OperatingSchedules';
 
 const pins = (await import('../../../worker/epsm-packages.json')).default as { packages: Record<string, string> };
@@ -33,7 +34,7 @@ describe('operating schedules', () => {
   });
 
   it('switches use, day and schedules, and keeps a table of the hours', () => {
-    render(<OperatingSchedules/>);
+    render(<MemoryRouter><OperatingSchedules/></MemoryRouter>);
     fireEvent.click(screen.getByRole('radio', { name: 'Office' }));
     expect(screen.getByRole('radio', { name: 'Office' })).toHaveAttribute('aria-checked', 'true');
     expect(screen.getByText(/counts lighting in the equipment gain/)).toBeInTheDocument();
@@ -44,5 +45,6 @@ describe('operating schedules', () => {
     const table = screen.getByRole('table', { name: /Office, Sunday/ });
     expect(within(table).getAllByRole('row')).toHaveLength(25);
     expect(screen.getByText(/runs on the project's own calendar/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Copy and edit this programme/ })).toHaveAttribute('href', '/materials/programme?use=office');
   });
 });

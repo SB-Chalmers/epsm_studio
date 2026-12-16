@@ -13,6 +13,7 @@
  */
 import type { Json, JsonRecord, StudyDocument } from './document';
 import { chosenConstructions } from './constructions';
+import { chosenProgrammes } from './programmes';
 
 export type InputMode = 'versions' | 'ranges' | 'spread';
 
@@ -185,8 +186,9 @@ export function variantCount(document: StudyDocument): number {
   if (mode === 'versions') {
     const inputs = [...studyInputs(document).values()];
     const constructions = chosenConstructions(document).length;
-    const combinations = inputs.reduce((total, item) => total * (item.mode === 'versions' ? item.values.length : 1), Math.max(1, constructions));
-    return (inputs.length || constructions ? combinations : 0) + (document.workflow.baseline === false ? 0 : 1);
+    const programmes = chosenProgrammes(document).length;
+    const combinations = inputs.reduce((total, item) => total * (item.mode === 'versions' ? item.values.length : 1), Math.max(1, constructions) * Math.max(1, programmes));
+    return (inputs.length || constructions || programmes ? combinations : 0) + (document.workflow.baseline === false ? 0 : 1);
   }
   if (mode) return studySamples(document) ?? 1;
   return 1;
@@ -197,7 +199,7 @@ export function inputProblems(document: StudyDocument): string[] {
   const mode = inputMode(document);
   if (!mode) return [];
   const inputs = studyInputs(document);
-  if (!inputs.size && !(mode === 'versions' && chosenConstructions(document).length)) {
+  if (!inputs.size && !(mode === 'versions' && (chosenConstructions(document).length || chosenProgrammes(document).length))) {
     return [mode === 'versions' ? 'Add at least one change to compare with the building as it is.' : 'Add at least one input to vary.'];
   }
   const problems: string[] = [];

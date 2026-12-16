@@ -25,7 +25,13 @@ pump ten years later), one run on EPSM RC, and four result rows (the building
 as it is, Envelope, and both stages). Every energy, climate, cost and payback
 value in the table must match the results CSV, and a value the CSV leaves
 empty must read "Not known" (or "Never pays back" for a payback), never 0.
-`npm run test:journey` runs both tests.
+`frontend/e2e-journey/programme.spec.ts` checks the programme journey: an
+operating programme made in the Material Database (the homes' programme with
+the heating at 18 °C from midnight to six), a Compare study with it as a
+version, one run on EPSM RC, and two result rows, where the programme's row
+carries its name and needs less energy than the building as it is. It deletes
+the project and the programme at the end. `npm run test:journey` runs all
+three tests.
 
 It is the check to run after a deploy, next to `deploy/smoke.sh`: the smoke
 test shows that the services answer, the journey test shows that a study
