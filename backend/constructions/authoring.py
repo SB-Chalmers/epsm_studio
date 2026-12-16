@@ -3,8 +3,9 @@
 
 A student starts from the construction set EPSM Data gives one archetype and
 state, the same set record assembly gives a drawn building of that type and
-year, and changes layers of one opaque building part: a layer's thickness, the
-material of a single-material layer, or a new material made on the spot. The
+year, and changes the layers of one opaque building part: a layer's thickness,
+the material of a single-material layer (from the catalogue or a new material
+made on the spot), and which layers there are and in what order. The
 result is built with epsm_data's own classes, which validate every value, and
 returned as ``construction_set_to_dict`` for epsm_workflows'
 ``envelope.construction_set`` binding. Studio adds no physics rules here.
@@ -170,29 +171,112 @@ def layer_rows(element) -> list[dict]:
     return rows
 
 
+OPERATIONS = ("change", "insert", "remove", "move")
+"""What an edit does. An edit without ``op`` changes a layer, as edits saved before layers could be added did."""
+
+MAX_LAYERS = 20
+
+
+def _new_layer(edit: dict[str, Any]):
+    domain = _domain()
+    spec = edit.get("material")
+    thickness = edit.get("thickness_m")
+    if not isinstance(spec, dict) or thickness is None:
+        raise AuthoringError("A new layer needs a material and a thickness.")
+    material = _new_material(spec)
+    return domain.Layer(
+        name=_renamed(material.name, thickness),
+        layer_code=f"studio:{uuid.uuid4()}",
+        thickness=thickness,
+        materials=(domain.LayerMaterial(material=material, area_fraction=1.0, thickness=thickness),),
+    )
+
+
+def _place(components: list[list], edit: dict[str, Any], *, end: bool = False) -> tuple[int, int]:
+    """The component and layer an edit names, checked against the layers as they are now."""
+    c, s = edit.get("component"), edit.get("layer")
+    if not (isinstance(c, int) and 0 <= c < len(components)):
+        raise AuthoringError("An edit names a layer this building part doesn't have.")
+    if not (isinstance(s, int) and 0 <= s < len(components[c]) + (1 if end else 0)):
+        raise AuthoringError("An edit names a layer this building part doesn't have.")
+    return c, s
+
+
+def _apply(components: list[list], edit: dict[str, Any]) -> None:
+    """Apply one edit to the building part's layers, grouped by component, in place.
+
+    Indices name layers as they are when the edit is applied, so a list of
+    edits replays the student's steps in order. ``check`` drops a component
+    left with no layers, since EPSM Data needs every component to have one.
+    """
+    op = edit.get("op", "change")
+    if op not in OPERATIONS:
+        raise AuthoringError(f"Unknown edit {op!r}.")
+    if op == "change":
+        c, s = _place(components, edit)
+        slot = components[c][s]
+        components[c][s] = slot.with_changes(layer=_edited_layer(slot.layer, edit))
+    elif op == "insert":
+        if sum(len(slots) for slots in components) >= MAX_LAYERS:
+            raise AuthoringError(f"A building part can have at most {MAX_LAYERS} layers.")
+        c, s = _place(components, edit, end=True)
+        components[c].insert(s, _domain().LayerSlot(layer=_new_layer(edit), position=0))
+    elif op == "remove":
+        c, s = _place(components, edit)
+        if sum(len(slots) for slots in components) == 1:
+            raise AuthoringError("A building part needs at least one layer.")
+        components[c].pop(s)
+    else:
+        c, s = _place(components, edit)
+        step = edit.get("by")
+        if step not in (-1, 1):
+            raise AuthoringError("A layer moves one place at a time: by -1 (outwards) or 1 (inwards).")
+        slot = components[c].pop(s)
+        if 0 <= s + step <= len(components[c]):
+            components[c].insert(s + step, slot)
+        # At its component's edge the layer swaps with the next layer out (or in),
+        # joining that layer's component on the far side of it.
+        elif step < 0 and c > 0:
+            components[c - 1].insert(len(components[c - 1]) - 1, slot)
+        elif step > 0 and c + 1 < len(components):
+            components[c + 1].insert(1, slot)
+        else:
+            raise AuthoringError("This layer is already on that side of the building part.")
+
+
 def check(archetype: str, state: str, part: str, edits: list[dict[str, Any]], *, name: str = "", record_id=None):
     """Apply ``edits`` to one building part of an archetype's construction set.
 
-    Each edit names a layer by ``component`` and ``layer`` index (as
-    ``layer_rows`` lists them) and gives ``thickness_m``, ``material`` (``{"id":
-    <catalogue material>}`` or ``{"name", "conductivity", "density",
-    "specific_heat"}``) or both. Raises ``AuthoringError`` with epsm_data's own
-    message when a value is not valid.
+    Edits are applied in order. Each names a layer by ``component`` and
+    ``layer`` index, counted as the layers stand when that edit is applied (as
+    ``layer_rows`` lists them), and does one thing, given by ``op``:
+
+    - ``change`` (the default): set ``thickness_m``, ``material`` (``{"id":
+      <catalogue material>}`` or ``{"name", "conductivity", "density",
+      "specific_heat"}``) or both.
+    - ``insert``: put a new single-material layer with ``material`` and
+      ``thickness_m`` at that place; ``layer`` may be one past the last.
+    - ``remove``: take the layer out.
+    - ``move``: swap the layer with the one ``by`` -1 (outwards) or 1
+      (inwards); at a component's edge it joins the neighbouring component.
+
+    Raises ``AuthoringError`` with epsm_data's own message when a value is not valid.
     """
     data = epsm_data()
     construction_set, element = _base(archetype, state, part)
-    components = [list(component.layers) for component in element.components]
+    kept = list(element.components)
+    components = [list(component.layers) for component in kept]
     try:
         for edit in edits:
-            c, s = edit.get("component"), edit.get("layer")
-            known = isinstance(c, int) and 0 <= c < len(components)
-            if not (known and isinstance(s, int) and 0 <= s < len(components[c])):
-                raise AuthoringError("An edit names a layer this building part doesn't have.")
-            slot = components[c][s]
-            components[c][s] = slot.with_changes(layer=_edited_layer(slot.layer, edit))
+            if not isinstance(edit, dict):
+                raise AuthoringError("Each edit must be an object.")
+            _apply(components, edit)
+            # Drop emptied components now, so the next edit counts layers as layer_rows lists them.
+            kept = [component for component, slots in zip(kept, components, strict=True) if slots]
+            components = [slots for slots in components if slots]
         new_components = tuple(
-            component.with_changes(layers=tuple(slots))
-            for component, slots in zip(element.components, components, strict=True)
+            component.with_changes(layers=tuple(slot.with_changes(position=index) for index, slot in enumerate(slots)))
+            for component, slots in zip(kept, components, strict=True)
         )
         edited = element.with_changes(components=new_components, name=name.strip() or element.name)
         changes = {"version_id": uuid.UUID(str(record_id))} if record_id else {}

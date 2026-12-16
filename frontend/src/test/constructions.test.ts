@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 import { describe, expect, it } from 'vitest';
 import data from '../data/epsm-data-catalogue.json';
-import { createConstructionClient, type SavedConstruction } from '../data/constructions';
+import { addEdit, createConstructionClient, insertPlace, type SavedConstruction } from '../data/constructions';
 import { catalogueItems, type DataCatalogueExport } from '../data/epsmData';
 import { StudioError } from '../data/errors';
 import { newStudyDocument, type StudyDocument } from '../study/document';
@@ -70,5 +70,23 @@ describe('constructions students make', () => {
     expect(JSON.parse(calls.find(call => call.method === 'POST' && call.url === '/api/constructions')!.body!)).toEqual({ ...edits, name: 'Thick wall' });
     await client.remove('a b');
     expect(calls.at(-1)).toMatchObject({ method: 'DELETE', url: '/api/constructions/a%20b' });
+  });
+
+  it('are a list of steps: typing into one layer is one step, adding, removing and moving are steps of their own', () => {
+    let edits = addEdit([], { component: 2, layer: 0, thickness_m: 0.2 });
+    edits = addEdit(edits, { component: 2, layer: 0, thickness_m: 0.245 });
+    expect(edits).toEqual([{ component: 2, layer: 0, thickness_m: 0.245 }]);
+    edits = addEdit(edits, { op: 'move', component: 2, layer: 0, by: -1 });
+    edits = addEdit(edits, { component: 1, layer: 1, material: { id: 'material:x' } });
+    edits = addEdit(edits, { op: 'remove', component: 1, layer: 1 });
+    expect(edits.map(edit => edit.op ?? 'change')).toEqual(['change', 'move', 'change', 'remove']);
+  });
+
+  it('put a new layer in the same component as the layer before it', () => {
+    const rows = [{ component: 0, layer: 0 }, { component: 1, layer: 0 }, { component: 1, layer: 1 }];
+    expect(insertPlace(rows, 0)).toEqual({ component: 0, layer: 0 });
+    expect(insertPlace(rows, 1)).toEqual({ component: 0, layer: 1 });
+    expect(insertPlace(rows, 3)).toEqual({ component: 1, layer: 2 });
+    expect(insertPlace([], 0)).toEqual({ component: 0, layer: 0 });
   });
 });

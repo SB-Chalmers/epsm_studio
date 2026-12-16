@@ -52,7 +52,10 @@ anything.
 
 Change what you want to study. Here the stone wool layer goes from 100 mm to
 200 mm. Studio asks EPSM Data for the new U-value every time you change a
-value, shows it next to the original, and redraws the section as you go. Give the construction a name and
+value, shows it next to the original, and redraws the section as you go.
+You can also add a layer (**Add a layer**: choose where it goes, its material
+and thickness), take one out, or move it outwards or inwards with the arrows.
+**Undo** takes back your last change. Give the construction a name and
 choose **Save construction**. It now appears under **Your constructions**.
 
 ![The construction editor with the stone wool layer at 200 mm and the new U-value](assets/guide/03-construction.webp)
