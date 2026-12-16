@@ -193,6 +193,28 @@ failed cases again, pass `retry_failed=True` to `submit`. To cancel, run
 about a thousand cases, pass `cases_per_task=10` (or more) to `submit` so each
 Slurm task runs several cases in a row.
 
+**Clean up on Vera.** Once `retrieve` has fetched everything, delete the
+study's folder on Vera (`ssh vera1.c3se.chalmers.se rm -rf REMOTE`, with your
+`REMOTE`). See the next section for why.
+
+### Files on Vera
+
+Cephyr, Vera's storage, limits the **number** of files a project may keep
+(C3SE asks users to stay well under it), and that limit is reached long before
+the space limit. With the EPSM package versions Studio runs today, every case
+leaves about 120 files on Vera (its records, the EnergyPlus run folder and the
+saved result). So:
+
+- keep one Vera run to about a thousand cases, and delete its folder after
+  `retrieve`;
+- check your project's file count with `C3SE_quota` on Vera.
+
+A newer epsm_workflows keeps the whole study in a few archives on Vera (about
+two files per Slurm task, see its
+[Vera guide](https://github.com/SB-Chalmers/epsm_workflows/blob/dev/docs/vera-batches.md#files-on-the-cluster)).
+The scripts here stay the same; this section changes once Studio's
+`epsm-packages.json` includes it.
+
 ## 5. Read the results
 
 ### Compare versions, Vary inputs, Test uncertain inputs
