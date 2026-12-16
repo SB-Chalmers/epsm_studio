@@ -9,7 +9,8 @@
  * charts show what the engines run.
  */
 import { useState } from 'react';
-import { Briefcase, Building2, GraduationCap, House } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Briefcase, Building2, GraduationCap, House, Pencil } from 'lucide-react';
 import schedulesFile from '../data/epsm-operating-schedules.json';
 import { formatNumber } from '../components/UI';
 
@@ -113,6 +114,7 @@ export function OperatingSchedules() {
     <div className="programme-picker" role="radiogroup" aria-label="Building use">
       {schedules.programmes.map(p => { const Icon = ICONS[p.id] ?? Building2; return <button key={p.id} type="button" role="radio" aria-checked={p.id === programme.id} className={`programme-option${p.id === programme.id ? ' is-selected' : ''}`} onClick={() => { setId(p.id); setHidden(new Set()); }}><Icon size={20} strokeWidth={1.5}/><span>{p.label}</span></button>; })}
     </div>
+    <div><Link className="pc-button" to={`/materials/programme?use=${encodeURIComponent(programme.id)}`}><Pencil size={14}/>Copy and edit this programme</Link></div>
     <dl className="schedule-values">
       {programme.values.filter(v => v.id !== 'lighting_gain_w_m2' || v.value > 0).map(v => <div key={v.id}><dt>{v.label}</dt><dd>{formatNumber(v.value, v.value < 0.1 ? 3 : v.value < 10 ? 2 : 1)}<small> {v.unit}</small></dd></div>)}
       {setpoints.map(s => <div key={s.id}><dt>{s.label}</dt><dd>{describeSetpoint(s)}</dd></div>)}

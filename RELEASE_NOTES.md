@@ -4,6 +4,11 @@
 
 Studio now saves work on a server and runs studies with the EPSM packages.
 
+- **Your own operating programmes.** Copy a building use's programme, change
+  its values and drag its hours for a weekday, a Saturday and a Sunday. EPSM
+  Core builds and checks the operation and adds up its year; programmes are
+  saved with your account and a Compare study compares them as versions on the
+  workflow `operation` binding (#196).
 - **Add, remove and reorder layers.** The construction editor can add a
   layer of any catalogue material or a new one, take a layer out and move
   layers outwards or inwards, with undo. EPSM Data rebuilds and checks the

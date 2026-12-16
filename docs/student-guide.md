@@ -64,6 +64,15 @@ The **Operating schedules** view draws how a building is used hour by hour:
 when people are home or at work, and how equipment, hot water and ventilation
 follow, for each kind of building. Point at an hour to read every schedule.
 
+To study a different way of using the building, choose **Copy and edit this
+programme**. Change the values (people per m², heat per person, equipment,
+lighting, hot water), then pick a schedule and a day and drag across the hourly
+bars, or tab to an hour and use the arrow keys. The dashed line is the copied
+day. EPSM Core checks every change, and the table below adds up what a year of
+your programme gives. Your programme repeats the same week all year. Save it
+and it appears under **Your programmes**; a Compare study offers it as a
+version next to your constructions.
+
 The **Reference data** view of the Material Database shows the assumptions
 behind a run that are not materials: operating profiles (Sveby), ventilation
 and heating systems, the renovation cost model, service lives, end-of-life
