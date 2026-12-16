@@ -8,8 +8,12 @@ export interface Building { id: string; name: string; footprint: Point[]; coordi
 export interface Account { id: string; name: string; initials: string; email: string; /** The most cases one run of this account may have (Studio server only). */ caseLimit?: number; }
 export interface Settings { density: 'comfortable' | 'compact'; reducedMotion: boolean; }
 export interface CatalogueItem { id: string; name: string; kind: CatalogueKind; category: string; description: string; source: string; version: string; properties: Record<string, string | number>; layers?: SectionLayer[]; /** EPSM Data's layer order for the construction (`side_convention`), when it states one. */ sideConvention?: string; incompleteCarbon?: boolean; role?: string; usedIn?: { archetype: string; state: string; label: string }[];
-  /** A renovation package's steps, each with the measures it can use. */
-  steps?: { label: string; measures: { id: string; name: string }[] }[];
+  /** A renovation package's steps, each with the measures it can use and what they change. */
+  steps?: { label: string; measures: { id: string; name: string; changes?: MeasureChange[] }[] }[];
+  /** What a renovation measure does to the building, in the order EPSM Core applies it. */
+  changes?: MeasureChange[];
+  /** Measures applied together with this one (EPSM Data `companions`), such as air sealing. */
+  companions?: { id: string; name: string; changes: MeasureChange[] }[];
   /** How EPSM Data arrived at the record, where it says so. */
   basis?: string;
   /** A building type's parts: the construction EPSM Data gives each and its nominal U-value. */
@@ -19,6 +23,8 @@ export interface CatalogueItem { id: string; name: string; kind: CatalogueKind; 
 }
 export type CatalogueKind = 'material' | 'construction' | 'renovation' | 'package' | 'building-type' | 'reference';
 export interface CatalogueBuildingPart { role: string; label: string; construction: string; recordId: string; recordKind: 'construction' | 'material'; uValue?: number; layers?: SectionLayer[]; sideConvention?: string }
+/** One thing a renovation measure does: what is kept, added, removed, replaced or changed. */
+export interface MeasureChange { action: 'keep' | 'add' | 'remove' | 'replace' | 'change'; title: string; detail?: string; /** New layers, outside or upper side first. */ layers?: SectionLayer[]; side?: 'exterior' | 'interior'; /** What gets installed for each system a building can have. */ byExisting?: { from: string; text: string }[] }
 /** One layer of a construction, in EPSM Data's order; a composite layer has more than one material, each with its share of the area. */
 export interface SectionLayer { name: string; thickness: number; materials: { id: string; name: string; fraction: number }[] }
 export interface CatalogueClimateRecord { id: string; name: string; category?: string; values: { label: string; value: number; unit: string }[]; serviceLife?: string; version?: string }

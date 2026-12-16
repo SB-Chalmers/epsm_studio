@@ -9,6 +9,7 @@
 import type { CatalogueBuildingPart, CatalogueClimateRecord, CatalogueItem, SectionLayer } from '../domain/types';
 import { describeBuildingType } from '../domain/catalogueLabels';
 import uValueTable from './epsm-data-u-values.json';
+import { measureChanges, type ExportPayload } from './renovationSteps';
 
 type Json = Record<string, unknown>;
 
@@ -24,7 +25,7 @@ interface BoverketRecord {
   Categories?: { ClassificationType: string; Text: string }[];
   DataItems?: { PropertyCode: string; PropertyUnitCode: string; DataValueItems: { DataModuleCode: string; Value: number }[] }[];
 }
-interface ExportCandidate { candidate_id: string; name: string; measure_type: string; description?: string; notes?: string[]; service_life_years?: number; performance?: Record<string, number> }
+interface ExportCandidate { candidate_id: string; name: string; measure_type: string; description?: string; notes?: string[]; service_life_years?: number; performance?: Record<string, number>; payload?: ExportPayload; products?: { description?: string }[]; companions?: string[] }
 
 export interface DataCatalogueExport {
   format: string;
@@ -178,8 +179,13 @@ function constructions(data: DataCatalogueExport): CatalogueItem[] {
   });
 }
 
+function changesOf(candidate: ExportCandidate | undefined, data: DataCatalogueExport) {
+  return candidate ? measureChanges(candidate, ids => layersOf(ids, data)) : [];
+}
+
 function renovations(data: DataCatalogueExport): CatalogueItem[] {
-  return Object.values(data.renovation.candidates).map(candidate => {
+  const all = data.renovation.candidates;
+  return Object.values(all).map(candidate => {
     const properties: Record<string, number> = {};
     const performance = candidate.performance ?? {};
     if (typeof performance.nominal_added_insulation_m === 'number') properties.insulationMm = Math.round(performance.nominal_added_insulation_m * 1000);
@@ -188,6 +194,8 @@ function renovations(data: DataCatalogueExport): CatalogueItem[] {
     return {
       id: candidate.candidate_id, name: candidate.name, kind: 'renovation' as const, category: MEASURE_TYPES[candidate.measure_type] ?? sentence(candidate.measure_type),
       description: candidate.description || candidate.notes?.[0] || '', source: dataRelease(data), version: data.epsm_data_version, properties,
+      changes: changesOf(candidate, data),
+      companions: (candidate.companions ?? []).flatMap(id => all[id] ? [{ id, name: all[id].name, changes: changesOf(all[id], data) }] : []),
     };
   });
 }
@@ -200,9 +208,11 @@ function packages(data: DataCatalogueExport): CatalogueItem[] {
     description: pack.description ?? '', source: dataRelease(data), version: data.epsm_data_version, properties: {},
     steps: pack.steps.map(step => ({
       label: MEASURE_TYPES[step.measure_type] ?? sentence(step.measure_type),
-      measures: step.candidates.map(id => ({ id, name: candidates[id]?.name ?? id })),
+      measures: step.candidates.map(id => ({ id, name: candidates[id]?.name ?? id, changes: changesOf(candidates[id], data) })),
     })),
     basis: data.renovation.packages_basis,
+    companions: [...new Set(pack.steps.flatMap(step => step.candidates.flatMap(id => candidates[id]?.companions ?? [])))]
+      .flatMap(id => candidates[id] ? [{ id, name: candidates[id].name, changes: changesOf(candidates[id], data) }] : []),
   }));
 }
 
