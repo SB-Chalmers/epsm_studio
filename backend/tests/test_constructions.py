@@ -69,3 +69,73 @@ def test_a_construction_needs_a_name():
     client = signed_in()
     response = post(client, "/api/constructions", {**THICKER_INSULATION, "name": " "})
     assert response.status_code == 422 and response.json()["message"] == "Give your construction a name."
+
+
+STONE_WOOL = "material:8c0e602f796d38cb"
+
+
+def test_layers_can_be_added_removed_and_moved_in_order():
+    client = signed_in()
+    edits = [
+        # Extra stone wool on the room side of the studs, then drop the wind sheathing.
+        {"op": "insert", "component": 3, "layer": 0, "material": {"id": STONE_WOOL}, "thickness_m": 0.05},
+        {"op": "remove", "component": 1, "layer": 0},
+        # The emptied component is gone, so the studs are now component 1: move them outside the brick.
+        {"op": "move", "component": 1, "layer": 0, "by": -1},
+    ]
+    response = post(client, "/api/constructions/check", {**THICKER_INSULATION, "edits": edits})
+    assert response.status_code == 200, response.content
+    body = response.json()
+    names = [row["name"] for row in body["layers"]]
+    assert names == [
+        "Stone wool batts + Wooden stud, 95 mm",
+        "Brick + Mortar, 125 mm",
+        "Stone wool batts, 50 mm",
+        "Plaster board, 9.5 mm",
+        "Gypsum board, 12.5 mm",
+    ]
+    assert [(row["component"], row["layer"]) for row in body["layers"]] == [(0, 0), (0, 1), (1, 0), (1, 1), (1, 2)]
+    assert body["uValue"] < body["baseUValue"]
+
+
+def test_moving_a_layer_swaps_it_with_its_neighbour_and_back():
+    client = signed_in()
+    there = [{"op": "move", "component": 0, "layer": 0, "by": 1}]
+    moved = post(client, "/api/constructions/check", {**THICKER_INSULATION, "edits": there}).json()["layers"]
+    assert [row["name"] for row in moved[:2]] == ["Gypsum wind sheathing, 9.5 mm", "Brick + Mortar, 125 mm"]
+    back = [*there, {"op": "move", "component": 0, "layer": 1, "by": -1}]
+    restored = post(client, "/api/constructions/check", {**THICKER_INSULATION, "edits": back}).json()
+    names = [row["name"] for row in restored["layers"][:2]]
+    assert names == ["Brick + Mortar, 125 mm", "Gypsum wind sheathing, 9.5 mm"]
+    assert restored["uValue"] == pytest.approx(restored["baseUValue"])
+
+
+def test_saved_layer_changes_rebuild_the_same_construction():
+    client = signed_in()
+    edits = [{"op": "insert", "component": 0, "layer": 1, "material": {"id": STONE_WOOL}, "thickness_m": 0.1}]
+    body = {**THICKER_INSULATION, "edits": edits, "name": "Wall with outside insulation"}
+    saved = post(client, "/api/constructions", body)
+    assert saved.status_code == 201, saved.content
+    wall = epsm_data.catalogue.construction_set_from_dict(saved.json()["constructionSet"]).elements[
+        epsm_data.domain.BuildingElement.EXT_WALL
+    ]
+    outer = wall.components[0].layers
+    assert [slot.layer.name for slot in outer] == ["Brick + Mortar, 125 mm", "Stone wool batts, 100 mm"]
+    assert [slot.position for slot in outer] == [0, 1]
+    assert wall.u_value == pytest.approx(saved.json()["uValue"])
+
+
+@pytest.mark.parametrize(
+    ("edits", "message"),
+    [
+        ([{"op": "move", "component": 0, "layer": 0, "by": -1}], "This layer is already on that side"),
+        ([{"op": "move", "component": 0, "layer": 0, "by": 2}], "A layer moves one place at a time"),
+        ([{"op": "insert", "component": 0, "layer": 0, "material": {"id": STONE_WOOL}}], "A new layer needs"),
+        ([{"op": "remove", "component": 9, "layer": 0}], "An edit names a layer this building part doesn't have."),
+        ([{"op": "merge", "component": 0, "layer": 0}], "Unknown edit 'merge'."),
+        ([{"op": "remove", "component": 0, "layer": 0}] * 5, "A building part needs at least one layer."),
+    ],
+)
+def test_layer_changes_that_cannot_be_made_say_why(edits, message):
+    response = post(signed_in(), "/api/constructions/check", {**THICKER_INSULATION, "edits": edits})
+    assert response.status_code == 422 and response.json()["message"].startswith(message)
