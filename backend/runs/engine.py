@@ -129,6 +129,8 @@ class EpsmWorkflowsEngine:
             # Development and test only (settings.STUDIO_WEATHER_EPW): one EPW for every weather entry.
             weather = [{**item, "request": {"kind": "epw", "path": stand_in}} for item in workflow.get("weather") or []]
             workflow = {**workflow, "weather": weather}
+        else:
+            workflow = {**workflow, "weather": with_weather_cache(workflow.get("weather") or [])}
         try:
             spec = WorkflowSpec.from_dict(workflow)
         except ValueError as error:
@@ -300,6 +302,23 @@ def energy_class(data: dict[str, Any], rating: dict[str, str] | None) -> dict[st
         return result.energy_class(rating["building_type"], municipality_code=rating["municipality_code"])
     except (ValueError, KeyError) as error:
         return {"unavailable": str(error)}
+
+
+def with_weather_cache(weather: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Point every SMHI download at settings.STUDIO_WEATHER_CACHE.
+
+    smhi2epw caches what it downloads in ``.smhi_cache`` under the working
+    directory by default, which the worker image doesn't let it write.
+    """
+    cache = str(settings.STUDIO_WEATHER_CACHE)
+    shown = []
+    for item in weather:
+        request = (item or {}).get("request") or {}
+        if request.get("kind") == "amy_batch":
+            options = {**(request.get("compiler_options") or {}), "cache_dir": cache}
+            item = {**item, "request": {**request, "compiler_options": options}}
+        shown.append(item)
+    return shown
 
 
 def energy_summary(bundle: Path, rating: dict[str, str] | None = None) -> dict[str, Any]:

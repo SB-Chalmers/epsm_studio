@@ -106,7 +106,12 @@ that `deploy.sh` took before it (below), and then deploy the previous images.
 **Retire the old deployment.** See step 7 of the [cutover runbook](cutover.md).
 
 The worker image needs outbound HTTPS to the SMHI and Open-Meteo hosts listed
-in the [backend README](../../backend/README.md) for study weather.
+in the [backend README](../../backend/README.md) for study weather. It keeps
+what it downloads in `STUDIO_WEATHER_CACHE`, by default `weather-cache` on the
+runs volume (`/data/runs/weather-cache`), shared by every run and left out of
+backups. Studio before 16 December 2026 tried to write that cache to `/app`,
+which the worker can't write, and every run failed at the weather step with
+`Permission denied: '.smhi_cache'`.
 
 ## Run limits
 
