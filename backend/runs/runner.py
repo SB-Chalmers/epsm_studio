@@ -144,12 +144,13 @@ def _execute(run: Run, *, retry_failed: bool) -> str:
     run.versions = work.versions()
     run.save(update_fields=["versions", "updated_at"])
     try:
-        total = work.prepare(run.document, directory)
+        limit = run.owner.case_limit
+        total = work.prepare(run.document, directory, max_cases=limit)
     except NotReady as error:
         finish(run, Run.FAILED, str(error))
         return run.status
-    if total > settings.STUDIO_MAX_CASES_PER_RUN:
-        finish(run, Run.FAILED, too_many_cases(total))
+    if total > limit:
+        finish(run, Run.FAILED, too_many_cases(total, limit))
         return run.status
     record_progress(run, directory)
     started = time.monotonic()

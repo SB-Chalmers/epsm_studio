@@ -2,7 +2,8 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Check, CircleAlert, Download, Play, Plus, RotateCcw, Square, X } from 'lucide-react';
-import { studyNeeds, type StudyNeed } from './readiness';
+import { caseLimitProblem, studyNeeds, VERA_GUIDE_URL, type StudyNeed } from './readiness';
+import { useAccount } from '../state/StudioContext';
 import { EmptyState, Loading, Notice, NumberField, PageHeading } from '../components/UI';
 import { downloadStudyBundle, studyBundleFilename } from './bundle';
 import { engineChoices, setEngine, studyEngines, syncEngineSettings } from './engines';
@@ -66,6 +67,7 @@ export function stepsFor(document: SavedStudy['document']): StudyStep[] {
 export function StudyNotebookPage() {
   const { id: projectId = '', studyId = '', step = '' } = useParams();
   const navigate = useNavigate();
+  const account = useAccount();
   const [study, setStudy] = useState<SavedStudy | null>(null);
   const [buildings, setBuildings] = useState<Building[] | null>(null);
   const [location, setLocation] = useState<Point | null>(null);
@@ -100,6 +102,7 @@ export function StudyNotebookPage() {
   const base = `/projects/${projectId}/studies/${studyId}`;
   const recipe = findRecipe(study.recipeId);
   const needs = studyNeeds(study.document, { hasLocation: Boolean(location) });
+  const tooBig = caseLimitProblem(study.document, account?.caseLimit);
   const stepState = (id: string) => id === 'download' || id === 'results' ? null : needs.some(need => need.step === id) ? 'needs' : 'done';
   async function update(change: (document: SavedStudy['document']) => SavedStudy['document']) {
     if (!study) return;
@@ -138,7 +141,7 @@ export function StudyNotebookPage() {
         {current.id === 'engines' && <EnginesStep study={study} onChange={update}/>}
         {current.id === 'outputs' && <OutputsStep study={study} onChange={update}/>}
         {current.id === 'download' && <DownloadStep study={study} buildings={buildings ?? []} needs={<StudyNeeds needs={needs} steps={steps} base={base} purpose="download"/>}/>}
-        {current.id === 'results' && <ResultsStep study={study} buildings={buildings ?? []} ready={!needs.length} needs={<StudyNeeds needs={needs} steps={steps} base={base} purpose="run"/>}/>}
+        {current.id === 'results' && <ResultsStep study={study} buildings={buildings ?? []} ready={!needs.length && !tooBig} needs={<><StudyNeeds needs={needs} steps={steps} base={base} purpose="run"/>{tooBig && <Notice tone="warning"><p>{tooBig}</p><p><a href={VERA_GUIDE_URL} target="_blank" rel="noreferrer">How to run a study on Vera</a></p></Notice>}</>}/>}
         <div className="study-step-actions">
           {previous && <Link className="pc-button" to={`${base}/${previous.id}`}><ArrowLeft size={15}/>Back</Link>}
           {next && <button type="button" className="pc-button pc-button--primary" onClick={() => navigate(`${base}/${next.id}`)}>Continue to {next.title.toLowerCase()}<ArrowRight size={15}/></button>}

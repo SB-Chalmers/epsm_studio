@@ -2,7 +2,9 @@
 import { describe, expect, it } from 'vitest';
 import { draftBuilding } from '../components/spatial';
 import type { Building } from '../domain/types';
-import { studyNeeds } from '../study/readiness';
+import { caseLimitProblem, studyCaseCount, studyNeeds } from '../study/readiness';
+import { setInput } from '../study/inputs';
+import { studyEngines } from '../study/engines';
 import { setStandardPackage } from '../study/renovation';
 import { recipeDocument } from '../study/store';
 import { setSubject } from '../study/subjects';
@@ -37,5 +39,15 @@ describe('what a study still needs before it runs', () => {
     const unnamed = recipeDocument('assess');
     unnamed.metadata.name = ' ';
     expect(steps(studyNeeds(unnamed, { hasLocation: true }))[0]).toBe('question');
+  });
+
+  it('counts the cases of a run and says when the account may not run that many at once', () => {
+    const compare = setWeather(setSubject(recipeDocument('compare'), building(), true), 2023, [11.97, 57.7]);
+    const versions = setInput(compare, 'geometry.orientation_deg', { mode: 'versions', values: [0, 90, 180] });
+    const cases = studyCaseCount(versions);
+    expect(cases).toBe(4 * studyEngines(versions).length);
+    expect(caseLimitProblem(versions, cases)).toBe('');
+    expect(caseLimitProblem(versions, undefined)).toBe('');
+    expect(caseLimitProblem(versions, cases - 1)).toBe(`This study has ${cases} cases and Studio runs at most ${cases - 1} in one run. Pick fewer buildings, versions or engines, or download the study and run it on Vera.`);
   });
 });

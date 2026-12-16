@@ -70,6 +70,12 @@ something, and lists what is missing before a study can run. A brief that asks f
 (an output an engine doesn't calculate, a construction from another building
 type) is easier to fix before the course starts.
 
+**Study size.** Studio runs at most 200 cases in one run (buildings × versions
+× weather years × engines). Keep a brief under that, or ask the Studio
+administrator to raise the limit for the students who need more
+([Run limits](deployment/compose.md#run-limits)). Studies far larger than a
+course needs run on Vera: [Run a large study on Vera](vera-guide.md).
+
 ### Students' own constructions
 
 In the Material Database, students copy a construction and change its layers

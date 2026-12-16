@@ -133,6 +133,10 @@ version and engine is one *case*: here 1 × 2 × 2 = 4 cases. The page shows how
 far the run is and fills in the table when it finishes, usually within a few
 minutes. You can leave the page and come back.
 
+Studio runs at most 200 cases at a time. A bigger study (many buildings,
+versions and both engines) says so on this step: pick fewer, ask your teacher
+for a higher limit, or download the study and [run it on Vera](vera-guide.md).
+
 ![Run and results with all four cases finished](assets/guide/10-results.webp)
 
 Each row is one case: the building, the version (*As it is* or your

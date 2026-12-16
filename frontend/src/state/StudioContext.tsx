@@ -28,3 +28,5 @@ export function StudioProvider({ children }: { children: ReactNode }) {
   return <Context.Provider value={{ account, settings, projects, loading, error, refresh, signIn, signOut }}>{children}</Context.Provider>;
 }
 export function useStudio() { const value = useContext(Context); if (!value) throw new Error('StudioProvider is missing'); return value; }
+/** The signed-in account, or null outside a StudioProvider (as in tests of a single page). */
+export function useAccount() { return useContext(Context)?.account ?? null; }
