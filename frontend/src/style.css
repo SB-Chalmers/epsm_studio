@@ -89,3 +89,36 @@ html,body,#root{margin:0;min-height:100%;background:#fbfbf9}body{min-width:320px
 .epsm-pocket-cad .schedule-table summary{font-size:11px;cursor:pointer;color:var(--epsm-color-muted);margin-top:14px}
 @media(max-width:700px){.epsm-pocket-cad .programme-picker{grid-template-columns:repeat(2,minmax(0,1fr))}.epsm-pocket-cad .week-strip,.epsm-pocket-cad .week-days{grid-template-columns:70px minmax(0,1fr)}.epsm-pocket-cad .week-days{grid-template-columns:70px repeat(7,minmax(0,1fr))}}
 .epsm-pocket-cad .schedule-day{max-width:760px}
+/* Construction cross-sections (components/LayerSection.tsx) */
+.epsm-pocket-cad .layer-section{margin:12px 0 6px}.epsm-pocket-cad .layer-section svg{display:block;width:100%;height:auto;overflow:visible}
+.epsm-pocket-cad .layer-section .section-side{font-size:9px;letter-spacing:.14em;fill:var(--epsm-color-muted);font-family:var(--epsm-font-mono)}
+.epsm-pocket-cad .layer-section .section-total{font-size:9px;fill:var(--epsm-color-muted);font-family:var(--epsm-font-mono)}
+.epsm-pocket-cad .layer-section .section-number{font-size:10px;font-weight:600;fill:#1f2423;paint-order:stroke;stroke:#ffffffd0;stroke-width:2.5px;pointer-events:none}
+.epsm-pocket-cad .layer-section .section-outline{stroke:#1f242333;stroke-width:.6;pointer-events:none}
+.epsm-pocket-cad .layer-section .section-layer{cursor:default;outline:none;transition:opacity .15s}
+.epsm-pocket-cad .layer-section .section-layer[role=button]{cursor:pointer}
+.epsm-pocket-cad .layer-section svg:hover .section-layer:not(.is-active),.epsm-pocket-cad .layer-section svg:focus-within .section-layer:not(.is-active){opacity:.55}
+.epsm-pocket-cad .layer-section .section-layer.is-active .section-outline{stroke:var(--epsm-color-selection);stroke-width:2}
+.epsm-pocket-cad .layer-section .section-reading{font-size:10px;line-height:1.5;color:var(--epsm-color-muted);min-height:3em;margin-top:6px}
+.epsm-pocket-cad .layer-section.is-compact{margin:6px 0}
+.epsm-pocket-cad .layer-stack .layer-swatch{display:inline-block;width:9px;height:9px;border:1px solid;margin-right:7px;vertical-align:-1px}
+.epsm-pocket-cad .layer-stack .table-link{font-size:inherit;text-align:left}
+.epsm-pocket-cad .building-part-cards{list-style:none;padding:0;margin:12px 0;display:grid;gap:10px}
+.epsm-pocket-cad .building-part-cards>li{border:1px solid var(--epsm-color-divider);background:#fafaf7;padding:10px 11px;font-size:11px}
+.epsm-pocket-cad .building-part-cards .table-link{font-size:10px;text-align:left}
+.epsm-pocket-cad .building-part-head{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.epsm-pocket-cad .building-part-head strong{font-weight:550}
+.epsm-pocket-cad .u-value{font-family:var(--epsm-font-mono);font-size:10px;background:#eef0e9;padding:2px 6px;white-space:nowrap}
+@media(min-width:1181px){.epsm-pocket-cad .catalogue-layout.has-selection{grid-template-columns:minmax(0,1fr) 360px}}
+.epsm-pocket-cad .building-diagram{margin:10px 0 4px}.epsm-pocket-cad .building-diagram svg{display:block;width:100%;height:auto}
+.epsm-pocket-cad .building-diagram .diagram-part{cursor:pointer;outline:none;transition:opacity .15s;stroke:#1f242355;stroke-width:.6}
+.epsm-pocket-cad .building-diagram .diagram-part.is-dimmed{opacity:.35}
+.epsm-pocket-cad .building-diagram .diagram-part.is-active{stroke:var(--epsm-color-text);stroke-width:1.6}
+.epsm-pocket-cad .building-diagram .diagram-side{font-size:7.5px;letter-spacing:.14em;fill:#7d7258;font-family:var(--epsm-font-mono)}
+.epsm-pocket-cad .u-scale{display:grid;gap:4px;font-size:9px;color:var(--epsm-color-muted);margin-top:6px}
+.epsm-pocket-cad .u-scale-bar{height:6px;background:linear-gradient(90deg,rgb(46,125,103),rgb(233,196,106) 45%,rgb(192,74,52))}
+.epsm-pocket-cad .u-scale-ends{display:flex;justify-content:space-between}
+.epsm-pocket-cad .u-chip{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:0}
+.epsm-pocket-cad .building-part-cards>li{transition:border-color .15s,background .15s}.epsm-pocket-cad .building-part-cards>li.is-active{border-color:var(--epsm-color-text);background:#fff}
+.epsm-pocket-cad .building-diagram .diagram-context{stroke:#9aa097;stroke-width:1.2;stroke-dasharray:4 3}
+.epsm-pocket-cad .construction-preview{max-width:520px}.epsm-pocket-cad .construction-preview details summary{font-size:11px;cursor:pointer;color:var(--epsm-color-muted)}

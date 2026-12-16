@@ -6,16 +6,16 @@
  * into the records the Database tab lists. Studio keeps EPSM Data's own IDs
  * and values and adds only plain names for its codes.
  */
-import type { CatalogueBuildingPart, CatalogueClimateRecord, CatalogueItem } from '../domain/types';
+import type { CatalogueBuildingPart, CatalogueClimateRecord, CatalogueItem, SectionLayer } from '../domain/types';
 import { describeBuildingType } from '../domain/catalogueLabels';
 import uValueTable from './epsm-data-u-values.json';
 
 type Json = Record<string, unknown>;
 
 interface ExportMaterial { kind: 'opaque' | 'window'; name: string; material_family?: string; notes?: string[]; properties: Record<string, number | string>; boverket_id?: string | null; non_product?: boolean; carbon_reference_id?: string | null; carbon_assessment?: { reason?: string } }
-interface ExportLayer { name: string; thickness: number; layer_function?: string; materials: { material_id: string; thickness: number }[] }
+interface ExportLayer { name: string; thickness: number; layer_function?: string; is_composite?: boolean; materials: { material_id: string; thickness: number; area_fraction?: number }[] }
 interface ExportComponent { name: string; application: string; layers: ({ layer_id: string; position: number } | string)[] }
-interface ExportElement { name: string; role: string; components?: string[]; window_material_id?: string }
+interface ExportElement { name: string; role: string; components?: string[]; window_material_id?: string; side_convention?: string }
 interface ExportArchetypeState { construction_set_id: string; construction_year?: number; roof_topology?: string; envelope_performance?: { infiltration_l_s_m2?: number | null; infiltration_reference_basis?: string } }
 interface ExportArchetype { name: string; category?: string; era?: string; states: Record<string, ExportArchetypeState> }
 interface ExportPackage { package_id: string; name: string; description?: string; steps: { measure_type: string; candidates: string[] }[] }
@@ -132,16 +132,24 @@ function climateOf(material: ExportMaterial, data: DataCatalogueExport): Catalog
   return { missing: material.carbon_assessment?.reason ?? 'EPSM Data has no climate record for this material yet.' };
 }
 
-function layersOf(components: string[], data: DataCatalogueExport): { name: string; thickness: number }[] {
+function layersOf(components: string[], data: DataCatalogueExport): SectionLayer[] {
   const allComponents = { ...data.catalogue.components, ...data.renovation.components };
   const allLayers = { ...data.catalogue.layers, ...data.renovation.layers };
+  const allMaterials: Record<string, { name?: unknown }> = { ...data.renovation.materials, ...data.catalogue.materials };
+  const layerOf = (layer: ExportLayer): SectionLayer => ({
+    name: layer.name, thickness: layer.thickness,
+    materials: layer.materials.map(part => ({
+      id: part.material_id, name: String(allMaterials[part.material_id]?.name ?? layer.name),
+      fraction: part.area_fraction ?? 1 / layer.materials.length,
+    })),
+  });
   return components.flatMap(id => {
     const component = allComponents[id];
     if (!component) return [];
     const ids = [...component.layers]
       .sort((a, b) => (typeof a === 'string' || typeof b === 'string' ? 0 : a.position - b.position))
       .map(layer => (typeof layer === 'string' ? layer : layer.layer_id));
-    return ids.flatMap(layerId => allLayers[layerId] ? [{ name: allLayers[layerId].name, thickness: allLayers[layerId].thickness }] : []);
+    return ids.flatMap(layerId => allLayers[layerId] ? [layerOf(allLayers[layerId])] : []);
   });
 }
 
@@ -166,7 +174,7 @@ function constructions(data: DataCatalogueExport): CatalogueItem[] {
     // Some elements only carry their role as a name ("Ext Wall"); name those by where they are used.
     const generic = element.name.trim().toLowerCase().replace(/\s+/g, '_') === element.role.toLowerCase();
     const name = !generic ? element.name : where.length ? `${part}, ${where[0].charAt(0).toLowerCase()}${where[0].slice(1)}${where.length > 1 ? ` and ${where.length - 1} more` : ''}` : `${part} ${id.slice(-6)}`;
-    return [{ id, name, kind: 'construction' as const, category: part, description, source: dataRelease(data), version: data.epsm_data_version, properties: { thicknessMm: Math.round(layers.reduce((sum, layer) => sum + layer.thickness, 0) * 1000) }, layers, role: element.role, usedIn: bases }];
+    return [{ id, name, kind: 'construction' as const, category: part, description, source: dataRelease(data), version: data.epsm_data_version, properties: { thicknessMm: Math.round(layers.reduce((sum, layer) => sum + layer.thickness, 0) * 1000) }, layers, sideConvention: element.side_convention, role: element.role, usedIn: bases }];
   });
 }
 
@@ -214,6 +222,7 @@ function buildingTypes(data: DataCatalogueExport, names: Map<string, string>): C
           construction: window?.name ?? names.get(elementId) ?? element?.name ?? elementId,
           recordId: element?.window_material_id ?? elementId, recordKind: window ? 'material' as const : 'construction' as const,
           uValue: uValues[role],
+          ...(window || !element ? {} : { layers: layersOf(element.components ?? [], data), sideConvention: element.side_convention }),
         };
       });
     const type = describeBuildingType(code) ?? archetype.name;

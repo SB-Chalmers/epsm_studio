@@ -43,11 +43,16 @@ municipality sets the climate adjustment in Boverket's energy class (see
 Open the **Material Database**, choose the **Constructions** view and pick
 *External wall* as the category. Find a wall used by your building's type and
 age (for the 1980 block: *Multi-family building, Swedish era 3, as built*),
-open it and choose **Copy and edit**.
+open it and choose **Copy and edit**. The record draws the wall as a
+cross-section to scale, outside on the left: hover over a layer to read its
+material and thickness, or click it to open the material. A building type in
+the **Building types** view is drawn as a whole building, each part coloured
+by its U-value, so you can see where the heat leaves before you change
+anything.
 
 Change what you want to study. Here the stone wool layer goes from 100 mm to
 200 mm. Studio asks EPSM Data for the new U-value every time you change a
-value, and shows it next to the original. Give the construction a name and
+value, shows it next to the original, and redraws the section as you go. Give the construction a name and
 choose **Save construction**. It now appears under **Your constructions**.
 
 ![The construction editor with the stone wool layer at 200 mm and the new U-value](assets/guide/03-construction.webp)

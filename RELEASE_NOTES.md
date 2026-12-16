@@ -10,6 +10,12 @@ Studio now saves work on a server and runs studies with the EPSM packages.
   a school, with the values they scale. The hours are EPSM Core's own, written
   from the pinned packages by `scripts/export_operating_schedules.py` and
   checked in CI (#192).
+- **Drawn constructions and building types.** In the Material Database every
+  construction is drawn as a cross-section to scale, hatched by material:
+  hover over a layer to read it, click it to open its material. Each building
+  type is drawn as a building with every part coloured by its U-value, next to
+  a drawn card for each part, and the construction editor redraws the section
+  as you change layers (#190).
 - **Sign-in and saved work.** Sign in with your organisation's SAML identity.
   Projects, studies and display settings are saved with your account on the
   Studio server (#93, #94, #95).
