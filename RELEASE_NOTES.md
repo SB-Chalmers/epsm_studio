@@ -9,6 +9,10 @@ Studio now saves work on a server and runs studies with the EPSM packages.
   Core builds and checks the operation and adds up its year; programmes are
   saved with your account and a Compare study compares them as versions on the
   workflow `operation` binding (#196).
+- **Add, remove and reorder layers.** The construction editor can add a
+  layer of any catalogue material or a new one, take a layer out and move
+  layers outwards or inwards, with undo. EPSM Data rebuilds and checks the
+  building part after every step (#194).
 - **Operating schedules.** A new Material Database view draws how people,
   equipment, lighting, hot water and ventilation run through a day, a week
   and a year for a multi-family building, a single-family house, an office and
