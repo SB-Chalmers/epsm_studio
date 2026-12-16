@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 import { describe, expect, it } from 'vitest';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { OperatingSchedules, SERIES_COLOURS, dayOf, describeSetpoint, drawnSeries, schedules } from '../pages/OperatingSchedules';
+import { LIGHTING_IN_EQUIPMENT, OperatingSchedules, SERIES_COLOURS, dayOf, describeSetpoint, drawnSeries, schedules } from '../pages/OperatingSchedules';
 
 const pins = (await import('../../../worker/epsm-packages.json')).default as { packages: Record<string, string> };
 const programme = (id: string) => schedules.programmes.find(p => p.id === id)!;
@@ -46,5 +46,18 @@ describe('operating schedules', () => {
     expect(within(table).getAllByRole('row')).toHaveLength(25);
     expect(screen.getByText(/runs on the project's own calendar/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Copy and edit this programme/ })).toHaveAttribute('href', '/materials/programme?use=office');
+  });
+
+  it('shows homes their lighting at 0 W/m² and says it is in household electricity', () => {
+    cleanup();
+    render(<MemoryRouter><OperatingSchedules/></MemoryRouter>);
+    const lighting = screen.getByText('Lighting', { selector: 'dt' }).parentElement!;
+    expect(lighting).toHaveTextContent('0');
+    expect(within(lighting).getByText(LIGHTING_IN_EQUIPMENT)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('radio', { name: 'Office' }));
+    expect(screen.queryByText(LIGHTING_IN_EQUIPMENT)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('radio', { name: 'School' }));
+    expect(screen.getByText('Lighting', { selector: 'dt' })).toBeInTheDocument();
+    expect(screen.queryByText(LIGHTING_IN_EQUIPMENT)).not.toBeInTheDocument();
   });
 });

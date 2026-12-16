@@ -28,6 +28,9 @@ export const SERIES_COLOURS: Record<string, string> = {
   lighting_fraction: '#f2a600',
   mechanical_vent_fraction: '#6a4ce2',
 };
+/** Homes follow Sveby: household lighting is part of household electricity, the equipment gain. */
+const HOMES = new Set(['multi_family', 'single_family']);
+export const LIGHTING_IN_EQUIPMENT = 'Included in household electricity (Equipment), per Sveby.';
 const ICONS: Record<string, typeof House> = { multi_family: Building2, single_family: House, office: Briefcase, school: GraduationCap };
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const MONTHS = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
@@ -116,10 +119,10 @@ export function OperatingSchedules() {
     </div>
     <div><Link className="pc-button" to={`/materials/programme?use=${encodeURIComponent(programme.id)}`}><Pencil size={14}/>Copy and edit this programme</Link></div>
     <dl className="schedule-values">
-      {programme.values.filter(v => v.id !== 'lighting_gain_w_m2' || v.value > 0).map(v => <div key={v.id}><dt>{v.label}</dt><dd>{formatNumber(v.value, v.value < 0.1 ? 3 : v.value < 10 ? 2 : 1)}<small> {v.unit}</small></dd></div>)}
+      {programme.values.filter(v => v.id !== 'lighting_gain_w_m2' || v.value > 0 || HOMES.has(programme.id)).map(v => <div key={v.id}><dt>{v.label}</dt><dd>{formatNumber(v.value, v.value < 0.1 ? 3 : v.value < 10 ? 2 : 1)}<small> {v.unit}</small></dd>{v.id === 'lighting_gain_w_m2' && v.value === 0 && HOMES.has(programme.id) && <p className="value-note">{LIGHTING_IN_EQUIPMENT}</p>}</div>)}
       {setpoints.map(s => <div key={s.id}><dt>{s.label}</dt><dd>{describeSetpoint(s)}</dd></div>)}
     </dl>
-    {lightingInEquipment && <p className="pc-help">This profile counts lighting in the equipment gain, so lighting has no schedule of its own.</p>}
+    {lightingInEquipment && !HOMES.has(programme.id) && <p className="pc-help">This profile counts lighting in the equipment gain, so lighting has no schedule of its own.</p>}
 
     <div className="schedule-controls">
       <div className="chart-legend" role="group" aria-label="Schedules shown">{all.map(s => <button key={s.id} type="button" aria-pressed={!hidden.has(s.id)} className="legend-toggle" onClick={() => toggle(s.id)}><i style={{ background: SERIES_COLOURS[s.id] }}/>{s.label}</button>)}</div>
