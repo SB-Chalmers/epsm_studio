@@ -135,3 +135,27 @@ html,body,#root{margin:0;min-height:100%;background:#fbfbf9}body{min-width:320px
 .epsm-pocket-cad .change-stack{list-style:none;padding:0;margin:8px 10px 0 0}.epsm-pocket-cad .change-stack li{display:flex;justify-content:space-between;gap:10px;padding:7px 8px;border:1px solid var(--epsm-color-divider);border-bottom:0;background:#fff}.epsm-pocket-cad .change-stack li.stack-new{background:#e9f6ee;border-color:#9fd1b3;box-shadow:inset 3px 0 0 #1a7f4b}.epsm-pocket-cad .change-stack li.stack-existing{background:repeating-linear-gradient(135deg,#eeefea 0 6px,#f6f7f2 6px 12px);color:var(--epsm-color-muted);border-style:dashed}.epsm-pocket-cad .change-stack li.stack-side{background:none;border:0;padding:2px 0;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--epsm-color-muted)}.epsm-pocket-cad .change-stack li:nth-last-child(2){border-bottom:1px solid var(--epsm-color-divider)}.epsm-pocket-cad .change-stack strong{font-size:10px;white-space:nowrap;font-weight:550}.epsm-pocket-cad .change-stack .layer-swatch{display:inline-block;width:9px;height:9px;border:1px solid;margin-right:7px;vertical-align:-1px}
 .epsm-pocket-cad .by-existing{margin:6px 10px 0 0}.epsm-pocket-cad .by-existing>div{display:grid;grid-template-columns:64px 1fr;gap:8px;padding:4px 0;border-top:1px solid var(--epsm-color-divider)}.epsm-pocket-cad .by-existing dt{color:var(--epsm-color-muted)}.epsm-pocket-cad .by-existing dd{margin:0}
 .epsm-pocket-cad .measure-companion{margin-top:10px}.epsm-pocket-cad .step-or{color:var(--epsm-color-muted)}
+/* Material Database: cards with preview drawings, and a detail panel you can widen (#208). */
+.epsm-pocket-cad .catalogue-list{min-width:0}
+.epsm-pocket-cad .catalogue-view{display:flex;gap:4px;justify-content:flex-end;margin-bottom:10px}.epsm-pocket-cad .catalogue-view .pc-tab{display:inline-flex;align-items:center;gap:6px;font-size:11px;padding:6px 10px}.epsm-pocket-cad .catalogue-view .pc-tab[aria-pressed=true]{color:var(--epsm-color-text);box-shadow:inset 0 -2px 0 var(--epsm-color-accent,#d94c37)}
+.epsm-pocket-cad .catalogue-cards{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.epsm-pocket-cad .catalogue-card{position:relative;display:flex;flex-direction:column;border:1px solid var(--epsm-color-divider);background:var(--epsm-color-surface,#fff);transition:border-color .15s,box-shadow .15s}
+.epsm-pocket-cad .catalogue-card:hover{border-color:var(--epsm-color-border)}.epsm-pocket-cad .catalogue-card:focus-within{outline:2px solid #2a5db0;outline-offset:2px}
+.epsm-pocket-cad .catalogue-card[data-selected=true]{border-color:var(--epsm-color-text);box-shadow:inset 0 0 0 1px var(--epsm-color-text)}
+.epsm-pocket-cad .catalogue-card-button{padding:0;border:0;background:none;text-align:left;cursor:pointer;color:var(--epsm-color-text);font:inherit;font-size:12px;font-weight:550;line-height:1.35;overflow-wrap:anywhere}.epsm-pocket-cad .catalogue-card-button:focus-visible{outline:none}
+.epsm-pocket-cad .catalogue-card-button::after{content:"";position:absolute;inset:0}
+.epsm-pocket-cad .catalogue-card-art{display:grid;place-items:center;background:#f2f3ee;border-bottom:1px solid var(--epsm-color-divider);height:86px}
+.epsm-pocket-cad .catalogue-card-art .catalogue-thumb{width:132px;height:62px}
+.epsm-pocket-cad .catalogue-card-text{display:flex;flex-direction:column;gap:4px;padding:10px 12px 12px}.epsm-pocket-cad .catalogue-card-text small{font-size:10px;color:var(--epsm-color-muted)}
+.epsm-pocket-cad .table-thumb{float:left;margin:0 10px 0 0}.epsm-pocket-cad .table-thumb .catalogue-thumb{width:64px;height:30px;display:block}
+.epsm-pocket-cad .panel-resizer{display:none}
+@media(min-width:641px){
+.epsm-pocket-cad .catalogue-layout.is-resizable{grid-template-columns:minmax(0,1fr) 12px var(--inspector-width,440px);gap:12px}
+.epsm-pocket-cad .catalogue-layout.is-resizable>.panel-resizer{display:block;align-self:stretch;cursor:col-resize;position:relative;touch-action:none}
+.epsm-pocket-cad .catalogue-layout.is-resizable>.panel-resizer::after{content:"";position:absolute;top:0;bottom:0;left:5px;width:2px;background:var(--epsm-color-divider);transition:background .15s}
+.epsm-pocket-cad .catalogue-layout.is-resizable>.panel-resizer:hover::after,.epsm-pocket-cad .catalogue-layout.is-resizable>.panel-resizer:focus-visible::after{background:#2a5db0}
+.epsm-pocket-cad .catalogue-layout.is-resizable>.record-inspector{border-left:0;padding-left:8px}
+.epsm-pocket-cad .catalogue-layout.is-resizable .property-list dd{max-width:60%}
+}
+@media(max-width:640px){.epsm-pocket-cad .catalogue-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.epsm-pocket-cad .catalogue-card-art{height:70px}.epsm-pocket-cad .catalogue-card-art .catalogue-thumb{width:110px;height:52px}}
+.epsm-pocket-cad .catalogue-card-detail{font-size:10px;line-height:1.45;color:var(--epsm-color-muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}

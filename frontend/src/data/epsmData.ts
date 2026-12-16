@@ -194,6 +194,7 @@ function renovations(data: DataCatalogueExport): CatalogueItem[] {
     return {
       id: candidate.candidate_id, name: candidate.name, kind: 'renovation' as const, category: MEASURE_TYPES[candidate.measure_type] ?? sentence(candidate.measure_type),
       description: candidate.description || candidate.notes?.[0] || '', source: dataRelease(data), version: data.epsm_data_version, properties,
+      measureType: candidate.measure_type,
       changes: changesOf(candidate, data),
       companions: (candidate.companions ?? []).flatMap(id => all[id] ? [{ id, name: all[id].name, changes: changesOf(all[id], data) }] : []),
     };
@@ -208,6 +209,7 @@ function packages(data: DataCatalogueExport): CatalogueItem[] {
     description: pack.description ?? '', source: dataRelease(data), version: data.epsm_data_version, properties: {},
     steps: pack.steps.map(step => ({
       label: MEASURE_TYPES[step.measure_type] ?? sentence(step.measure_type),
+      measureType: step.measure_type,
       measures: step.candidates.map(id => ({ id, name: candidates[id]?.name ?? id, changes: changesOf(candidates[id], data) })),
     })),
     basis: data.renovation.packages_basis,

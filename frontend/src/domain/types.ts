@@ -9,7 +9,9 @@ export interface Account { id: string; name: string; initials: string; email: st
 export interface Settings { density: 'comfortable' | 'compact'; reducedMotion: boolean; }
 export interface CatalogueItem { id: string; name: string; kind: CatalogueKind; category: string; description: string; source: string; version: string; properties: Record<string, string | number>; layers?: SectionLayer[]; /** EPSM Data's layer order for the construction (`side_convention`), when it states one. */ sideConvention?: string; incompleteCarbon?: boolean; role?: string; usedIn?: { archetype: string; state: string; label: string }[];
   /** A renovation package's steps, each with the measures it can use and what they change. */
-  steps?: { label: string; measures: { id: string; name: string; changes?: MeasureChange[] }[] }[];
+  steps?: { label: string; measureType?: string; measures: { id: string; name: string; changes?: MeasureChange[] }[] }[];
+  /** A renovation measure's EPSM Data measure type, such as insulate_wall. */
+  measureType?: string;
   /** What a renovation measure does to the building, in the order EPSM Core applies it. */
   changes?: MeasureChange[];
   /** Measures applied together with this one (EPSM Data `companions`), such as air sealing. */
