@@ -80,8 +80,8 @@ test('a student makes an operating programme and compares it', async ({ page }) 
       for (let step = 0; step < 6; step++) await bar.press('ArrowDown');
       await expect(bar).toHaveAttribute('aria-valuetext', '18.0 °C');
     }
-    await page.getByRole('button', { name: 'Copy to saturday' }).click();
-    await page.getByRole('button', { name: 'Copy to sunday' }).click();
+    await page.getByRole('button', { name: 'Copy to Saturday' }).click();
+    await page.getByRole('button', { name: 'Copy to Sunday' }).click();
     const setpoint = page.getByRole('row', { name: /Mean heating setpoint/ });
     await expect(setpoint.getByRole('cell').first()).toHaveText('20.25 °C');
     await page.getByLabel('Name', { exact: true }).fill(programmeName);

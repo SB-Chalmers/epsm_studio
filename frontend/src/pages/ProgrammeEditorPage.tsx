@@ -142,7 +142,7 @@ export function ProgrammeEditorPage() {
             {PROGRAMME_DAYS.map(item => <button key={item} type="button" role="tab" aria-selected={day === item} className="pc-tab" onClick={() => setDay(item)}>{DAY_NAMES[item]}</button>)}
           </div>
           <div className="layer-editor-tools">
-            {PROGRAMME_DAYS.filter(item => item !== day).map(item => <button key={item} type="button" className="pc-button" onClick={() => copyDay(item)}><Copy size={14}/>Copy to {DAY_NAMES[item].toLowerCase()}</button>)}
+            {PROGRAMME_DAYS.filter(item => item !== day).map(item => <button key={item} type="button" className="pc-button" onClick={() => copyDay(item)}><Copy size={14}/>Copy to {item === 'weekday' ? 'weekdays' : DAY_NAMES[item]}</button>)}
             <button type="button" className="pc-button" onClick={resetDay}><RotateCcw size={14}/>Reset this day</button>
           </div>
         </div>

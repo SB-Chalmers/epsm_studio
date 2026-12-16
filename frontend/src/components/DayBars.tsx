@@ -11,7 +11,7 @@
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { snap, type ScheduleScale } from '../data/programmes';
 
-const W = 720, H = 240, L = 46, R = 8, T = 12, B = 30;
+const W = 720, H = 240, L = 70, R = 8, T = 12, B = 30;
 const BAR = (W - L - R) / 24;
 const hourLabel = (h: number) => `${String(h).padStart(2, '0')}:00`;
 
