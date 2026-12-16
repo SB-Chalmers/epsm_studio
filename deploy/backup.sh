@@ -17,6 +17,6 @@ target="$destination/$project-$(date -u +%Y%m%dT%H%M%SZ)"
 mkdir -p "$target"
 compose exec -T db pg_dump -U studio -d studio -Fc > "$target/database.dump"
 docker run --rm -v "${project}_runs:/data/runs:ro" -v "$target:/backup" alpine:3 \
-  tar -czf /backup/runs.tar.gz -C /data runs
+  tar -czf /backup/runs.tar.gz --exclude=runs/weather-cache -C /data runs
 (cd "$target" && sha256sum database.dump runs.tar.gz > SHA256SUMS)
 echo "$target"

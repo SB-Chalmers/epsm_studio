@@ -151,6 +151,7 @@ For the VM:
 | Slots in all (worker containers × `STUDIO_WORKER_CONCURRENCY`) | number of vCPUs minus 1, which leaves a core for PostgreSQL, the backend and the proxy |
 | Memory | 2 GB for the rest of Studio, plus 1.5 GB per slot, plus 2 GB per worker container for preparing large studies. 8 vCPUs: 16 GB |
 | Disk for run files | 100 GB. A class of 30 with small studies uses a few GB per session |
+| `STUDIO_WEATHER_CACHE` | leave unset: SMHI downloads are cached on the runs volume. A run failing at the weather step with `Permission denied: '.smhi_cache'` means the worker image is older than 16 December 2026 ([details](compose.md#install-upgrade-and-roll-back)) |
 | `STUDIO_MAX_CASES_PER_RUN` | the default, 200. Raise it per account with `manage.py run_limit` ([Run limits](compose.md#run-limits)) |
 
 With 7 slots, a class of 30 that all start a small Compare study at once

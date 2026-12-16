@@ -270,6 +270,43 @@ def test_weather_stand_in_replaces_every_weather_request(monkeypatch, settings, 
     assert document["workflow"]["weather"][0]["request"] == request
 
 
+def test_smhi_weather_is_cached_in_the_writable_weather_cache(monkeypatch, settings, tmp_path):
+    """smhi2epw's default cache (.smhi_cache in the working directory) isn't writable in the worker image."""
+    import sys
+    import types
+
+    from runs.engine import EpsmWorkflowsEngine, NotReady
+
+    seen = {}
+
+    class Spec:
+        @staticmethod
+        def from_dict(workflow):
+            seen["weather"] = workflow["weather"]
+            raise ValueError("stop here")
+
+    monkeypatch.setitem(sys.modules, "epsm_workflows", types.SimpleNamespace(WorkflowSpec=Spec))
+    settings.STUDIO_WEATHER_EPW = None
+    settings.STUDIO_WEATHER_CACHE = str(tmp_path / "weather-cache")
+    request = {"kind": "amy_batch", "provider": "smhi", "years": [2024], "compiler_options": {"solar_source": "auto"}}
+    own = {"kind": "epw", "path": "/data/own.epw"}
+    document = {"workflow": {"weather": [{"id": "smhi-2024", "request": request}, {"id": "own", "request": own}]}}
+    with pytest.raises(NotReady):
+        EpsmWorkflowsEngine().prepare(document, tmp_path / "run", max_cases=200)
+    options = {"solar_source": "auto", "cache_dir": str(tmp_path / "weather-cache")}
+    assert seen["weather"] == [
+        {"id": "smhi-2024", "request": {**request, "compiler_options": options}},
+        {"id": "own", "request": own},
+    ]
+    assert "cache_dir" not in document["workflow"]["weather"][0]["request"]["compiler_options"]
+
+
+def test_smhi2epw_accepts_the_weather_cache_option():
+    """compile_amy_batch refuses unknown compiler options, so check the name against the installed smhi2epw."""
+    batch = pytest.importorskip("smhi2epw.compiler")
+    assert "cache_dir" in batch.EPWConfig.__dataclass_fields__
+
+
 def test_a_finished_run_logs_an_event_with_its_run(django_capture_on_commit_callbacks, caplog):
     client = signed_in()
     with caplog.at_level("INFO", logger="runs.runner"):
