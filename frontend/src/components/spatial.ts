@@ -36,12 +36,12 @@ export function resetBuildingField(building: Building, key: PropertyKey): Buildi
   if (!source) return building;
   return { ...building, fields: { ...building.fields, [key]: { ...source } }, components: key === 'height' ? building.components.map(component => { const { originalHeight, ...rest } = component; return { ...rest, height: 'originalHeight' in component ? originalHeight ?? null : typeof source.value === 'number' ? source.value : null }; }) : building.components };
 }
-export function draftBuilding(name: string, footprint: Point[], coordinateSpace: Building['coordinateSpace'], height: number, storeys: number): Building {
+export function draftBuilding(name: string, footprint: Point[], coordinateSpace: Building['coordinateSpace'], height: number, storeys: number, holes: Point[][] = []): Building {
   const values: Record<PropertyKey, string | number | null> = { year: 1980, function: 'multi_family', height, storeys, area: null, archetype: 'mf_se03', fabric: 'existing', wall: 'Reference wall', roof: 'Reference roof', floor: 'Reference ground floor', windows: 'Reference double glazing', heating: 'District heating', ventilation: 'F', operation: 'Sveby residential' };
   const fields = Object.fromEntries(Object.entries(values).map(([key, value]) => [key, { value, origin: value === null ? 'missing' : 'override', source: value === null ? 'Heated floor area must be explicitly provided' : 'Explicit illustrative authoring default; review before simulation' }])) as Building['fields'];
-  if (coordinateSpace === 'local') fields.area = { value: Math.round(polygonArea(footprint) * storeys), origin: 'override', source: 'Illustrative heated floor area from drawn footprint × storeys; user must review area basis' };
+  if (coordinateSpace === 'local') fields.area = { value: Math.round((polygonArea(footprint) - holes.reduce((sum, hole) => sum + polygonArea(hole), 0)) * storeys), origin: 'override', source: 'Illustrative heated floor area from drawn footprint × storeys; user must review area basis' };
   const id = `building-${crypto.randomUUID()}`;
-  return { id, name, footprint, coordinateSpace, included: true, fields, components: [{ id: `${id}-part-1`, name: 'Main volume', footprint, height }], epc: { status: 'missing', label: 'No EPC for authored building', observedEnergy: null } };
+  return { id, name, footprint, ...(holes.length ? { holes } : {}), coordinateSpace, included: true, fields, components: [{ id: `${id}-part-1`, name: 'Main volume', footprint, height }], epc: { status: 'missing', label: 'No EPC for authored building', observedEnergy: null } };
 }
 
 /** Eight fixed illustrative neighbours for interaction previews, never Core output. */

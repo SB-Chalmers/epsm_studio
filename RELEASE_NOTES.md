@@ -4,6 +4,13 @@
 
 Studio now saves work on a server and runs studies with the EPSM packages.
 
+- **Building shapes and roofs.** Drawing your own building starts from a
+  rectangle, L, U, T or H shape or a courtyard block, sized in metres, and every
+  building can have a flat, mono-pitch, gable or hip roof with its pitch and
+  direction. Courtyards show on the map and in 3D, and EPSM Core's footprint
+  check reports the roof area and the top of the roof. Studies send the roof as
+  the drawn building's `geometry.roof`; a pitched roof sits on an unheated attic
+  above the heated storeys (#213, epsm_workflows#134).
 - **Your own operating programmes.** Copy a building use's programme, change
   its values and drag its hours for a weekday, a Saturday and a Sunday. EPSM
   Core builds and checks the operation and adds up its year; programmes are

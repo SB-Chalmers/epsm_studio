@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: MIT
 /**
  * The buildings a study covers, written as epsm_workflows `subjects`. Studio
- * writes each one as a drawn source: its footprint in metres, storeys and
- * storey height, plus a `model` (building type, construction year, heating and
+ * writes each one as a drawn source: its footprint (and any courtyards) in
+ * metres, storeys, storey height and roof shape, plus a `model` (building type, construction year, heating and
  * any known ventilation and fabric state). `WorkflowSpec.resolve_inputs()`
  * assembles it with epsm's `ubem_v1` policy, the same route as Database
  * records, so Studio builds no model itself.
  */
 import type { Building, Point } from '../domain/types';
 import { centre, toLocal } from '../components/spatial';
+import { roofError, workflowRoof } from '../domain/buildingShapes';
 import type { JsonRecord, StudyDocument } from './document';
 
 export interface BuildingChoice {
@@ -76,16 +77,26 @@ export function buildingChoice(building: Building): BuildingChoice {
   const problem = !storeysAndHeight(building) ? 'Add its height and number of storeys on the Buildings page first.'
     : heights.size > 1 ? 'Its parts have different heights. Studies can only take buildings of one height for now.'
     : 'missing' in described ? `Add its ${listWords(described.missing)} on the Buildings page first.`
+    : roofError(building.roof) ? `Fix its roof on the Buildings page first: ${roofError(building.roof)}`
     : null;
   return { id: building.id, name: building.name, problem };
 }
 
+function inMetres(building: Building, ring: Point[]): Point[] {
+  const local = building.coordinateSpace === 'geographic'
+    ? ring.map(point => toLocal(point, centre(building.footprint)))
+    : ring;
+  return local.map(([x, y]) => [round(x), round(y)]);
+}
+
 /** The footprint ring in metres, north up. Map buildings are measured from their own centre. */
 export function footprintInMetres(building: Building): Point[] {
-  const ring = building.coordinateSpace === 'geographic'
-    ? building.footprint.map(point => toLocal(point, centre(building.footprint)))
-    : building.footprint;
-  return ring.map(([x, y]) => [round(x), round(y)]);
+  return inMetres(building, building.footprint);
+}
+
+/** The building's courtyards in metres, in the same frame as its footprint. */
+export function holesInMetres(building: Building): Point[][] {
+  return (building.holes ?? []).map(hole => inMetres(building, hole));
 }
 
 /** One `epsm-workflow/1` subject for a building, as a drawn source Workflows resolves. */
@@ -93,13 +104,14 @@ export function subjectFor(building: Building): JsonRecord {
   const size = storeysAndHeight(building);
   const described = modelFor(building);
   if (!size || !('model' in described) || buildingChoice(building).problem) throw new Error(`${building.name} can't be added to a study yet.`);
+  const roof = workflowRoof(building.roof);
   return {
     id: building.id,
     building: null,
     source: {
       kind: 'drawn',
-      footprint: { exterior: footprintInMetres(building), holes: [] },
-      geometry: { storeys: size.storeys, storey_height_m: round(size.height / size.storeys) },
+      footprint: { exterior: footprintInMetres(building), holes: holesInMetres(building) },
+      geometry: { storeys: size.storeys, storey_height_m: round(size.height / size.storeys), ...(roof ? { roof } : {}) },
       model: described.model,
     },
   };

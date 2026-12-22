@@ -14,7 +14,7 @@ import './spatial.css';
 export type BoundaryRole = 'target' | 'context';
 export interface SpatialMapProps { buildings: Building[]; context?: Building[]; targetBoundary?: Point[] | null; contextBoundary?: Point[] | null; location?: Point; selectedId?: string; onSelect?: (id: string) => void; editable?: boolean; editableRoles?: BoundaryRole[]; onBoundaryChange?: (role: BoundaryRole, points: Point[] | null) => void; }
 const closed = (ring: Point[]) => [...ring, ring[0]];
-const polygonFeature = (id: string, ring: Point[], properties: Record<string, string | boolean>): Feature<Polygon> => ({ type: 'Feature', id, properties, geometry: { type: 'Polygon', coordinates: [closed(ring)] } });
+const polygonFeature = (id: string, ring: Point[], properties: Record<string, string | boolean>, holes: Point[][] = []): Feature<Polygon> => ({ type: 'Feature', id, properties, geometry: { type: 'Polygon', coordinates: [closed(ring), ...holes.map(closed)] } });
 const blankStyle = { version: 8 as const, sources: {}, layers: [{ id: 'paper', type: 'background' as const, paint: { 'background-color': '#f1f2ee' } }] };
 // MapLibre 6 ships an external worker; bundle it rather than resolving it beside Vite's prebundle.
 maplibregl.setWorkerUrl(workerUrl);
@@ -24,7 +24,7 @@ export function SpatialMap(props: SpatialMapProps) {
   const [ready, setReady] = useState(false), [warning, setWarning] = useState(''), [mode, setMode] = useState('pan'), [activeRole, setActiveRole] = useState<BoundaryRole>(props.editableRoles?.[0] ?? 'target');
   latest.current = props;
   const features = (): FeatureCollection => ({ type: 'FeatureCollection', features: [
-    ...latest.current.buildings.filter(building => building.coordinateSpace === 'geographic').map(building => polygonFeature(building.id, building.footprint, { role: 'building', selected: building.id === latest.current.selectedId, included: building.included, name: building.name })),
+    ...latest.current.buildings.filter(building => building.coordinateSpace === 'geographic').map(building => polygonFeature(building.id, building.footprint, { role: 'building', selected: building.id === latest.current.selectedId, included: building.included, name: building.name }, building.holes)),
     ...(latest.current.context ?? []).filter(building => building.coordinateSpace === 'geographic').map(building => polygonFeature(building.id, building.footprint, { role: 'neighbour', selected: building.id === latest.current.selectedId, included: false, name: building.name })),
     ...(latest.current.contextBoundary?.length ? [polygonFeature('context-boundary', latest.current.contextBoundary, { role: 'context', selected: false })] : []),
     ...(latest.current.targetBoundary?.length ? [polygonFeature('target-boundary', latest.current.targetBoundary, { role: 'target', selected: false })] : []),
