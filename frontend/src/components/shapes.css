@@ -1,0 +1,34 @@
+/* SPDX-License-Identifier: MIT */
+.shape-picker { margin: 0 0 24px; padding: 20px; border: 1px solid var(--epsm-color-border); border-radius: 4px; background: var(--epsm-color-surface); }
+.shape-picker h3 { margin: 0 0 4px; font-size: 16px; }
+.shape-choices, .roof-choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; margin: 12px 0; }
+.shape-choice { display: grid; justify-items: center; gap: 6px; padding: 10px 6px; font: inherit; font-size: 13px; color: var(--epsm-color-text); background: var(--epsm-color-surface); border: 1px solid var(--epsm-color-border); border-radius: 4px; cursor: pointer; }
+.shape-choice:hover { border-color: var(--epsm-color-text); }
+.shape-choice[aria-pressed=true] { border: 2px solid var(--epsm-color-text); padding: 9px 5px; background: var(--epsm-color-selection-surface); box-shadow: inset 0 -2px var(--epsm-color-selection); }
+.shape-choice:focus-visible { outline: 2px solid var(--epsm-color-selection); outline-offset: 2px; }
+.shape-plan path { fill: var(--epsm-color-selection-surface); stroke: var(--epsm-color-selection); stroke-width: 1.5; stroke-linejoin: round; }
+.shape-choice[aria-pressed=true] .shape-plan path { fill: var(--epsm-color-selection); fill-opacity: .25; }
+.shape-detail { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 20px; align-items: start; }
+.shape-preview { display: grid; justify-items: center; gap: 8px; text-align: center; }
+.shape-fields { margin: 0; }
+.roof-picker { border: 0; padding: 0; margin: 0; min-width: 0; }
+.roof-picker legend { font-weight: 550; font-size: 14px; padding: 0; margin-bottom: 4px; }
+.roof-picker--compact .roof-choices { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.roof-picker--compact .shape-choice { padding: 8px 2px; font-size: 12px; }
+.roof-picker--compact .shape-choice[aria-pressed=true] { padding: 7px 1px; }
+.roof-picker--compact .roof-fields { margin: 12px 0 0; }
+.roof-picker--compact .roof-fields label { min-width: 0; width: 100%; }
+.roof-picker--compact .roof-fields .pc-input { max-width: none; width: 100%; }
+.roof-elevation-roof { fill: var(--epsm-color-selection); fill-opacity: .55; stroke: var(--epsm-color-text); stroke-width: 1.2; stroke-linejoin: round; }
+.roof-elevation-walls { fill: var(--epsm-color-surface); stroke: var(--epsm-color-text); stroke-width: 1.2; }
+.roof-elevation-floors { stroke: var(--epsm-color-divider); stroke-width: 1; }
+.roof-elevation-ground { stroke: var(--epsm-color-muted); stroke-width: 1.2; }
+.editor-courtyard { fill: var(--epsm-color-surface); stroke: var(--epsm-color-selection); stroke-width: .3; stroke-dasharray: .8 .5; }
+@media (max-width: 640px) {
+  .shape-picker { padding: 16px; }
+  .shape-choices, .roof-choices { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .roof-picker .roof-choices { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .shape-detail { grid-template-columns: 1fr; }
+  .shape-fields label { width: 100%; }
+  .shape-fields .pc-input { max-width: none; width: 100%; }
+}

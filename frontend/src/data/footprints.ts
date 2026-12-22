@@ -15,6 +15,8 @@ export interface FootprintInput {
   holes?: Point[][];
   storeys: number;
   storeyHeightM: number;
+  /** A pitched roof as epsm_workflows reads it (`shape`, `pitch_deg`, `direction_deg`); none means flat. */
+  roof?: Record<string, string | number>;
 }
 
 /** EPSM Core's figures for the extruded building. */
@@ -24,6 +26,9 @@ export interface CheckedFootprint {
   floorAreaM2: number;
   volumeM3: number;
   heightM: number;
+  /** Area of the roof surfaces Core generates, and the height of their highest point. */
+  roofAreaM2?: number | null;
+  ridgeHeightM?: number | null;
   coreVersion: string;
 }
 

@@ -4,7 +4,11 @@ export type Origin = 'source' | 'catalogue' | 'override' | 'missing';
 export type PropertyKey = 'year' | 'function' | 'height' | 'storeys' | 'area' | 'archetype' | 'fabric' | 'wall' | 'roof' | 'floor' | 'windows' | 'heating' | 'ventilation' | 'operation';
 export interface EvidenceValue { value: string | number | null; origin: Origin; source: string; original?: { value: string | number | null; origin: Origin; source: string }; }
 export interface BuildingComponent { id: string; name: string; footprint: Point[]; height: number | null; originalHeight?: number | null; }
-export interface Building { id: string; name: string; footprint: Point[]; coordinateSpace: 'geographic' | 'local'; included: boolean; fields: Record<PropertyKey, EvidenceValue>; components: BuildingComponent[]; epc: { reviewed?: boolean; status: 'qualified' | 'shared' | 'conflict' | 'missing'; label: string; observedEnergy: number | null; }; }
+/** EPSM Core's roof shapes. Pitched roofs sit on an unheated cold attic above the heated storeys. */
+export type RoofShape = 'flat' | 'mono_pitch' | 'gable' | 'hip';
+/** A building's roof: pitch in degrees; direction is the ridge (gable) or upslope (mono-pitch) azimuth, clockwise from north. */
+export interface RoofChoice { shape: RoofShape; pitchDeg?: number | null; directionDeg?: number | null; }
+export interface Building { id: string; name: string; footprint: Point[]; /** Courtyards: rings inside the footprint, in the same coordinates. */ holes?: Point[][]; /** No roof means a flat roof. */ roof?: RoofChoice; coordinateSpace: 'geographic' | 'local'; included: boolean; fields: Record<PropertyKey, EvidenceValue>; components: BuildingComponent[]; epc: { reviewed?: boolean; status: 'qualified' | 'shared' | 'conflict' | 'missing'; label: string; observedEnergy: number | null; }; }
 export interface Account { id: string; name: string; initials: string; email: string; /** The most cases one run of this account may have (Studio server only). */ caseLimit?: number; }
 export interface Settings { density: 'comfortable' | 'compact'; reducedMotion: boolean; }
 export interface CatalogueItem { id: string; name: string; kind: CatalogueKind; category: string; description: string; source: string; version: string; properties: Record<string, string | number>; layers?: SectionLayer[]; /** EPSM Data's layer order for the construction (`side_convention`), when it states one. */ sideConvention?: string; incompleteCarbon?: boolean; role?: string; usedIn?: { archetype: string; state: string; label: string }[];
