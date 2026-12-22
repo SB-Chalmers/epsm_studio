@@ -11,6 +11,8 @@ Studio now saves work on a server and runs studies with the EPSM packages.
   check reports the roof area and the top of the roof. Studies send the roof as
   the drawn building's `geometry.roof`; a pitched roof sits on an unheated attic
   above the heated storeys (#213, epsm_workflows#134).
+  The 3D preview sketches the chosen roof over the building, with gable ends
+  and walls rising to meet it (#215).
 - **Your own operating programmes.** Copy a building use's programme, change
   its values and drag its hours for a weekday, a Saturday and a Sunday. EPSM
   Core builds and checks the operation and adds up its year; programmes are
