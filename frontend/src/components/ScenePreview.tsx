@@ -42,6 +42,30 @@ export function buildPreviewScene(buildings: Building[], context: Building[] = [
   return { schema: 'epsm.scene/1', units: 'm', up_axis: 'Z', objects, report: { geometry_only: true, studio_preview: true, coordinate_method: 'Local equirectangular drafting approximation', geographic_reference: reference }, diagnostics: { notice: 'A simple 3D sketch. The model used in a study comes from EPSM Core.' }, preparation: null, internal_mass: {} };
 }
 
+/**
+ * The vendored viewer keeps its control panel beside the model at every width, which leaves
+ * the model a sliver on a phone. Below 640 px of preview width the panel moves under the model.
+ * Constructed sheets survive the viewer redrawing its template on every scene. #216 asks the
+ * viewer to do this itself; drop this once Studio vendors a viewer that does.
+ */
+export const NARROW_VIEWER_CSS = `:host{container-type:inline-size}
+@container (max-width:640px){
+header{height:44px;padding:10px 16px}header b{font-size:17px}header span{font-size:12px}
+main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 38%;height:calc(100% - 44px)}
+aside{border-left:0;border-top:1px solid #cad5dc;padding:12px}
+#legend{left:8px;right:8px;bottom:8px;padding:8px;font-size:11px}
+}`;
+
+export function fitNarrowScreens(container: HTMLElement): void {
+  const root = container.lastElementChild?.shadowRoot;
+  if (!root || typeof CSSStyleSheet === 'undefined' || !('adoptedStyleSheets' in root)) return;
+  try {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(NARROW_VIEWER_CSS);
+    root.adoptedStyleSheets = [...root.adoptedStyleSheets, sheet];
+  } catch { /* Older browsers keep the side-by-side layout. */ }
+}
+
 export function ScenePreview({ buildings, context = [], selectedId, onSelect }: ScenePreviewProps) {
   const host = useRef<HTMLDivElement>(null), viewer = useRef<ViewerHandle>(), callback = useRef(onSelect);
   const [error, setError] = useState('');
@@ -51,6 +75,7 @@ export function ScenePreview({ buildings, context = [], selectedId, onSelect }: 
     if (!host.current) return;
     try {
       viewer.current = mountViewer(host.current, scene, { height: '540px', onSelect: selection => { const id = selection?.metadata.building_id; if (typeof id === 'string') callback.current?.(id); } });
+      fitNarrowScreens(host.current);
       setError('');
     } catch (failure) { setError(failure instanceof Error ? failure.message : 'The 3D viewer could not initialise.'); }
     return () => { viewer.current?.dispose(); viewer.current = undefined; };
