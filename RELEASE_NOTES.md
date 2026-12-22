@@ -36,6 +36,24 @@ Studio now saves work on a server and runs studies with the EPSM packages.
   type is drawn as a building with every part coloured by its U-value, next to
   a drawn card for each part, and the construction editor redraws the section
   as you change layers (#190).
+- **Run limit and Vera guide.** A run takes up to 200 cases by default
+  (`STUDIO_MAX_CASES_PER_RUN`). A bigger study is refused before any case runs,
+  with a message that links the new [Vera guide](docs/vera-guide.md).
+  `manage.py run_limit <account> --set N` gives one account its own limit
+  (#198, #199).
+- **Lighting in homes.** Residential programmes show lighting at 0 W/m², with a
+  note that Sveby counts lighting in household electricity (#202).
+- **What each measure does.** Each renovation measure lists, step by step, what
+  it keeps, adds, removes or replaces in the building, and a package lists its
+  measures' changes in order (#206).
+- **Thumbnails and drawings.** The Material Database opens in a Cards view with a
+  thumbnail for every record and a wider detail panel. Equipment measures such as
+  heat pumps, ventilation units, PV and fittings have small isometric drawings
+  (#209, #211).
+- **Weather cache on the server.** Workers cache SMHI downloads in
+  `STUDIO_WEATHER_CACHE` (by default under the runs volume, left out of backups).
+  Before, every run with SMHI weather failed with a permission error in the
+  worker image (#204).
 - **Sign-in and saved work.** Sign in with your organisation's SAML identity.
   Projects, studies and display settings are saved with your account on the
   Studio server (#93, #94, #95).
