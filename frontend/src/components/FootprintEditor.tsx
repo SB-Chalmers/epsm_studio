@@ -3,9 +3,10 @@ import { useId, useRef, useState, type PointerEvent } from 'react';
 import type { Point } from '../domain/types';
 import { centre, polygonArea, polygonError, rotateFootprint } from './spatial';
 import './spatial.css';
+import './shapes.css';
 
-interface FootprintEditorProps { value: Point[]; onChange: (points: Point[]) => void; }
-export function FootprintEditor({ value, onChange }: FootprintEditorProps) {
+interface FootprintEditorProps { value: Point[]; onChange: (points: Point[]) => void; /** Courtyards, shown inside the outline. */ holes?: Point[][]; }
+export function FootprintEditor({ value, onChange, holes = [] }: FootprintEditorProps) {
   const svg = useRef<SVGSVGElement>(null), drag = useRef<{ index?: number; start: Point; before: Point[] }>();
   const [tool, setTool] = useState<'edit' | 'rectangle' | 'polygon'>('edit');
   const [draft, setDraft] = useState<Point[]>([]), [history, setHistory] = useState<Point[][]>([]), [future, setFuture] = useState<Point[][]>([]);
@@ -54,11 +55,12 @@ export function FootprintEditor({ value, onChange }: FootprintEditorProps) {
       <defs><pattern id={gridId} width="2" height="2" patternUnits="userSpaceOnUse"><path d="M 2 0 L 0 0 0 2" fill="none" stroke="var(--epsm-color-divider, #dfe2dc)" strokeWidth=".06" /></pattern></defs>
       <rect x={view[0]} y={view[1]} width={view[2]} height={view[3]} fill={`url(#${gridId})`} />
       <polygon points={value.map(p => `${p[0]},${-p[1]}`).join(' ')} className={error ? 'editor-footprint editor-footprint--invalid' : 'editor-footprint'} />
+      {holes.map((hole, index) => <polygon key={`hole-${index}`} points={hole.map(p => `${p[0]},${-p[1]}`).join(' ')} className="editor-courtyard" />)}
       {draft.length > 0 && <polyline points={draft.map(p => `${p[0]},${-p[1]}`).join(' ')} fill="none" stroke="var(--epsm-color-selection, #e9543f)" strokeWidth=".35" />}
       {tool === 'edit' && value.map((p, index) => <rect key={index} data-vertex={index} x={p[0] - .65} y={-p[1] - .65} width="1.3" height="1.3" className="editor-handle" />)}
       <text x={view[0] + 2} y={view[1] + 4} className="editor-north">N ↑</text>
     </svg>
-    <div className="spatial-summary"><span>Footprint <strong>{polygonArea(value).toFixed(1)} m²</strong></span><span>{value.length} vertices</span><span>0.5 m snap · 2 m grid</span></div>
+    <div className="spatial-summary"><span>Footprint <strong>{(polygonArea(value) - holes.reduce((sum, hole) => sum + polygonArea(hole), 0)).toFixed(1)} m²</strong></span>{holes.length > 0 && <span>{holes.length === 1 ? 'One courtyard' : `${holes.length} courtyards`}</span>}<span>{value.length} vertices</span><span>0.5 m snap · 2 m grid</span></div>
     {error && <p className="pc-notice spatial-error" role="alert">Invalid footprint: {error}</p>}
     <div className="editor-controls">
       <label>Rectangle length (m)<input className="pc-input" type="number" min="1" value={length} onChange={event => setLength(Number(event.target.value))} /></label>

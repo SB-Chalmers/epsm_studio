@@ -82,7 +82,7 @@ test('a student goes from a drawn building to downloaded results', async ({ page
       await expect(page.getByLabel(/Municipality/)).toBeVisible();
       await shot(page, 'project-municipality');
       await page.goto('/materials?tab=reference');
-      await page.locator('tbody tr .table-link').first().click();
+      await page.locator('.catalogue-card-button').first().click();
       await shot(page, 'reference-data');
     }
   });
@@ -94,7 +94,7 @@ test('a student goes from a drawn building to downloaded results', async ({ page
     await page.getByLabel('Search the Material Database').fill('Multi-family building, Swedish era 3, as built');
     // A wall of the drawn building's own type and age (a 1980 multi-family
     // building), so the study's two versions differ only in that wall.
-    await page.locator('tbody tr', { hasText: 'Used in: Multi-family building, Swedish era 3, as built' }).first().locator('.table-link').click();
+    await page.locator('.catalogue-card', { hasText: 'Used in: Multi-family building, Swedish era 3, as built' }).first().locator('.catalogue-card-button').click();
     await page.getByRole('link', { name: 'Copy and edit' }).click();
     await expect(page.getByText(/^U-value/)).toBeVisible();
     const before = await page.getByText(/^U-value/).textContent();

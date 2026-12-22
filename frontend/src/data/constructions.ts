@@ -7,12 +7,35 @@
  */
 import { createHttp } from './httpClient';
 
-/** One change to a layer, named by its place in the building part. */
-export interface LayerEdit {
-  component: number;
-  layer: number;
-  thickness_m?: number;
-  material?: { id: string } | { name: string; conductivity: number; density: number; specific_heat: number };
+export type EditMaterial = { id: string } | { name: string; conductivity: number; density: number; specific_heat: number };
+
+/**
+ * One step the student took, naming a layer by its place in the building part
+ * as the layers stood at that step. The server replays the steps in order.
+ * Without `op` it changes a layer's thickness or material (the only kind of
+ * edit constructions saved before layers could be added hold).
+ */
+export type LayerEdit =
+  | { op?: 'change'; component: number; layer: number; thickness_m?: number; material?: EditMaterial }
+  | { op: 'insert'; component: number; layer: number; thickness_m: number; material: EditMaterial }
+  | { op: 'remove'; component: number; layer: number }
+  | { op: 'move'; component: number; layer: number; by: -1 | 1 };
+
+/** Add a step to the list. A change right after a change to the same layer joins it, so typing doesn't pile up steps. */
+export function addEdit(edits: LayerEdit[], edit: LayerEdit): LayerEdit[] {
+  const last = edits.at(-1);
+  const isChange = (item: LayerEdit) => (item.op ?? 'change') === 'change';
+  if (last && isChange(last) && isChange(edit) && last.component === edit.component && last.layer === edit.layer) {
+    return [...edits.slice(0, -1), { ...last, ...edit }];
+  }
+  return [...edits, edit];
+}
+
+/** Where a new layer goes so that it sits at `index` in the list of layers: in the same component as the layer before it. */
+export function insertPlace(rows: { component: number; layer: number }[], index: number): { component: number; layer: number } {
+  if (index <= 0 || rows.length === 0) return { component: 0, layer: 0 };
+  const before = rows[Math.min(index, rows.length) - 1];
+  return { component: before.component, layer: before.layer + 1 };
 }
 
 /** What the student changes: one building part of one building type's constructions. */

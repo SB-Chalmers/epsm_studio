@@ -32,7 +32,7 @@ describe('the Material Database from EPSM Data', () => {
     expect(items.some(item => /^(Ext Wall|Top Floor|Int Wall Nonloadbearing)$/.test(item.name))).toBe(false);
     const wall = items.find(item => item.name === 'Representative 2000 timber wall, standard')!;
     expect(wall).toMatchObject({ category: 'External wall', properties: { thicknessMm: 357 } });
-    expect(wall.layers?.[0]).toEqual({ name: 'Softwood board, 22 mm', thickness: 0.022 });
+    expect(wall.layers?.[0]).toMatchObject({ name: 'Softwood board, 22 mm', thickness: 0.022, materials: [{ fraction: 1 }] });
   });
 
   it('shows every value with a plain label and unit', () => {

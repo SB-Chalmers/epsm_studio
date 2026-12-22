@@ -1,5 +1,8 @@
 # SPDX-License-Identifier: MIT
+import io
+
 import pytest
+from django.core.management.base import CommandError
 
 from runs import queues, runner
 from runs.models import Run
@@ -79,8 +82,34 @@ def test_too_many_cases_are_refused(django_capture_on_commit_callbacks, settings
     client = signed_in()
     run = start(client, new_study(client, cases=["ok"] * 3), django_capture_on_commit_callbacks)
     assert run["status"] == "failed"
-    assert "at most 2" in run["reason"]
+    assert (
+        "at most 2 in one run" in run["reason"]
+        and "ask your teacher" in run["reason"]
+        and "vera-guide.md" in run["reason"]
+    )
     assert FakeEngine.calls == []
+
+
+def test_an_account_can_have_its_own_case_limit(django_capture_on_commit_callbacks, settings):
+    from django.core.management import call_command
+
+    from accounts.models import User
+
+    settings.STUDIO_MAX_CASES_PER_RUN = 2
+    client = signed_in()
+    user = User.objects.get(id=client.session["_auth_user_id"])
+    out = io.StringIO()
+    call_command("run_limit", user.username, set=3, stdout=out)
+    assert "3 cases per run" in out.getvalue() and "Default for every other account: 2" in out.getvalue()
+    run = start(client, new_study(client, cases=["ok"] * 3), django_capture_on_commit_callbacks)
+    assert run["status"] == "completed", run["reason"]
+    call_command("run_limit", user.username, default=True, stdout=io.StringIO())
+    user.refresh_from_db()
+    assert user.max_cases_per_run is None and user.case_limit == 2
+    with pytest.raises(CommandError, match="No account is called"):
+        call_command("run_limit", "nobody@example.com", set=10)
+    with pytest.raises(CommandError, match="Name the accounts"):
+        call_command("run_limit", set=10)
 
 
 def test_cancel_a_waiting_run_and_a_running_one(django_capture_on_commit_callbacks):
@@ -236,9 +265,46 @@ def test_weather_stand_in_replaces_every_weather_request(monkeypatch, settings, 
     request = {"kind": "amy_batch", "provider": "smhi", "years": [2024]}
     document = {"workflow": {"weather": [{"id": "smhi-2024", "request": request}]}}
     with pytest.raises(NotReady):
-        EpsmWorkflowsEngine().prepare(document, tmp_path / "run")
+        EpsmWorkflowsEngine().prepare(document, tmp_path / "run", max_cases=200)
     assert seen["weather"] == [{"id": "smhi-2024", "request": {"kind": "epw", "path": "/data/gbg.epw"}}]
     assert document["workflow"]["weather"][0]["request"] == request
+
+
+def test_smhi_weather_is_cached_in_the_writable_weather_cache(monkeypatch, settings, tmp_path):
+    """smhi2epw's default cache (.smhi_cache in the working directory) isn't writable in the worker image."""
+    import sys
+    import types
+
+    from runs.engine import EpsmWorkflowsEngine, NotReady
+
+    seen = {}
+
+    class Spec:
+        @staticmethod
+        def from_dict(workflow):
+            seen["weather"] = workflow["weather"]
+            raise ValueError("stop here")
+
+    monkeypatch.setitem(sys.modules, "epsm_workflows", types.SimpleNamespace(WorkflowSpec=Spec))
+    settings.STUDIO_WEATHER_EPW = None
+    settings.STUDIO_WEATHER_CACHE = str(tmp_path / "weather-cache")
+    request = {"kind": "amy_batch", "provider": "smhi", "years": [2024], "compiler_options": {"solar_source": "auto"}}
+    own = {"kind": "epw", "path": "/data/own.epw"}
+    document = {"workflow": {"weather": [{"id": "smhi-2024", "request": request}, {"id": "own", "request": own}]}}
+    with pytest.raises(NotReady):
+        EpsmWorkflowsEngine().prepare(document, tmp_path / "run", max_cases=200)
+    options = {"solar_source": "auto", "cache_dir": str(tmp_path / "weather-cache")}
+    assert seen["weather"] == [
+        {"id": "smhi-2024", "request": {**request, "compiler_options": options}},
+        {"id": "own", "request": own},
+    ]
+    assert "cache_dir" not in document["workflow"]["weather"][0]["request"]["compiler_options"]
+
+
+def test_smhi2epw_accepts_the_weather_cache_option():
+    """compile_amy_batch refuses unknown compiler options, so check the name against the installed smhi2epw."""
+    batch = pytest.importorskip("smhi2epw.compiler")
+    assert "cache_dir" in batch.EPWConfig.__dataclass_fields__
 
 
 def test_a_finished_run_logs_an_event_with_its_run(django_capture_on_commit_callbacks, caplog):
@@ -259,8 +325,10 @@ def test_a_case_keeps_a_short_summary_of_what_it_changes():
             "envelope.construction_set": construction_set,
             "hvac.airflow.envelope_infiltration_l_s_m2": 0.8,
             "unknown.list": [1, 2],
+            "operation": {"occupancy_fraction": {"source": "Studio programme p-1", "values": [1.0] * 24}},
         }
     ) == {
+        "operation": {"programme_id": "p-1"},
         "envelope.construction_set": {"version_id": "c-1"},
         "hvac.airflow.envelope_infiltration_l_s_m2": 0.8,
         "unknown.list": None,

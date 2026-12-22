@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     "workspace",
     "runs",
     "constructions",
+    "programmes",
     "procrastinate.contrib.django",
     "djangosaml2",
 ]
@@ -82,8 +83,12 @@ STUDIO_RUN_QUEUE = os.environ.get("STUDIO_RUN_QUEUE", "runs.queues.Procrastinate
 STUDIO_RUN_ENGINE = os.environ.get("STUDIO_RUN_ENGINE", "runs.engine.EpsmWorkflowsEngine")
 STUDIO_RUNS_DIR = os.environ.get("STUDIO_RUNS_DIR", str(BASE_DIR / "var" / "runs"))
 STUDIO_MAX_ACTIVE_RUNS = int(os.environ.get("STUDIO_MAX_ACTIVE_RUNS", "2"))
-STUDIO_MAX_CASES_PER_RUN = int(os.environ.get("STUDIO_MAX_CASES_PER_RUN", "500"))
+# Most cases in one run for every account; raise it for one account with `manage.py run_limit`.
+STUDIO_MAX_CASES_PER_RUN = int(os.environ.get("STUDIO_MAX_CASES_PER_RUN", "200"))
 STUDIO_CASE_TIMEOUT_SECONDS = float(os.environ.get("STUDIO_CASE_TIMEOUT_SECONDS", "3600"))
+# Where smhi2epw keeps the SMHI data it downloads, shared by every run. It must be
+# writable by the worker; the default is on the runs volume (backup.sh leaves it out).
+STUDIO_WEATHER_CACHE = os.environ.get("STUDIO_WEATHER_CACHE") or str(Path(STUDIO_RUNS_DIR) / "weather-cache")
 # Development and test only: an EPW file that stands in for every study's weather,
 # for machines that can't reach SMHI (local stacks, the journey smoke test).
 STUDIO_WEATHER_EPW = os.environ.get("STUDIO_WEATHER_EPW") or None

@@ -35,8 +35,15 @@ class CaseOutcome:
     message: str = ""
 
 
-def too_many_cases(total: int) -> str:
-    return f"This study has {total} cases. Studio runs at most {settings.STUDIO_MAX_CASES_PER_RUN} in one run."
+VERA_GUIDE_URL = "https://github.com/SB-Chalmers/epsm_studio/blob/main/docs/vera-guide.md"
+
+
+def too_many_cases(total: int, limit: int) -> str:
+    return (
+        f"This study has {total} cases. Studio runs at most {limit} in one run. "
+        "Run fewer buildings, versions or engines at a time, ask your teacher for a higher limit, "
+        f"or run the study on Vera: {VERA_GUIDE_URL}"
+    )
 
 
 @dataclass(frozen=True)
@@ -61,10 +68,16 @@ class CaseRecord:
 
 def parameter_summary(parameters: dict[str, Any]) -> dict[str, Any]:
     """Keep a case's input values short enough to store and show: a whole
-    construction set becomes the `version_id` of the construction it came from."""
+    construction set becomes the `version_id` of the construction it came from,
+    a whole operation the `programme_id` of the student's programme."""
+    from programmes.authoring import programme_id
+
     summary = {}
     for binding, value in parameters.items():
-        if isinstance(value, dict):
+        if isinstance(value, dict) and binding == "operation":
+            found = programme_id(value)
+            value = {"programme_id": found} if found else None
+        elif isinstance(value, dict):
             value = {"version_id": value["version_id"]} if isinstance(value.get("version_id"), str) else None
         elif not isinstance(value, (str, int, float, bool)) and value is not None:
             value = None
@@ -80,7 +93,7 @@ class Progress:
 
 
 class Engine(Protocol):
-    def prepare(self, document: dict[str, Any], directory: Path) -> int:
+    def prepare(self, document: dict[str, Any], directory: Path, *, max_cases: int) -> int:
         """Freeze the study's cases in ``directory`` and return how many there are."""
 
     def pending(self, directory: Path, *, retry_failed: bool) -> list[int]:
@@ -100,7 +113,7 @@ class Engine(Protocol):
 class EpsmWorkflowsEngine:
     """Runs a study document through epsm_workflows' prepared execution."""
 
-    def prepare(self, document: dict[str, Any], directory: Path) -> int:
+    def prepare(self, document: dict[str, Any], directory: Path, *, max_cases: int) -> int:
         from epsm_workflows import WorkflowSpec
 
         directory.mkdir(parents=True, exist_ok=True)
@@ -116,6 +129,8 @@ class EpsmWorkflowsEngine:
             # Development and test only (settings.STUDIO_WEATHER_EPW): one EPW for every weather entry.
             weather = [{**item, "request": {"kind": "epw", "path": stand_in}} for item in workflow.get("weather") or []]
             workflow = {**workflow, "weather": weather}
+        else:
+            workflow = {**workflow, "weather": with_weather_cache(workflow.get("weather") or [])}
         try:
             spec = WorkflowSpec.from_dict(workflow)
         except ValueError as error:
@@ -133,8 +148,8 @@ class EpsmWorkflowsEngine:
                 raise NotReady(f"The study could not be read: {error}") from error
         estimate = variants * max(len(workflow.get("subjects") or []), 1) * max(len(workflow.get("weather") or []), 1)
         estimate *= max(len(workflow.get("engines") or []), 1)
-        if estimate > settings.STUDIO_MAX_CASES_PER_RUN:
-            raise NotReady(too_many_cases(estimate))
+        if estimate > max_cases:
+            raise NotReady(too_many_cases(estimate, max_cases))
         try:
             # Turns drawn buildings into Core buildings and fetches the chosen
             # SMHI weather with smhi2epw, into this run's own directory.
@@ -287,6 +302,23 @@ def energy_class(data: dict[str, Any], rating: dict[str, str] | None) -> dict[st
         return result.energy_class(rating["building_type"], municipality_code=rating["municipality_code"])
     except (ValueError, KeyError) as error:
         return {"unavailable": str(error)}
+
+
+def with_weather_cache(weather: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Point every SMHI download at settings.STUDIO_WEATHER_CACHE.
+
+    smhi2epw caches what it downloads in ``.smhi_cache`` under the working
+    directory by default, which the worker image doesn't let it write.
+    """
+    cache = str(settings.STUDIO_WEATHER_CACHE)
+    shown = []
+    for item in weather:
+        request = (item or {}).get("request") or {}
+        if request.get("kind") == "amy_batch":
+            options = {**(request.get("compiler_options") or {}), "cache_dir": cache}
+            item = {**item, "request": {**request, "compiler_options": options}}
+        shown.append(item)
+    return shown
 
 
 def energy_summary(bundle: Path, rating: dict[str, str] | None = None) -> dict[str, Any]:

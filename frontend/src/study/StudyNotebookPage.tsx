@@ -2,7 +2,8 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Check, CircleAlert, Download, Play, Plus, RotateCcw, Square, X } from 'lucide-react';
-import { studyNeeds, type StudyNeed } from './readiness';
+import { caseLimitProblem, studyNeeds, VERA_GUIDE_URL, type StudyNeed } from './readiness';
+import { useAccount } from '../state/StudioContext';
 import { EmptyState, Loading, Notice, NumberField, PageHeading } from '../components/UI';
 import { downloadStudyBundle, studyBundleFilename } from './bundle';
 import { engineChoices, setEngine, studyEngines, syncEngineSettings } from './engines';
@@ -17,6 +18,8 @@ import { AUTHORING_UNAVAILABLE, constructionClient, type SavedConstruction } fro
 import { BUILDING_PARTS, STATES } from '../data/epsmData';
 import { describeBuildingType } from '../domain/catalogueLabels';
 import { chosenConstructions, CONSTRUCTION_BINDING, constructionId, describeConstruction, removeConstruction, setConstruction } from './constructions';
+import { chosenProgrammes, describeProgramme, OPERATION_BINDING, programmeId, removeProgramme, setProgramme } from './programmes';
+import { PROGRAMME_AUTHORING_UNAVAILABLE, programmeClient, type SavedProgramme } from '../data/programmes';
 import type { Building, Point } from '../domain/types';
 import { buildingChoice, setSubject, studySubjectIds, syncSubjects } from './subjects';
 import type { SavedStudy } from './store';
@@ -64,6 +67,7 @@ export function stepsFor(document: SavedStudy['document']): StudyStep[] {
 export function StudyNotebookPage() {
   const { id: projectId = '', studyId = '', step = '' } = useParams();
   const navigate = useNavigate();
+  const account = useAccount();
   const [study, setStudy] = useState<SavedStudy | null>(null);
   const [buildings, setBuildings] = useState<Building[] | null>(null);
   const [location, setLocation] = useState<Point | null>(null);
@@ -98,6 +102,7 @@ export function StudyNotebookPage() {
   const base = `/projects/${projectId}/studies/${studyId}`;
   const recipe = findRecipe(study.recipeId);
   const needs = studyNeeds(study.document, { hasLocation: Boolean(location) });
+  const tooBig = caseLimitProblem(study.document, account?.caseLimit);
   const stepState = (id: string) => id === 'download' || id === 'results' ? null : needs.some(need => need.step === id) ? 'needs' : 'done';
   async function update(change: (document: SavedStudy['document']) => SavedStudy['document']) {
     if (!study) return;
@@ -136,7 +141,7 @@ export function StudyNotebookPage() {
         {current.id === 'engines' && <EnginesStep study={study} onChange={update}/>}
         {current.id === 'outputs' && <OutputsStep study={study} onChange={update}/>}
         {current.id === 'download' && <DownloadStep study={study} buildings={buildings ?? []} needs={<StudyNeeds needs={needs} steps={steps} base={base} purpose="download"/>}/>}
-        {current.id === 'results' && <ResultsStep study={study} buildings={buildings ?? []} ready={!needs.length} needs={<StudyNeeds needs={needs} steps={steps} base={base} purpose="run"/>}/>}
+        {current.id === 'results' && <ResultsStep study={study} buildings={buildings ?? []} ready={!needs.length && !tooBig} needs={<><StudyNeeds needs={needs} steps={steps} base={base} purpose="run"/>{tooBig && <Notice tone="warning"><p>{tooBig}</p><p><a href={VERA_GUIDE_URL} target="_blank" rel="noreferrer">How to run a study on Vera</a></p></Notice>}</>}/>}
         <div className="study-step-actions">
           {previous && <Link className="pc-button" to={`${base}/${previous.id}`}><ArrowLeft size={15}/>Back</Link>}
           {next && <button type="button" className="pc-button pc-button--primary" onClick={() => navigate(`${base}/${next.id}`)}>Continue to {next.title.toLowerCase()}<ArrowRight size={15}/></button>}
@@ -301,6 +306,7 @@ function InputsStep({ study, onChange }: { study: SavedStudy; onChange: Document
         </div>;
       })}
       {mode === 'versions' && <ConstructionsInput study={study} onChange={onChange}/>}
+      {mode === 'versions' && <ProgrammesInput study={study} onChange={onChange}/>}
     </fieldset>
     {samples !== null && <div className="pc-field">
       <label htmlFor="study-samples">Samples</label>
@@ -336,6 +342,34 @@ function ConstructionsInput({ study, onChange }: { study: SavedStudy; onChange: 
     {saved && missing.map(choice => <div key={constructionId(choice)} className="study-input-value">
       <span>{describeConstruction(choice, saved)}</span>
       <button type="button" className="pc-button" onClick={() => void onChange(current => removeConstruction(current, constructionId(choice)))}><X size={14}/>Remove</button>
+    </div>)}
+  </div>;
+}
+
+/** The student's own operating programmes, made in the Material Database, as versions to compare. */
+function ProgrammesInput({ study, onChange }: { study: SavedStudy; onChange: DocumentChange }) {
+  const [saved, setSaved] = useState<SavedProgramme[] | null>(null);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    let live = true;
+    if (programmeClient) void programmeClient.list().then(found => { if (live) setSaved(found); }, failure => { if (live) setError(String(failure instanceof Error ? failure.message : failure)); });
+    return () => { live = false; };
+  }, []);
+  const chosen = chosenProgrammes(study.document);
+  const chosenIds = new Set(chosen.map(choice => programmeId(choice)));
+  const missing = chosen.filter(choice => !saved?.some(item => item.id === programmeId(choice)));
+  return <div className="study-option study-input">
+    <span><strong>Your programmes</strong><small>Each one is a version where the building is used as your programme says: its people, equipment, lighting, hot water and heating setpoint, hour by hour.</small></span>
+    {!programmeClient && <p className="pc-help">{PROGRAMME_AUTHORING_UNAVAILABLE}</p>}
+    {error && <p className="pc-help" role="alert">{error}</p>}
+    {saved?.map(item => <label key={item.id}>
+      <input type="checkbox" checked={chosenIds.has(item.id)} onChange={event => void onChange(current => setProgramme(current, item, event.target.checked))}/>
+      <span><strong>{item.name}</strong><small>{item.totals.occupied_hours.toLocaleString('en-GB')} hours with everyone present a year; heat from people and equipment {(item.totals.people_kwh_m2 + item.totals.equipment_kwh_m2).toFixed(1)} kWh/m².</small></span>
+    </label>)}
+    {saved && !saved.length && <p className="pc-help">You have no programmes yet. In the <Link to="/materials?tab=schedule">Material Database</Link>, open Operating schedules and choose Copy and edit this programme.</p>}
+    {saved && missing.map(choice => <div key={programmeId(choice) || 'unknown'} className="study-input-value">
+      <span>{describeProgramme(choice, saved)}</span>
+      <button type="button" className="pc-button" onClick={() => void onChange(current => removeProgramme(current, programmeId(choice)))}><X size={14}/>Remove</button>
     </div>)}
   </div>;
 }
@@ -404,9 +438,13 @@ function DownloadStep({ study, buildings, needs }: { study: SavedStudy; building
 
 const engineTitle = (id: string) => engineChoices.find(engine => engine.id === id)?.title ?? id;
 /** A version as the student set it up: "As it is", or what it changes. */
-export function versionTitle(item: Pick<RunCase, 'scenarioId' | 'parameters'>, saved: SavedConstruction[]): string {
+export function versionTitle(item: Pick<RunCase, 'scenarioId' | 'parameters'>, saved: SavedConstruction[], programmes: SavedProgramme[] = []): string {
   if (!item.scenarioId || item.scenarioId === 'baseline') return 'As it is';
   const changes = Object.entries(item.parameters ?? {}).map(([binding, value]) => {
+    if (binding === OPERATION_BINDING) {
+      const id = typeof value === 'object' && value !== null ? (value as { programme_id?: unknown }).programme_id : undefined;
+      return programmes.find(programme => programme.id === id)?.name ?? 'Own programme';
+    }
     if (binding === CONSTRUCTION_BINDING) {
       const id = typeof value === 'object' && value !== null ? (value as { version_id?: unknown }).version_id : undefined;
       return saved.find(construction => construction.id === id)?.name ?? 'Own construction';
@@ -444,13 +482,20 @@ function ResultsStep({ study, buildings, ready = true, needs = null }: { study: 
   const [loadError, setLoadError] = useState('');
   const [attempt, setAttempt] = useState(0);
   const [saved, setSaved] = useState<SavedConstruction[]>([]);
+  const [programmes, setProgrammes] = useState<SavedProgramme[]>([]);
   const usesConstructions = cases.some(item => item.parameters && CONSTRUCTION_BINDING in item.parameters);
+  const usesProgrammes = cases.some(item => item.parameters && OPERATION_BINDING in item.parameters);
   useEffect(() => {
     let live = true;
     // Names for the versions that use the student's own constructions; without them the table says "Own construction".
     if (usesConstructions && constructionClient) void constructionClient.list().then(found => { if (live) setSaved(found); }, () => undefined);
     return () => { live = false; };
   }, [usesConstructions]);
+  useEffect(() => {
+    let live = true;
+    if (usesProgrammes && programmeClient) void programmeClient.list().then(found => { if (live) setProgrammes(found); }, () => undefined);
+    return () => { live = false; };
+  }, [usesProgrammes]);
   const latest = runs?.[0] ?? null;
   const active = latest ? ACTIVE.includes(latest.status) : false;
 
@@ -512,7 +557,7 @@ function ResultsStep({ study, buildings, ready = true, needs = null }: { study: 
         <thead><tr><th scope="col">Building</th><th scope="col">Version</th><th scope="col">Engine</th>{columns.map(column => <th key={column.name} scope="col">{column.title}</th>)}{rated && <th scope="col">Energy class</th>}</tr></thead>
         <tbody>{cases.map(item => <tr key={item.index}>
           <td data-label="Building">{buildingName(item.buildingId)}</td>
-          <td data-label="Version">{versionTitle(item, saved)}</td>
+          <td data-label="Version">{versionTitle(item, saved, programmes)}</td>
           <td data-label="Engine">{engineTitle(item.engine)}</td>
           {item.status === 'succeeded' ? <>{columns.map(column => <td key={column.name} data-label={column.title}>{resultValue(item, column.name)}</td>)}{rated && <td data-label="Energy class">{classValue(item)}</td>}</>
             : <td data-label="Result" colSpan={columns.length + (rated ? 1 : 0)}>{item.status === 'failed' ? `Failed: ${item.error || 'no reason given'}` : 'Not run yet'}</td>}

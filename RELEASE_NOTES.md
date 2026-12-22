@@ -4,6 +4,36 @@
 
 Studio now saves work on a server and runs studies with the EPSM packages.
 
+- **Building shapes and roofs.** Drawing your own building starts from a
+  rectangle, L, U, T or H shape or a courtyard block, sized in metres, and every
+  building can have a flat, mono-pitch, gable or hip roof with its pitch and
+  direction. Courtyards show on the map and in 3D, and EPSM Core's footprint
+  check reports the roof area and the top of the roof. Studies send the roof as
+  the drawn building's `geometry.roof`; a pitched roof sits on an unheated attic
+  above the heated storeys (#213, epsm_workflows#134).
+  The 3D preview sketches the chosen roof over the building, with gable ends
+  and walls rising to meet it (#215).
+- **Your own operating programmes.** Copy a building use's programme, change
+  its values and drag its hours for a weekday, a Saturday and a Sunday. EPSM
+  Core builds and checks the operation and adds up its year; programmes are
+  saved with your account and a Compare study compares them as versions on the
+  workflow `operation` binding (#196).
+- **Add, remove and reorder layers.** The construction editor can add a
+  layer of any catalogue material or a new one, take a layer out and move
+  layers outwards or inwards, with undo. EPSM Data rebuilds and checks the
+  building part after every step (#194).
+- **Operating schedules.** A new Material Database view draws how people,
+  equipment, lighting, hot water and ventilation run through a day, a week
+  and a year for a multi-family building, a single-family house, an office and
+  a school, with the values they scale. The hours are EPSM Core's own, written
+  from the pinned packages by `scripts/export_operating_schedules.py` and
+  checked in CI (#192).
+- **Drawn constructions and building types.** In the Material Database every
+  construction is drawn as a cross-section to scale, hatched by material:
+  hover over a layer to read it, click it to open its material. Each building
+  type is drawn as a building with every part coloured by its U-value, next to
+  a drawn card for each part, and the construction editor redraws the section
+  as you change layers (#190).
 - **Sign-in and saved work.** Sign in with your organisation's SAML identity.
   Projects, studies and display settings are saved with your account on the
   Studio server (#93, #94, #95).
@@ -30,7 +60,8 @@ Studio now saves work on a server and runs studies with the EPSM packages.
   you draw as you edit it and shows its footprint area, floor area and volume,
   or Core's reason for refusing the outline. An outline Core accepts is one a
   study can run (#55).
-- **Worker image.** EnergyPlus 24.2 is now part of the worker image (#129).
+- **Worker image.** EnergyPlus 24.2 is now part of the worker image (#129). It is the
+  official re-release of 24.2.0 (build 94a887817b), the build every EPSM package uses (#187).
 - **Many students at once.** Long runs take turns with waiting runs every
   2 minutes (`STUDIO_RUN_SLICE_SECONDS`), oversized studies are refused before
   they are prepared, progress is saved per case, and run files are deleted with

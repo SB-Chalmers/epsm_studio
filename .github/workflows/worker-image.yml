@@ -26,6 +26,6 @@ jobs:
     - name: EnergyPlus and the packages work in the image
       run: |
         docker run --rm -e STUDIO_ENV=development epsm-studio-worker:pr sh -c '
-          "$ENERGYPLUS_EXE" --version &&
+          "$ENERGYPLUS_EXE" --version | grep -F "24.2.0-94a887817b" &&
           python manage.py check &&
           python -c "from epsm_core.compiler import EnergyPlusCompiler; print(EnergyPlusCompiler().version); import epsm_rc, epsm_workflows"'

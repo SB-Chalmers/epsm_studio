@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { mountViewer, type Scene, type SceneObject, type ViewerHandle } from '@sb-chalmers/epsm-viewer';
 import type { Building, Point } from '../domain/types';
 import { centre, signedArea, toLocal } from './spatial';
+import { roofSketch } from './roofSketch';
 import './spatial.css';
 
 export interface ScenePreviewProps { buildings: Building[]; context?: Building[]; selectedId?: string; onSelect?: (id: string) => void; }
@@ -21,12 +22,20 @@ export function buildPreviewScene(buildings: Building[], context: Building[] = [
       if (ring.length < 3) continue;
       if (signedArea(ring) < 0) ring = [...ring].reverse();
       const height = component.height ?? (Number(building.fields.height.value) || 3);
+      // Courtyards belong to the whole footprint; parts that keep their own outline have none.
+      const holes = raw !== building.footprint && JSON.stringify(raw) !== JSON.stringify(building.footprint) ? [] : (building.holes ?? []).map(hole => {
+        const local = hole.map(point => building.coordinateSpace === 'geographic' ? toLocal(point, reference) : point);
+        return signedArea(local) > 0 ? [...local].reverse() : local;
+      });
       const metadata = { building_id: building.id, component_id: component.id, studio_preview: true, height_assumed: component.height === null, included: building.included };
-      objects.push({ id: `${component.id}-roof`, name: `${building.name} · ${component.name} roof`, kind: isContext ? 'context' : 'surface', vertices: ring.map(p => [p[0], p[1], height]), holes: [], metadata: { ...metadata, surface_type: 'Roof' }, boundary: 'Outdoors', epjson: { surface_type: 'Roof' } });
-      objects.push({ id: `${component.id}-floor`, name: `${building.name} · ground`, kind: isContext ? 'context' : 'surface', vertices: [...ring].reverse().map(p => [p[0], p[1], 0]), holes: [], metadata: { ...metadata, surface_type: 'Floor' }, boundary: 'Ground', epjson: { surface_type: 'Floor' } });
-      ring.forEach((a, index) => {
-        const b = ring[(index + 1) % ring.length];
-        objects.push({ id: `${component.id}-wall-${index}`, name: `${building.name} · wall ${index + 1}`, kind: isContext ? 'context' : 'surface', vertices: [[a[0], a[1], 0], [b[0], b[1], 0], [b[0], b[1], height], [a[0], a[1], height]], holes: [], metadata: { ...metadata, surface_type: 'Wall' }, boundary: 'Outdoors', epjson: { surface_type: 'Wall' } });
+      // A pitched roof is sketched over the footprint; walls rise to meet it.
+      const sketch = isContext ? null : roofSketch(ring, holes, height, building.roof);
+      if (sketch) sketch.faces.forEach((face, index) => objects.push({ id: `${component.id}-roof-${index}`, name: `${building.name} · ${component.name} roof`, kind: 'surface', vertices: face, holes: [], metadata: { ...metadata, surface_type: 'Roof', roof_sketch: building.roof?.shape ?? 'flat' }, boundary: 'Outdoors', epjson: { surface_type: 'Roof' } }));
+      else objects.push({ id: `${component.id}-roof`, name: `${building.name} · ${component.name} roof`, kind: isContext ? 'context' : 'surface', vertices: ring.map(p => [p[0], p[1], height]), holes: holes.map(hole => hole.map(p => [p[0], p[1], height])), metadata: { ...metadata, surface_type: 'Roof' }, boundary: 'Outdoors', epjson: { surface_type: 'Roof' } });
+      objects.push({ id: `${component.id}-floor`, name: `${building.name} · ground`, kind: isContext ? 'context' : 'surface', vertices: [...ring].reverse().map(p => [p[0], p[1], 0]), holes: holes.map(hole => [...hole].reverse().map(p => [p[0], p[1], 0])), metadata: { ...metadata, surface_type: 'Floor' }, boundary: 'Ground', epjson: { surface_type: 'Floor' } });
+      [ring, ...holes].flatMap(loop => loop.map((a, index) => [a, loop[(index + 1) % loop.length]] as const)).forEach(([a, b], index) => {
+        const top = sketch ? sketch.breaks(a, b).reverse().map(p => [p[0], p[1], sketch.heightAt(p)] as [number, number, number]) : [[b[0], b[1], height], [a[0], a[1], height]] as [number, number, number][];
+        objects.push({ id: `${component.id}-wall-${index}`, name: `${building.name} · wall ${index + 1}`, kind: isContext ? 'context' : 'surface', vertices: [[a[0], a[1], 0], [b[0], b[1], 0], ...top], holes: [], metadata: { ...metadata, surface_type: 'Wall' }, boundary: 'Outdoors', epjson: { surface_type: 'Wall' } });
       });
     }
   }

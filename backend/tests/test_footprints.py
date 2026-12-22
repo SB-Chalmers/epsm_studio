@@ -49,3 +49,31 @@ def test_signed_out_requests_are_refused():
     from django.test import Client
 
     assert post(Client(), RECTANGLE).status_code == 401
+
+
+def test_a_flat_roof_covers_the_footprint():
+    body = post(signed_in(), RECTANGLE).json()
+    assert body["roofAreaM2"] == pytest.approx(240)
+    assert body["ridgeHeightM"] == pytest.approx(9)
+
+
+def test_core_builds_a_pitched_roof_on_a_cold_attic():
+    body = post(signed_in(), {**RECTANGLE, "roof": {"shape": "gable", "pitch_deg": 30}}).json()
+    # Two slopes at 30 degrees cover the footprint: 240 / cos(30°).
+    assert body["roofAreaM2"] == pytest.approx(240 / 0.8660254, rel=1e-3)
+    assert body["ridgeHeightM"] > 9
+    # The attic is unheated: the heated floor area and volume stay those of the storeys.
+    assert body["floorAreaM2"] == pytest.approx(720)
+    assert body["volumeM3"] == pytest.approx(2160)
+
+
+def test_courtyards_reach_core():
+    courtyard = {**RECTANGLE, "holes": [[[6, 4], [6, 8], [14, 8], [14, 4]]]}
+    body = post(signed_in(), courtyard).json()
+    assert body["footprintAreaM2"] == pytest.approx(240 - 32)
+
+
+def test_bad_roofs_get_cores_message():
+    response = post(signed_in(), {**RECTANGLE, "roof": {"shape": "gable", "pitch_deg": 85}})
+    assert response.status_code == 422
+    assert "80" in response.json()["message"]

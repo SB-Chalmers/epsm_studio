@@ -13,6 +13,15 @@ class User(AbstractUser):
         max_length=20, default="comfortable", choices=[("comfortable", "comfortable"), ("compact", "compact")]
     )
     reduced_motion = models.BooleanField(default=False)
+    # Most cases one run may have; empty means STUDIO_MAX_CASES_PER_RUN. Set with `manage.py run_limit`.
+    max_cases_per_run = models.PositiveIntegerField(null=True, blank=True)
+
+    @property
+    def case_limit(self) -> int:
+        """The most cases this account may run at once."""
+        from django.conf import settings
+
+        return self.max_cases_per_run or settings.STUDIO_MAX_CASES_PER_RUN
 
 
 class ExternalIdentity(models.Model):

@@ -20,17 +20,23 @@ COPY backend/health ./health
 COPY backend/workspace ./workspace
 COPY backend/runs ./runs
 COPY backend/constructions ./constructions
+COPY backend/programmes ./programmes
 COPY backend/footprints ./footprints
 COPY worker/epsm-packages.json worker/install_epsm.py ./
 RUN python -m venv /venv && /venv/bin/pip install .
 RUN /venv/bin/python install_epsm.py epsm-packages.json
-# EnergyPlus 24.2, the version EPSM Core is tested with. Documentation, examples
-# and weather files are left out.
-ARG ENERGYPLUS_URL=https://github.com/NatLabRockies/EnergyPlus/releases/download/v24.2.0/EnergyPlus-24.2.0-e7ecb2d53b-Linux-Ubuntu22.04-x86_64.tar.gz
+# EnergyPlus 24.2.0, the version EPSM Core is tested with: the official re-release
+# (tag v24.2.0a, build 94a887817b), which fixes two bugs in the original 24.2.0 and
+# is the build every EPSM package uses. The archive is checked against its SHA-256.
+# Documentation, examples and weather files are left out.
+ARG ENERGYPLUS_URL=https://github.com/NatLabRockies/EnergyPlus/releases/download/v24.2.0a/EnergyPlus-24.2.0-94a887817b-Linux-Ubuntu22.04-x86_64.tar.gz
+ARG ENERGYPLUS_SHA256=f1404a264f6483b1e4c9c6f37d174974a39a9c6cd2282acc2110f48e60755e30
 RUN mkdir /opt/energyplus \
- && curl -sSfL "$ENERGYPLUS_URL" | tar -xz -C /opt/energyplus --strip-components=1 \
- && rm -rf /opt/energyplus/Documentation /opt/energyplus/ExampleFiles /opt/energyplus/WeatherData \
-      /opt/energyplus/PreProcess/IDFVersionUpdater
+ && curl -sSfL "$ENERGYPLUS_URL" -o /tmp/energyplus.tar.gz \
+ && echo "$ENERGYPLUS_SHA256  /tmp/energyplus.tar.gz" | sha256sum --check --strict \
+ && tar -xzf /tmp/energyplus.tar.gz -C /opt/energyplus --strip-components=1 \
+ && rm -rf /tmp/energyplus.tar.gz /opt/energyplus/Documentation /opt/energyplus/ExampleFiles \
+      /opt/energyplus/WeatherData /opt/energyplus/PreProcess/IDFVersionUpdater
 
 FROM python:3.13-slim
 ARG VERSION=dev

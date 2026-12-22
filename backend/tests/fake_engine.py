@@ -82,7 +82,7 @@ class FakeEngine:
     def __init__(self):
         self.state: dict[Path, dict] = {}
 
-    def prepare(self, document, directory):
+    def prepare(self, document, directory, *, max_cases):
         plan = document.get("test", {})
         if plan.get("not_ready"):
             raise NotReady(plan["not_ready"])

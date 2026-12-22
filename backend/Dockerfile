@@ -16,6 +16,7 @@ COPY backend/health ./health
 COPY backend/workspace ./workspace
 COPY backend/runs ./runs
 COPY backend/constructions ./constructions
+COPY backend/programmes ./programmes
 COPY backend/footprints ./footprints
 RUN python -m venv /venv && /venv/bin/pip install .
 # EPSM Data and Core, at the worker's pins, check the constructions and

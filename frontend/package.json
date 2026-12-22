@@ -19,6 +19,7 @@
   },
   "dependencies": {
     "@sb-chalmers/epsm-viewer": "0.2.0",
+    "earcut": "3.2.4",
     "idb": "8.0.4",
     "lucide-react": "1.60.0",
     "maplibre-gl": "6.15.0",

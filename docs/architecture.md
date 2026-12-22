@@ -36,7 +36,8 @@ chose and leaves everything else to the packages:
   Explore gives ranges (Latin hypercube) or likely spreads (Monte Carlo).
 - **Weather**: an SMHI measurement year at the project location (`amy_batch`),
   which smhi2epw resolves when the run starts.
-- **Engines**: EPSM RC, EnergyPlus or both.
+- **Engines**: EPSM RC, EnergyPlus or both. The worker image has EnergyPlus 24.2.0,
+  the official re-release (build 94a887817b) that every EPSM package uses.
 - **Outputs**: `workflow.outputs`, picked from Core's output list. Studio can't
   call Python, so `scripts/export_output_catalogue.py` writes the list to
   `frontend/src/study/output-catalogue.json` from the pinned packages: Core's

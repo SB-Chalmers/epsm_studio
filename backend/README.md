@@ -121,7 +121,8 @@ All settings come from environment variables (`studio/settings.py`):
 | `STUDIO_RUNS_DIR` | worker | Where plan directories are kept (`/data/runs` in the images) |
 | `STUDIO_WEATHER_EPW` | development, test only | Path to an EPW used for every weather request in a run, for machines without SMHI access (see docs/deployment/journey-test.md). Staging and production refuse it |
 | `STUDIO_MAX_ACTIVE_RUNS` | optional | Runs one person can have waiting or running (default 2) |
-| `STUDIO_MAX_CASES_PER_RUN` | optional | Default 500 |
+| `STUDIO_WEATHER_CACHE` | optional | Folder the worker writes downloaded SMHI data to, shared by every run. Default `<STUDIO_RUNS_DIR>/weather-cache`; must be writable by the worker |
+| `STUDIO_MAX_CASES_PER_RUN` | optional | Most cases in one run, default 200. Per account: `manage.py run_limit <account> --set N` |
 | `STUDIO_CASE_TIMEOUT_SECONDS` | optional | Time limit per case (default 3600) |
 | `STUDIO_WORKER_CONCURRENCY` | worker | Runs one worker container carries out at once (default 2) |
 | `STUDIO_RUN_SLICE_SECONDS` | optional | After this long a run gives its worker to the next waiting run and carries on later (default 120) |

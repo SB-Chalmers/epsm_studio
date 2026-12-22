@@ -37,7 +37,7 @@ describe('footprints students draw', () => {
     render(<FootprintCheck building={house()} client={client} />);
     expect(await screen.findByText('720 m²')).toBeTruthy();
     expect(screen.getByRole('heading').textContent).toBe('Checked by EPSM Core 0.10.0');
-    expect(inputs).toEqual([{ exterior: [[0, 0], [20, 0], [20, 12], [0, 12]], storeys: 3, storeyHeightM: 3 }]);
+    expect(inputs).toEqual([{ exterior: [[0, 0], [20, 0], [20, 12], [0, 12]], holes: [], storeys: 3, storeyHeightM: 3 }]);
   });
 
   it('show Core\'s own message when it refuses the outline', async () => {

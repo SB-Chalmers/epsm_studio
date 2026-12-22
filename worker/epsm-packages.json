@@ -1,5 +1,5 @@
 {
-  "comment": "EPSM packages in the worker image: the dev heads of 15 Dec 2026, 23:10 UTC, tested together locally with EnergyPlus 24.2 and epsm_rc through the journey test. Update all of them together. They include epsm#219 (a period given as a number of years starts in 2027, so package studies without stages get replacement carbon, carbon total and global cost; studio#176) and the D13 rename WorkflowSpec.validate() -> check(cases=False) (studio#145). After a change, rerun scripts/export_output_catalogue.py, scripts/update_data_catalogue.py and scripts/update_municipalities.py.",
+  "comment": "EPSM packages in the worker image: the dev heads of 15 Dec 2026, 23:10 UTC, tested together locally with EnergyPlus 24.2 and epsm_rc through the journey test. Update all of them together. They include epsm#219 (a period given as a number of years starts in 2027, so package studies without stages get replacement carbon, carbon total and global cost; studio#176) and the D13 rename WorkflowSpec.validate() -> check(cases=False) (studio#145). After a change, rerun scripts/export_output_catalogue.py, scripts/update_data_catalogue.py, scripts/export_operating_schedules.py and scripts/update_municipalities.py. 22 Dec: epsm_workflows moved alone to the merge of PR 135 (drawn buildings take geometry.roof, studio#213), checked locally against the other pins; epsm_core gets the geometry extra (py-straight-skeleton) for hip roofs.",
   "packages": {
     "epsm": "63e7cd3d7479eeef86256de8f362248e28ee1676",
     "epsm_data": "c969b71002710f10ac8a2224ad7e2acd3989fc4c",
@@ -7,7 +7,12 @@
     "epsm_rc": "2bbdfc72c42aa354830ea476d3af9f55b429ac8d",
     "epsm_lca": "908bf628c0d244cb54050dad01f2ca2540802992",
     "epsm_db": "2e361dba5f887f12542d578ba60f78c2cc60b294",
-    "epsm_workflows": "618eb3e2575a3513cf877d80c7dccb250e9bedeb",
+    "epsm_workflows": "ee8505c4b5c9810593c67502b99e7cc2850513d3",
     "smhi2epw": "73c8e62330e7d8e011c970e835e07a1d7c8b073f"
+  },
+  "extras": {
+    "epsm_core": [
+      "geometry"
+    ]
   }
 }

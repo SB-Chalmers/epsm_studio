@@ -69,12 +69,13 @@ class AccountOut(Schema):
     name: str
     initials: str
     email: str
+    caseLimit: int
 
 
 def account_out(user: User) -> dict:
     name = user.display_name or user.email or user.username
     initials = "".join(part[0] for part in name.split()[:2]).upper() or name[:2].upper()
-    return {"id": str(user.pk), "name": name, "initials": initials, "email": user.email}
+    return {"id": str(user.pk), "name": name, "initials": initials, "email": user.email, "caseLimit": user.case_limit}
 
 
 @api.get("/csrf", auth=None)
@@ -380,6 +381,10 @@ api.add_router("/", runs_router)
 from constructions.api import router as constructions_router  # noqa: E402
 
 api.add_router("/constructions", constructions_router)
+
+from programmes.api import router as programmes_router  # noqa: E402
+
+api.add_router("/programmes", programmes_router)
 
 from footprints.api import router as footprints_router  # noqa: E402
 
