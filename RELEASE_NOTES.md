@@ -13,6 +13,8 @@ Studio now saves work on a server and runs studies with the EPSM packages.
   above the heated storeys (#213, epsm_workflows#134).
   The 3D preview sketches the chosen roof over the building, with gable ends
   and walls rising to meet it (#215).
+- On a phone, the 3D preview's controls sit under the model instead of beside
+  it, so the model uses the full width (#216).
 - **Your own operating programmes.** Copy a building use's programme, change
   its values and drag its hours for a weekday, a Saturday and a Sunday. EPSM
   Core builds and checks the operation and adds up its year; programmes are
