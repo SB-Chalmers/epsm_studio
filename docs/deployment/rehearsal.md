@@ -58,9 +58,10 @@ sudo openssl req -x509 -newkey rsa:2048 -nodes -days 30 -subj "/CN=epsm.localhos
   -keyout /etc/studio/tls/key.pem -out /etc/studio/tls/cert.pem
 ```
 
-Then make the SAML key pair exactly as in the runbook's
-[SAML key pair](cutover.md#saml-key-pair) step, with `/CN=epsm.localhost`,
-including the `chown` to uid 10001.
+Then make a SAML key pair with the `openssl` command in
+[saml-registration.md](saml-registration.md#if-a-new-registration-is-needed),
+with `/CN=epsm.localhost`, in `/etc/studio/production-secrets`, and set its
+mode and owner as in the runbook's [SAML key pair](cutover.md#saml-key-pair) step.
 
 ## 4. The env file
 

@@ -13,6 +13,10 @@ Studio now saves work on a server and runs studies with the EPSM packages.
   above the heated storeys (#213, epsm_workflows#134).
   The 3D preview sketches the chosen roof over the building, with gable ends
   and walls rising to meet it (#215).
+- **The same Chalmers sign-in.** Studio answers on the addresses already
+  registered for epsm.chalmers.se (`/saml/`), identifies people by `subject-id`,
+  and signs with SHA-256, so the switch from the old deployment needs no new
+  registration (#223).
 - On a phone, the 3D preview's controls sit under the model instead of beside
   it, so the model uses the full width (#216).
 - **Your own operating programmes.** Copy a building use's programme, change

@@ -12,6 +12,7 @@ from collections.abc import Mapping
 from typing import Any
 
 from saml2 import BINDING_HTTP_POST, BINDING_HTTP_REDIRECT
+from saml2.xmldsig import DIGEST_SHA256, SIG_RSA_SHA256
 
 NAME_ID = "name_id"
 
@@ -36,17 +37,17 @@ def saml_config(env: Mapping[str, str], *, deployed: bool, debug: bool) -> dict[
     remote = metadata.startswith(("http://", "https://"))
     config: dict[str, Any] = {
         "xmlsec_binary": env.get("STUDIO_SAML_XMLSEC", "") or shutil.which("xmlsec1") or "/usr/bin/xmlsec1",
-        "entityid": env.get("STUDIO_SAML_ENTITY_ID", f"{base}/saml2/metadata/"),
+        "entityid": env.get("STUDIO_SAML_ENTITY_ID", f"{base}/saml/metadata/"),
         "allow_unknown_attributes": True,
+        # pysaml2's own default is SHA-1, which identity providers may refuse.
+        "signing_algorithm": SIG_RSA_SHA256,
+        "digest_algorithm": DIGEST_SHA256,
         "service": {
             "sp": {
                 "name": "EPSM Studio",
                 "endpoints": {
-                    "assertion_consumer_service": [(f"{base}/saml2/acs/", BINDING_HTTP_POST)],
-                    "single_logout_service": [
-                        (f"{base}/saml2/ls/", BINDING_HTTP_REDIRECT),
-                        (f"{base}/saml2/ls/post/", BINDING_HTTP_POST),
-                    ],
+                    "assertion_consumer_service": [(f"{base}/saml/acs/", BINDING_HTTP_POST)],
+                    "single_logout_service": [(f"{base}/saml/sls/", BINDING_HTTP_REDIRECT)],
                 },
                 "allow_unsolicited": False,
                 "authn_requests_signed": signed,

@@ -14,9 +14,8 @@ Values in angle brackets, such as `<old web server>`, are filled in from the
 inventory in step 1. The roles are:
 
 - **Sanjay:** runs the commands (sudo on the VM) and decides on go or rollback.
-- **Chalmers IT:** the VM snapshot, the SAML registration, a certificate if
-  Studio doesn't use Let's Encrypt, and outbound firewall openings. One email
-  covers all of it: [SAML registration request](saml-registration.md).
+- **Chalmers IT:** the VM snapshot and any extra memory or disk. Sign-in keeps
+  the old deployment's [SAML registration](saml-registration.md).
 
 Throughout, `P` is the production compose command, run as root (the env file
 is readable by root only) from a checkout of the release tag in
@@ -52,10 +51,10 @@ docker compose version                         # 2.20 or newer
 df -h /var/lib/docker                          # at least 30 GB free
 curl -sI https://ghcr.io | head -1             # outbound HTTPS works
 docker buildx imagetools inspect ghcr.io/sb-chalmers/epsm-studio-backend:$VERSION   # public, no sign-in
-# SAML key pair (once; saml.crt goes in the registration email):
+# SAML key pair: the old deployment's, which Chalmers IT already has registered:
 sudo install -d -m 700 /etc/studio/production-secrets
-sudo openssl req -x509 -newkey rsa:3072 -sha256 -nodes -days 3650 -subj "/CN=$HOST" \
-  -keyout /etc/studio/production-secrets/saml.key -out /etc/studio/production-secrets/saml.crt
+sudo cp /opt/epsm/backend/saml_certs/sp_private_key.pem /etc/studio/production-secrets/saml.key
+sudo cp /opt/epsm/backend/saml_certs/sp_certificate.pem /etc/studio/production-secrets/saml.crt
 sudo chmod 600 /etc/studio/production-secrets/saml.key
 sudo chown -R 10001:10001 /etc/studio/production-secrets
 # Certificate files from Chalmers IT (or copied from the old web server):
@@ -124,7 +123,7 @@ curl -sI https://$HOST/ | head -1
 | Release verification run on `dev` before tagging (Actions → Release verification → Run workflow) | Sanjay | Green, including the three image builds |
 | Release tag pushed and the images workflow is green | Sanjay | Job summary lists three digests |
 | The three packages on ghcr.io made public (they start private) | Sanjay | `docker pull` of each digest works without signing in |
-| [Registration email](saml-registration.md) sent: SAML service provider, VM snapshot, certificate if wanted | Sanjay | Chalmers IT has the SP metadata and replies with the IdP metadata URL |
+| Old SAML key pair copied for Studio ([SAML key pair](#saml-key-pair)) | Sanjay | `saml.key` and `saml.crt` in `/etc/studio/production-secrets`, owned by uid 10001 |
 | Docker Engine and the compose plugin on the VM | Sanjay | `docker compose version` (2.20 or newer) |
 | Free disk for images, database and run files | Sanjay | `df -h /var/lib/docker` shows at least 30 GB free |
 | Outbound HTTPS from the VM to ghcr.io, the SAML IdP, SMHI and Open-Meteo | Sanjay, Chalmers IT | `curl -sI https://ghcr.io` and the hosts in the [backend README](../../backend/README.md) |
@@ -191,20 +190,22 @@ see [compose.md](compose.md#certificates)):
 
 ### SAML key pair
 
-Studio signs its SAML requests with its own key pair. Make it once; the
-certificate goes into the registration email (inside the SP metadata):
+Studio signs its SAML requests with a key pair that Chalmers IT has the
+certificate of. The old deployment's pair is registered for epsm.chalmers.se
+and valid until October 2035, and Studio uses the same addresses, so copy that
+pair and no new registration is needed ([details](saml-registration.md)):
 
 ```sh
 sudo install -d -m 700 /etc/studio/production-secrets
 cd /etc/studio/production-secrets
-sudo openssl req -x509 -newkey rsa:3072 -sha256 -nodes -days 3650 \
-  -subj "/CN=epsm.chalmers.se" -keyout saml.key -out saml.crt
+sudo cp /opt/epsm/backend/saml_certs/sp_private_key.pem saml.key
+sudo cp /opt/epsm/backend/saml_certs/sp_certificate.pem saml.crt
 sudo chmod 600 saml.key
 sudo chown -R 10001:10001 /etc/studio/production-secrets   # the backend and worker run as uid 10001
 ```
 
 Without the `chown`, the containers can't read `saml.key`: Studio starts, but
-`/saml2/metadata/` and sign-in fail with a server error. The smoke test
+`/saml/metadata/` and sign-in fail with a server error. The smoke test
 checks the metadata, so it catches this.
 
 ## 0. Snapshot
@@ -267,8 +268,8 @@ STUDIO_TLS=/certs/<certificate>.pem /certs/<key>.pem
 STUDIO_TLS_DIR=/etc/studio/tls
 # or, for Let's Encrypt after the switch:
 # STUDIO_TLS=internal
-STUDIO_SAML_IDP_METADATA=<IdP metadata URL from Chalmers IT>
-STUDIO_SAML_FORM_ACTION=<IdP address, for example https://idp.example.chalmers.se>
+STUDIO_SAML_IDP_METADATA=https://www.ita.chalmers.se/idp.chalmers.se.xml
+STUDIO_SAML_FORM_ACTION=https://idp.chalmers.se
 ```
 
 Then install by digest:
@@ -428,8 +429,8 @@ repository. An nginx container stood in for the old web server on the
 The SAML metadata endpoint was checked separately, because the locally built
 backend image has no `xmlsec1` (local Docker builds can't reach the Debian
 mirror; the image built in CI installs it). With `xmlsec1` and production
-settings, `/saml2/metadata/` returned the metadata described in the
-[registration request](saml-registration.md).
+settings, `/saml/metadata/` returned the metadata described in
+[the SAML registration](saml-registration.md).
 
 The data rollback (`deploy/restore.sh`) was rehearsed in the #91 rehearsal: a
 project and a run file deleted after a backup came back.
@@ -462,4 +463,4 @@ What the rehearsal found and fixed:
 - The SAML key made as written was unreadable inside the containers (root
   owned, mode 600; they run as uid 10001), so sign-in failed while the smoke
   test still passed. The runbook now `chown`s the secrets directory, and the
-  smoke test checks `/saml2/metadata/`.
+  smoke test checks `/saml/metadata/`.

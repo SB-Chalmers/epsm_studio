@@ -1,7 +1,7 @@
 # Local development proxy: one origin for the app; the API and the SAML
 # sign-in pages go to the backend. Open http://localhost:8080.
 :8080 {
-	@backend path /api/* /saml2/*
+	@backend path /api/* /saml/*
 	handle @backend {
 		reverse_proxy backend:8000
 	}

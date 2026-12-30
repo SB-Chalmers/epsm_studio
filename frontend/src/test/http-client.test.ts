@@ -60,8 +60,8 @@ describe('server Studio client', () => {
   });
 
   it('sends the browser to SAML sign-in when the server offers it', async () => {
-    const saml = createHttpStudioClient({ fetch: fakeServer({ 'GET /api/sign-in': () => [200, { saml: '/saml2/login/', development: false }] }).fetch });
-    expect(await saml.signInUrl('/home')).toBe('/saml2/login/?next=%2Fhome');
+    const saml = createHttpStudioClient({ fetch: fakeServer({ 'GET /api/sign-in': () => [200, { saml: '/saml/login/', development: false }] }).fetch });
+    expect(await saml.signInUrl('/home')).toBe('/saml/login/?next=%2Fhome');
     const dev = createHttpStudioClient({ fetch: fakeServer({ 'GET /api/sign-in': () => [200, { saml: null, development: true }] }).fetch });
     expect(await dev.signInUrl()).toBeNull();
   });

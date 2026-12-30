@@ -109,7 +109,7 @@ except ValueError as error:
     raise ImproperlyConfigured(str(error)) from error
 if DEPLOYED and SAML_CONFIG is None:
     raise ImproperlyConfigured(f"Set STUDIO_SAML_IDP_METADATA for {STUDIO_ENV}.")
-STUDIO_SAML_SUBJECT = os.environ.get("STUDIO_SAML_SUBJECT_ATTRIBUTE", "eduPersonPrincipalName")
+STUDIO_SAML_SUBJECT = os.environ.get("STUDIO_SAML_SUBJECT_ATTRIBUTE", "subject-id")
 STUDIO_SAML_EMAIL = os.environ.get("STUDIO_SAML_EMAIL_ATTRIBUTE", "mail")
 STUDIO_SAML_NAME = os.environ.get("STUDIO_SAML_NAME_ATTRIBUTE", "displayName")
 AUTHENTICATION_BACKENDS = ["django.contrib.auth.backends.ModelBackend"]
@@ -123,7 +123,7 @@ SAML_SESSION_COOKIE_NAME = "saml_session"
 SAML_SESSION_COOKIE_SAMESITE = "None" if DEPLOYED else "Lax"
 # The HTTPS proxy sets the Content-Security-Policy for every response.
 SAML_CSP_HANDLER = ""
-LOGIN_URL = "/saml2/login/"
+LOGIN_URL = "/saml/login/"
 LOGIN_REDIRECT_URL = "/home"
 ACS_DEFAULT_REDIRECT_URL = "/home"
 LOGOUT_REDIRECT_URL = "/login"

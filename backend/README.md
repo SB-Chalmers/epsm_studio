@@ -129,9 +129,9 @@ All settings come from environment variables (`studio/settings.py`):
 | `STUDIO_PUBLIC_URL` | with SAML | The address people open, for example `https://epsm.chalmers.se` (default `http://localhost:8080`) |
 | `STUDIO_SAML_IDP_METADATA` | staging, production | The identity provider's metadata, as a URL or a file path. Turns SAML on |
 | `STUDIO_SAML_SP_KEY_FILE`, `STUDIO_SAML_SP_CERT_FILE` | staging, production | Studio's SAML signing key and certificate (mounted secrets) |
-| `STUDIO_SAML_SUBJECT_ATTRIBUTE` | optional | The stable attribute that identifies a person (default `eduPersonPrincipalName`; `name_id` uses a persistent NameID) |
+| `STUDIO_SAML_SUBJECT_ATTRIBUTE` | optional | The stable attribute that identifies a person (default `subject-id`, which Chalmers sends; `name_id` uses a persistent NameID) |
 | `STUDIO_SAML_EMAIL_ATTRIBUTE`, `STUDIO_SAML_NAME_ATTRIBUTE` | optional | Default `mail` and `displayName` |
-| `STUDIO_SAML_ENTITY_ID` | optional | Default `<STUDIO_PUBLIC_URL>/saml2/metadata/` |
+| `STUDIO_SAML_ENTITY_ID` | optional | Default `<STUDIO_PUBLIC_URL>/saml/metadata/` |
 
 Staging and production refuse to start when a required variable is missing.
 Secrets never go in Git or in images.
@@ -144,9 +144,9 @@ variables above, so moving from the local test provider to Chalmers is a
 change of configuration only. The first sign-in creates an account, keyed on
 the provider's entity ID and the subject attribute, and later sign-ins reuse it.
 
-- `/saml2/login/?next=/home` starts sign-in; the frontend sends people there.
-- `/saml2/acs/` receives the provider's answer.
-- `/saml2/metadata/` is Studio's service provider metadata, for registering
+- `/saml/login/?next=/home` starts sign-in; the frontend sends people there.
+- `/saml/acs/` receives the provider's answer.
+- `/saml/metadata/` is Studio's service provider metadata, for registering
   Studio with the provider (#61).
 - `GET /api/sign-in` tells the frontend whether SAML is set up and whether the
   development example accounts exist.
