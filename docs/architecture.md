@@ -100,7 +100,7 @@ document, so it travels in the bundle unchanged.
    ground with the slab-edge loss). The engines step says what that leaves out.
 3. The frontend polls the run and shows one row per building, version and engine,
    with one column per output the study records (its value for the year), plus
-   CSV and result-file downloads.
+   the Excel download.
 
 Runs have limits (active runs per account, cases per run, time per case). A
 periodic task recovers runs whose worker died. Settings are in

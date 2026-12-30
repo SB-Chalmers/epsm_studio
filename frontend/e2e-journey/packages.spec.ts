@@ -154,7 +154,9 @@ test('a student compares a ready-made and a staged renovation package', async ({
 
     // Every value is a number or "Not known" (a dash marks no comparison for
     // the building as it is); the CSV says the same: empty where unknown.
-    const csv = await page.request.get((await page.getByRole('link', { name: 'Download results (CSV)' }).getAttribute('href'))!);
+    const workbook = (await page.getByRole('link', { name: 'Download Excel' }).getAttribute('href'))!;
+    expect((await page.request.get(workbook)).status()).toBe(200);
+    const csv = await page.request.get(workbook.replace(/xlsx$/, 'csv'));
     expect(csv.status()).toBe(200);
     const [head, ...lines] = (await csv.text()).trim().split(/\r?\n/).map(cells);
     expect(lines, 'One CSV line per table row').toHaveLength(4);

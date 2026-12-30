@@ -61,7 +61,7 @@ workspace. A brief that works well names:
   from the site's location and students can change it on the project page.
 - **The weather year**, so that results are comparable between students.
 - **What to hand in.** The study bundle (Download step) holds the whole study
-  set-up in one file. The results CSV holds the numbers. Ask for both, plus the
+  set-up in one file. The Excel workbook holds the numbers. Ask for both, plus the
   student's own reading of the results.
 
 Try the brief yourself first, with your own account. Studio checks every input

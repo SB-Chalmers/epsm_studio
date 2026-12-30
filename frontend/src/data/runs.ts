@@ -114,8 +114,8 @@ export interface RunClient {
   cases(runId: string): Promise<RunCase[]>;
   cancel(runId: string): Promise<Run>;
   retry(runId: string): Promise<Run>;
-  csvUrl(runId: string): string;
-  filesUrl(runId: string): string;
+  /** The results as an Excel workbook: the table, then one sheet per hourly result. */
+  workbookUrl(runId: string): string;
 }
 
 export const ACTIVE: RunStatus[] = ['queued', 'running'];
@@ -132,8 +132,7 @@ export function createRunClient(options: Parameters<typeof createHttp>[0] = {}):
     cases: runId => call<RunCase[]>('GET', `${run(runId)}/cases`),
     cancel: runId => call<Run>('POST', `${run(runId)}/cancel`),
     retry: runId => call<Run>('POST', `${run(runId)}/retry`),
-    csvUrl: runId => `${base}${run(runId)}/results.csv`,
-    filesUrl: runId => `${base}${run(runId)}/files.zip`,
+    workbookUrl: runId => `${base}${run(runId)}/results.xlsx`,
   };
 }
 

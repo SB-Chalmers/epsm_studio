@@ -266,6 +266,23 @@ def write_package_rows(writer, run: Run) -> None:
             )
 
 
+@router.get("/runs/{run_id}/results.xlsx")
+def results_workbook(request: HttpRequest, run_id: str):
+    """The run's results as an Excel workbook: the results table and one sheet per hourly result."""
+    from . import workbook
+
+    run = own_run(request, run_id)
+    file = tempfile.SpooledTemporaryFile(max_size=50 * 1024 * 1024)
+    workbook.write_workbook(run, Path(settings.STUDIO_RUNS_DIR) / run.id, file)
+    file.seek(0)
+    return FileResponse(
+        file,
+        as_attachment=True,
+        filename=workbook.filename(run),
+        content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    )
+
+
 @router.get("/runs/{run_id}/files.zip")
 def results_files(request: HttpRequest, run_id: str):
     """The saved evaluation bundles of the run's finished cases, as one zip file."""

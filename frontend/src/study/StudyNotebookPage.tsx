@@ -274,7 +274,7 @@ function OutputsStep({ study, onChange }: { study: SavedStudy; onChange: Documen
       {problems.map(problem => <p key={`${problem.output.name}-${problem.output.resolution}`}>{problem.label} ({RESOLUTION_TITLES[problem.output.resolution].toLowerCase()}): {problem.reason} Untick it, or change the engines.</p>)}
     </Notice>}
     <fieldset className="study-options" aria-labelledby="study-step-title">{open.map(option)}</fieldset>
-    <p className="pc-help">A study records at least one output. Every hour keeps the hourly values in the result files; the results table shows the total for the year.</p>
+    <p className="pc-help">A study records at least one output. Every hour keeps the hourly values, one sheet per output in the Excel download; the results table shows the total for the year.</p>
     {closed.length > 0 && <details className="study-unavailable">
       <summary>Not available for this study ({closed.length})</summary>
       <div className="study-options">{closed.map(option)}</div>
@@ -546,8 +546,7 @@ function ResultsStep({ study, buildings, ready = true, needs = null }: { study: 
     {cases.length > 0 && latest && (latest.kind === 'packages' || cases.some(item => item.rows)) && <>
       <PackageResults cases={cases} buildingName={buildingName} engineTitle={engineTitle}/>
       <div className="study-run-actions">
-        <a className="pc-button" href={client.csvUrl(latest.id)} download><Download size={15}/>Download results (CSV)</a>
-        {cases.some(item => item.hasFiles) && <a className="pc-button" href={client.filesUrl(latest.id)} download><Download size={15}/>Download result files</a>}
+        {!active && <a className="pc-button" href={client.workbookUrl(latest.id)} download><Download size={15}/>Download Excel</a>}
       </div>
     </>}
     {cases.length > 0 && latest && latest.kind !== 'packages' && !cases.some(item => item.rows) && <>
@@ -565,8 +564,7 @@ function ResultsStep({ study, buildings, ready = true, needs = null }: { study: 
       </table></div>
       {rated && <p className="pc-help">Energy class: Boverket's A to G scale from 1 October 2026, from the simulated year. It counts space heating, hot water and ventilation fans, and assumes the hot water is heated by the same system and energy carrier as the space heating. Cooling and lighting in shared spaces are not modelled, so a declaration can come out one class worse. It is an estimate, not an energy declaration.</p>}
       <div className="study-run-actions">
-        <a className="pc-button" href={client.csvUrl(latest.id)} download><Download size={15}/>Download results (CSV)</a>
-        {cases.some(item => item.hasFiles) && <a className="pc-button" href={client.filesUrl(latest.id)} download><Download size={15}/>Download result files</a>}
+        {!active && <a className="pc-button" href={client.workbookUrl(latest.id)} download><Download size={15}/>Download Excel</a>}
       </div>
     </>}
     {latest && Object.keys(latest.versions).length > 0 && <p className="pc-help">Calculated with {Object.entries(latest.versions).map(([name, version]) => `${name} ${version}`).join(', ')}.</p>}
