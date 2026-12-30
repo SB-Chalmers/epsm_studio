@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 import { describe, expect, it } from 'vitest';
-import { prepareScene } from 'epsm_viewer';
+import { prepareScene } from '@sb-chalmers/epsm-viewer';
 import type { Point } from '../domain/types';
 import { bulkEdit, containsPolygon, draftBuilding, polygonArea, polygonError, polygonsIntersect, resetBuildingField, rotateFootprint, setBuildingField, syntheticPreviewContext, toGeographic, toLocal } from '../components/spatial';
 import { buildPreviewScene } from '../components/ScenePreview';

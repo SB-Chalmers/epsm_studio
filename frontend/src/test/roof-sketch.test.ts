@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 import { describe, expect, it } from 'vitest';
-import { prepareScene } from 'epsm_viewer';
+import { prepareScene } from '@sb-chalmers/epsm-viewer';
 import { clipConvex, longestSideAzimuth, roofSketch } from '../components/roofSketch';
 import { buildPreviewScene } from '../components/ScenePreview';
 import { draftBuilding } from '../components/spatial';

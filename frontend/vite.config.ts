@@ -14,10 +14,11 @@ export default defineConfig({
         'IBM-PLEX-OFL.txt': '../design/pocket-cad/fonts/IBM-PLEX-OFL.txt',
         'POCKET-CAD-ICONS-LICENSE.txt': '../design/pocket-cad/icons/LICENSE',
         'FONT-PROVENANCE.json': '../design/pocket-cad/fonts/manifest.json',
-        'VIEWER-LICENSE.txt': './node_modules/epsm_viewer/LICENSE',
-        'VIEWER-NOTICES.md': './node_modules/epsm_viewer/THIRD_PARTY_NOTICES.md',
-        'THREE-LICENSE.txt': './node_modules/epsm_viewer/dist/standalone/THREE_LICENSE',
-        'VIEWER-PROVENANCE.json': './vendor/epsm_viewer-0.1.0.provenance.json',
+        // EPSM Viewer comes from npm (published with provenance: `npm audit signatures`).
+        'VIEWER-LICENSE.txt': './node_modules/@sb-chalmers/epsm-viewer/LICENSE',
+        'VIEWER-NOTICES.md': './node_modules/@sb-chalmers/epsm-viewer/THIRD_PARTY_NOTICES.md',
+        'THREE-LICENSE.txt': './node_modules/three/LICENSE',
+        'THREE-MESH-BVH-LICENSE.txt': './node_modules/three-mesh-bvh/LICENSE',
       };
       for (const [name, source] of Object.entries(notices)) this.emitFile({ type: 'asset', fileName: `licenses/${name}`, source: readFileSync(new URL(source, import.meta.url), 'utf8') });
     },

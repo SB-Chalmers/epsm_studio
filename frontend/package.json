@@ -18,8 +18,8 @@
     "test:journey": "playwright test -c playwright.journey.config.ts --trace off"
   },
   "dependencies": {
+    "@sb-chalmers/epsm-viewer": "0.2.0",
     "earcut": "3.2.4",
-    "epsm_viewer": "file:vendor/epsm_viewer-0.1.0.tgz",
     "idb": "8.0.4",
     "lucide-react": "1.60.0",
     "maplibre-gl": "6.15.0",

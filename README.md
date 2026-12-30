@@ -57,8 +57,9 @@ Researchers outside the core team who want to contribute: see
 
 ## License
 
-EPSM-owned source uses the [MIT license](LICENSE.md). Bundled fonts and Viewer
-assets retain their own licenses and provenance in the design kit and `frontend/vendor/`.
+EPSM-owned source uses the [MIT license](LICENSE.md). Bundled fonts keep their own
+licenses and provenance in the design kit; EPSM Viewer comes from npm
+(`@sb-chalmers/epsm-viewer`), and the build copies its notices into `dist/licenses/`.
 
 ## People and support
 

@@ -53,8 +53,9 @@ CI runs the same checks plus the canonical design-asset validation.
 - `src/state/` handles the active demonstration account and preferences.
 - `src/components/` contains shared controls, geographic/grid editing, the Viewer
   scene adapter and charts. `src/pages/` owns routes and workflow interactions.
-- `vendor/` contains the pinned built Viewer artifact, source revision, digests
-  and notices. No sibling checkout is a runtime dependency.
+- The 3D preview uses EPSM Viewer from npm, `@sb-chalmers/epsm-viewer`, pinned
+  to an exact version and published with provenance (`npm audit signatures`).
+  Its licence and notices, with Three.js's, are copied into `dist/licenses/`.
 
 The canonical [Pocket CAD theme](../design/pocket-cad/README.md) is imported from
 its source and bundled with supplied fonts and icons. Preserve its source files,
