@@ -13,6 +13,12 @@ Studio now saves work on a server and runs studies with the EPSM packages.
   above the heated storeys (#213, epsm_workflows#134).
   The 3D preview sketches the chosen roof over the building, with gable ends
   and walls rising to meet it (#215).
+- **Real buildings on the map.** On a server connected to the EPSM data lake,
+  **Select from map** finds the real buildings in the area you draw, with their
+  outline, measured height, construction year and use. What the lake doesn't
+  know is marked as missing, and the chosen buildings are copied into the
+  project. Without a lake, the 12 example buildings now say they are made up
+  (#226).
 - **Results in Excel.** **Download Excel** on the results step gives one
   workbook: the results table, and a sheet for each hourly result with the hours
   down the first column and one column per building. It replaces the CSV and the

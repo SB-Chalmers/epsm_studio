@@ -99,6 +99,11 @@ if STUDIO_WEATHER_EPW and DEPLOYED:
 STUDIO_RUN_SLICE_SECONDS = float(os.environ.get("STUDIO_RUN_SLICE_SECONDS", "120"))
 STUDIO_STALLED_AFTER_SECONDS = float(os.environ.get("STUDIO_STALLED_AFTER_SECONDS", "60"))
 
+# ---------------------------------------------------------------- data lake
+# The EPSM data lake (epsm_db) behind "Select from map" (lake/api.py): a PostgreSQL
+# address with an account that can only read. Unset, the map shows made-up examples.
+STUDIO_LAKE_URL = os.environ.get("STUDIO_LAKE_URL") or None
+
 # ---------------------------------------------------------------- sign-in
 # SAML 2.0 (accounts/saml.py). Set STUDIO_SAML_IDP_METADATA to turn it on; it is
 # required on staging and production. Development and test can also use the

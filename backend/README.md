@@ -18,6 +18,9 @@ What it does today:
   installed at the worker's pin, builds and checks every value
   (`constructions/authoring.py`); Studio adds no physics rules. Saved ones are
   private to their account, like projects.
+- Real buildings on the map (`lake/`): a read-only search of the EPSM data lake
+  (epsm_db) when `STUDIO_LAKE_URL` is set. See
+  [building data](../docs/deployment/compose.md#building-data).
 - Footprints students draw (`footprints/`): EPSM Core, installed at the
   worker's pin, reads the outline and extrudes it with the storeys and storey
   height, the same steps Workflows takes for a drawn building. The answer is
@@ -53,6 +56,8 @@ to the user.
 | `POST /api/constructions/check` | Apply layer edits to one building part of a building type (`archetype`, `state`, `part`, `edits`) and return its layers and U-value, or EPSM Data's message |
 | `GET`, `POST /api/constructions` | List and save constructions (`name` plus the edits); the server rebuilds the set from the edits |
 | `PATCH`, `DELETE /api/constructions/{id}` | Rename or delete one |
+| `GET /api/buildings/source` | Whether this server is connected to the data lake |
+| `GET /api/buildings?west=&south=&east=&north=` | The real buildings that touch a box in degrees: outline, height, construction year and use. At most 4 km² and 1,500 buildings |
 | `POST /api/footprints/check` | Check a drawn outline in local metres (`exterior`, `holes`, `storeys`, `storeyHeightM`) and return EPSM Core's footprint area, perimeter, floor area, volume and height, or Core's message |
 | `GET /api/dev/accounts`, `POST /api/dev/sign-in` | Example accounts, development and test only |
 

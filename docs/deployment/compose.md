@@ -135,6 +135,30 @@ c exec backend python manage.py run_limit teacher@chalmers.se --default    # bac
 A higher limit takes the same worker time: runs take turns, so one large run
 doesn't hold up a class, but the class's results wait for the total.
 
+## Building data
+
+**Select from map** finds real buildings when the server is connected to the
+EPSM data lake (epsm_db). Without it, the map shows 12 example buildings and
+says they are made up.
+
+Set `STUDIO_LAKE_URL` in the env file and start the backend again:
+
+```bash
+STUDIO_LAKE_URL=postgres://<account>:<password>@<host>:<port>/<database>
+```
+
+- **Give Studio its own account that can only read.** The lake's administrator
+  creates it and runs epsm_db's `Lake.grant_reader` for it. Never use a person's
+  account or the lake's owner.
+- **The backend container must reach the lake's port.** Open a route to that port
+  only. Add `?sslmode=require` unless the route itself is encrypted.
+- Studio reads outlines, heights, construction years and building uses. It does
+  not read owners, addresses or energy certificates. Check that everyone who can
+  sign in may see this data.
+- One search covers at most 4 km² and 1,500 buildings, and gives up after 15
+  seconds. When the lake is off, the page says so. Existing projects keep working,
+  because the chosen buildings are copied into them.
+
 ## Backups
 
 ```sh

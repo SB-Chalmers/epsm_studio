@@ -10,6 +10,7 @@ import type { SavedStudy, StudyStore } from '../study/store';
 import { recipeDocument } from '../study/store';
 import { loadDataCatalogue } from './epsmData';
 import { sample } from './fixtures';
+import type { LakeBuilding } from './lake';
 import { StudioError } from './errors';
 
 type Fetch = typeof fetch;
@@ -89,6 +90,8 @@ export function createHttpStudioClient(options: HttpOptions = {}): StudioClient 
     updateProject: (id: string, patch: DraftPatch, expectedRevision: number) => call<Project>('PATCH', `/projects/${encodeURIComponent(id)}`, { ...patch, expectedRevision }),
     deleteProject: async id => { await call('DELETE', `/projects/${encodeURIComponent(id)}`); },
     getCatalogue: async () => structuredClone((await loadDataCatalogue()).items),
+    hasBuildingData: async () => (await call<{ available: boolean }>('GET', '/buildings/source')).available,
+    findBuildings: async ([west, south, east, north]) => (await call<{ buildings: LakeBuilding[] }>('GET', `/buildings?west=${west}&south=${south}&east=${east}&north=${north}`)).buildings,
     getSampleBuildings: async () => structuredClone(sample),
   };
 }

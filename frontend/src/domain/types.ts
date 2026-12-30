@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: MIT
+import type { Box, LakeBuilding } from '../data/lake';
+
 export type Point = [number, number];
 export type Origin = 'source' | 'catalogue' | 'override' | 'missing';
 export type PropertyKey = 'year' | 'function' | 'height' | 'storeys' | 'area' | 'archetype' | 'fabric' | 'wall' | 'roof' | 'floor' | 'windows' | 'heating' | 'ventilation' | 'operation';
@@ -45,6 +47,10 @@ export interface StudioClient {
  getSession(): Promise<Account | null>; getAccounts(): Promise<Account[]>; signInDemo(accountId?: string): Promise<Account>; signOut(): Promise<void>;
  getSettings(): Promise<Settings>; updateSettings(patch: Partial<Settings>): Promise<Settings>; resetWorkspace(): Promise<void>;
  listProjects(): Promise<Project[]>; getProject(id: string): Promise<Project>; createProject(input: ProjectInput): Promise<Project>; updateProject(id: string, patch: DraftPatch, expectedRevision: number): Promise<Project>; deleteProject(id: string): Promise<void>;
+ /** Real buildings that touch a box, or null when this Studio has no building data. */
+ findBuildings: ((box: Box) => Promise<LakeBuilding[]>) | null;
+ /** Whether findBuildings has a data lake behind it. */
+ hasBuildingData(): Promise<boolean>;
  getCatalogue(): Promise<CatalogueItem[]>; getSampleBuildings(): Promise<{ buildings: Building[]; context: Building[]; targetBoundary: Point[]; contextBoundary: Point[]; location: Point }>;
 }
 export interface ProjectPageProps { project: Project; onRefresh: () => Promise<void>; }
