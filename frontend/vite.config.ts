@@ -24,5 +24,5 @@ export default defineConfig({
   }],
   // `npm run dev` with VITE_STUDIO_API=server talks to a local backend on port 8000
   // (the API and the SAML sign-in pages).
-  server: { proxy: Object.fromEntries(['/api', '/saml2'].map(path => [path, { target: process.env.STUDIO_BACKEND_URL ?? 'http://127.0.0.1:8000', changeOrigin: false }])), fs: { allow: [fileURLToPath(new URL('..', import.meta.url))] } },
+  server: { proxy: Object.fromEntries(['/api', '/saml'].map(path => [path, { target: process.env.STUDIO_BACKEND_URL ?? 'http://127.0.0.1:8000', changeOrigin: false }])), fs: { allow: [fileURLToPath(new URL('..', import.meta.url))] } },
 });

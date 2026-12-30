@@ -2,6 +2,7 @@
 from types import SimpleNamespace
 
 import pytest
+from django.conf import settings
 from django.test import override_settings
 
 from accounts.models import ExternalIdentity
@@ -18,11 +19,13 @@ def test_saml_is_off_without_metadata():
 def test_saml_config_comes_from_the_environment(tmp_path):
     env = {"STUDIO_SAML_IDP_METADATA": IDP, "STUDIO_PUBLIC_URL": "https://studio.example.org/"}
     config = saml_config(env, deployed=False, debug=False)
-    assert config["entityid"] == "https://studio.example.org/saml2/metadata/"
+    assert config["entityid"] == "https://studio.example.org/saml/metadata/"
     assert config["metadata"] == {"remote": [{"url": IDP}]}
     sp = config["service"]["sp"]
-    assert sp["endpoints"]["assertion_consumer_service"][0][0] == "https://studio.example.org/saml2/acs/"
+    assert sp["endpoints"]["assertion_consumer_service"][0][0] == "https://studio.example.org/saml/acs/"
+    assert sp["endpoints"]["single_logout_service"][0][0] == "https://studio.example.org/saml/sls/"
     assert sp["want_assertions_signed"] is True
+    assert config["signing_algorithm"].endswith("#rsa-sha256") and config["digest_algorithm"].endswith("#sha256")
     assert sp["authn_requests_signed"] is False
 
     local = saml_config({"STUDIO_SAML_IDP_METADATA": str(tmp_path / "idp.xml")}, deployed=False, debug=False)
@@ -36,6 +39,11 @@ def test_deployed_saml_needs_a_signing_key():
     config = saml_config(env, deployed=True, debug=False)
     assert config["service"]["sp"]["authn_requests_signed"] is True
     assert config["key_file"] == "/k"
+
+
+def test_the_default_subject_is_the_one_chalmers_sends():
+    assert settings.STUDIO_SAML_SUBJECT == "subject-id"
+    assert subject_of({}, {"subject-id": ["alex@example.org"]}, settings.STUDIO_SAML_SUBJECT) == "alex@example.org"
 
 
 def test_subject_from_attribute_or_name_id():

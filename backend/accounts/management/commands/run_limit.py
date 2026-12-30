@@ -7,7 +7,7 @@
     manage.py run_limit alex@chalmers.se --default   # back to STUDIO_MAX_CASES_PER_RUN
 
 An account is named by its user name, its email or its sign-in identity (the
-IdP subject, such as an eduPersonPrincipalName). The default for everyone is
+IdP subject, such as a subject-id). The default for everyone is
 the STUDIO_MAX_CASES_PER_RUN setting.
 """
 

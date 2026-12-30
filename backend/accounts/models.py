@@ -28,7 +28,7 @@ class ExternalIdentity(models.Model):
     """One identity provider's stable subject for a user.
 
     ``issuer`` is the IdP entity ID and ``subject`` its stable, scoped
-    identifier for the person (for example eduPersonPrincipalName or a pairwise ID).
+    identifier for the person (for example subject-id or a pairwise ID).
     """
 
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="identities")
