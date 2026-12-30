@@ -70,6 +70,8 @@ export function createStudioClient(options: ClientOptions = {}): StudioClient {
     updateProject: (id: string, patch: DraftPatch, expectedRevision: number) => transact(state => { const project = projectFor(state, id); if (project.revision !== expectedRevision) throw new StudioError('REVISION_CONFLICT', 'This draft changed in another view. Reload it before saving.'); if (patch.name !== undefined && !patch.name.trim()) invalid('Give your project a name.'); const allowed: DraftPatch = {}; for (const key of ['name', 'description', 'location', 'municipalityCode', 'contextPreset', 'targetBoundary', 'contextBoundary', 'buildings', 'contextBuildings'] as const) if (key in patch) Object.assign(allowed, { [key]: copy(patch[key]) }); Object.assign(project, allowed); if ('municipalityCode' in patch) project.municipalitySource = 'user'; project.revision++; touch(project); return project; }),
     deleteProject: id => transact(state => { projectFor(state, id); state.projects = state.projects.filter(item => item.id !== id); }),
     getCatalogue: async () => structuredClone((await loadDataCatalogue()).items),
+    hasBuildingData: async () => false,
+    findBuildings: null,
     getSampleBuildings: () => transact(() => sample),
   };
 }

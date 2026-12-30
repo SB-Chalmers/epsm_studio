@@ -30,6 +30,14 @@ set; you can change them here.
 
 ![The Buildings page with the drawn building in the table](assets/guide/02-buildings.webp)
 
+To study buildings that already exist, choose **Select from map** instead. Draw
+the area with the buildings to study, and a larger area around it for the
+buildings that cast shade. Studio finds the real buildings there and fills in
+their outline, height, construction year and use, where records have them. It
+estimates the storeys from the height. Values marked *missing* are yours to fill
+in. If the page says the buildings are made up, your Studio isn't connected to
+the building data, and the buildings are only for practice.
+
 The project page (**Overview**) shows the project's **Municipality**. Studio
 picks it from the site's location; change it if it's wrong. Once you choose
 one yourself, Studio keeps your choice, even if the site moves. The

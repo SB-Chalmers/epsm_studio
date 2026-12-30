@@ -104,7 +104,7 @@ test('map boundaries, EPC review and bulk property changes remain usable without
   await page.getByLabel('Project name · required').fill('Map evidence portfolio');
   await page.getByRole('button', { name: 'Create project and check buildings' }).click();
   await expect(page.getByRole('alert')).toContainText('Draw the surrounding area');
-  await page.getByRole('button', { name: 'Use Gothenburg sample' }).click();
+  await page.getByRole('button', { name: 'Use Gothenburg example' }).click();
   await page.getByRole('button', { name: 'Create project and check buildings' }).click();
   await expect(page.getByRole('heading', { name: 'Buildings', exact: true })).toBeVisible();
   const inspector = page.getByRole('complementary', { name: 'Selected building inspector' });
