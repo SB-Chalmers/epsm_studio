@@ -11,7 +11,7 @@ running Studio, in a real browser:
 4. Download the study bundle and check its engines and parameters.
 5. Run the study on the workers, wait until all 4 cases have finished, and
    check that every case has a number.
-6. Download the results CSV and the result files.
+6. Download the Excel workbook.
 
 The project and the construction are deleted at the end, also when a step
 fails. The test fails on any error the page throws. It prints the results

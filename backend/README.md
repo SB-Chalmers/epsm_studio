@@ -47,6 +47,7 @@ to the user.
 | `GET /api/runs/{runId}` | One run: status, reason, cases done, package versions |
 | `POST /api/runs/{runId}/cancel`, `POST /api/runs/{runId}/retry` | Cancel a run; run its failed and unfinished cases again |
 | `GET /api/runs/{runId}/cases` | One row per case: building, version, engine, status or reason, delivered energy, and Boverket's energy class from EPSM (or why there is none) |
+| `GET /api/runs/{runId}/results.xlsx` | The results as an Excel workbook (`runs/workbook.py`): the table, then one sheet per hourly result with the hours down and one column per case |
 | `GET /api/runs/{runId}/results.csv` | The same as CSV, energy in kWh per year |
 | `GET /api/runs/{runId}/files.zip` | The saved evaluation bundles of the finished cases |
 | `POST /api/constructions/check` | Apply layer edits to one building part of a building type (`archetype`, `state`, `part`, `edits`) and return its layers and U-value, or EPSM Data's message |

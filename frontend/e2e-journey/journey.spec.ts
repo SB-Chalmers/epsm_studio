@@ -4,7 +4,7 @@
  * deploy: sign in, create a project with a drawn building, make a
  * construction in the Material Database, set up a Compare study with both
  * engines, weather and that construction, run it on the workers, check every
- * result, and download the bundle, the CSV and the result files. The project
+ * result, and download the bundle and the Excel workbook. The project
  * and construction it makes are deleted at the end, also when it fails
  * (set STUDIO_JOURNEY_KEEP=1 to keep them for a look). With
  * STUDIO_JOURNEY_SCREENSHOTS=<folder> it saves a screenshot of each step,
@@ -174,12 +174,10 @@ test('a student goes from a drawn building to downloaded results', async ({ page
   });
 
   await test.step('download the results', async () => {
-    const csv = await page.request.get((await page.getByRole('link', { name: 'Download results (CSV)' }).getAttribute('href'))!);
-    expect(csv.status()).toBe(200);
-    expect((await csv.text()).trim().split('\n')).toHaveLength(5);
-    const files = await page.request.get((await page.getByRole('link', { name: 'Download result files' }).getAttribute('href'))!);
-    expect(files.status()).toBe(200);
-    expect((await files.body()).subarray(0, 2).toString()).toBe('PK');
+    const workbook = await page.request.get((await page.getByRole('link', { name: 'Download Excel' }).getAttribute('href'))!);
+    expect(workbook.status()).toBe(200);
+    expect(workbook.headers()['content-type']).toContain('spreadsheetml');
+    expect((await workbook.body()).subarray(0, 2).toString()).toBe('PK');
   });
 
   expect(pageErrors, 'No uncaught browser errors').toEqual([]);

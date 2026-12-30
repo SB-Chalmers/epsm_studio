@@ -34,8 +34,7 @@ vi.mock('../data/runs', async importOriginal => {
       cases: async () => server.cases,
       cancel: async () => { server.cancelled += 1; server.runs = [run('cancelled', { reason: 'Cancelled before it started.' })]; return server.runs[0]; },
       retry: async () => server.runs[0],
-      csvUrl: (id: string) => `/api/runs/${id}/results.csv`,
-      filesUrl: (id: string) => `/api/runs/${id}/files.zip`,
+      workbookUrl: (id: string) => `/api/runs/${id}/results.xlsx`,
     },
   };
 });
@@ -92,8 +91,7 @@ describe('the run and results step', () => {
     expect(rows[3]).toHaveTextContent('Air leakage 0.8 L/(s·m²) of envelope');
     expect(rows[3]).toHaveTextContent('82,100Not available: Ventilation fan electricity is missing or invalid');
     expect(rows[0]).toHaveTextContent('Space heating demand (kWh/year)Delivered energy by carrier (kWh/year)');
-    expect(screen.getByRole('link', { name: 'Download results (CSV)' })).toHaveAttribute('href', '/api/runs/r1/results.csv');
-    expect(screen.getByRole('link', { name: 'Download result files' })).toHaveAttribute('href', '/api/runs/r1/files.zip');
+    expect(screen.getByRole('link', { name: 'Download Excel' })).toHaveAttribute('href', '/api/runs/r1/results.xlsx');
     expect(screen.getByText('Calculated with epsm_rc 0.12.0.')).toBeInTheDocument();
     await waitFor(() => expect(screen.getByRole('button', { name: 'Run again' })).toBeEnabled());
   });

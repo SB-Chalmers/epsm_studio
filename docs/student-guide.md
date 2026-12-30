@@ -170,9 +170,18 @@ calculate that output, not that it is zero.
 
 ## 5. Download the results
 
-- **Download results (CSV)**: the table, one row per case, for a spreadsheet.
-- **Download result files**: everything the engines produced, including
-  hourly values, for your own analysis.
+**Download Excel** gives one workbook with everything you need to make your own
+tables and charts:
+
+- **Results**: the table on the page, one row per building, version and engine.
+- One sheet for each hourly result, such as **Heating demand (kWh)** and
+  **Indoor temperature (°C)**. The hours of the year run down the
+  first column and each building has its own column. A study with several
+  versions or engines has a column for each combination.
+- **About**: what every sheet holds and its unit.
+
+A study of renovation packages has no hourly values, so its workbook has the
+results table only.
 
 ## Compare renovation packages
 

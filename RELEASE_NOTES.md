@@ -13,6 +13,11 @@ Studio now saves work on a server and runs studies with the EPSM packages.
   above the heated storeys (#213, epsm_workflows#134).
   The 3D preview sketches the chosen roof over the building, with gable ends
   and walls rising to meet it (#215).
+- **Results in Excel.** **Download Excel** on the results step gives one
+  workbook: the results table, and a sheet for each hourly result with the hours
+  down the first column and one column per building. It replaces the CSV and the
+  zip of NumPy files on the page; both addresses stay in the API for scripts
+  (#225).
 - **The same Chalmers sign-in.** Studio answers on the addresses already
   registered for epsm.chalmers.se (`/saml/`), identifies people by `subject-id`,
   and signs with SHA-256, so the switch from the old deployment needs no new
