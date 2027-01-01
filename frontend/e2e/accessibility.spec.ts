@@ -103,7 +103,7 @@ test('the student journey has no automatically detectable accessibility problems
   await page.getByRole('checkbox', { name: /Deep renovation/ }).check();
   await page.getByRole('button', { name: 'Pick your own measures' }).click();
   await page.getByLabel('Package name').fill('Just walls');
-  await page.getByRole('checkbox', { name: 'Facade stone wool board, 200 mm' }).check();
+  await page.getByRole('checkbox', { name: 'Lime-cement render, 20 mm + Facade stone wool board, 200 mm' }).check();
   await check(page, 'Own renovation package');
   await page.getByRole('button', { name: 'Add package' }).click();
   await page.getByRole('button', { name: 'Renovate in stages' }).click();

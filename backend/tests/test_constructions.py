@@ -88,11 +88,11 @@ def test_layers_can_be_added_removed_and_moved_in_order():
     body = response.json()
     names = [row["name"] for row in body["layers"]]
     assert names == [
-        "Stone wool batts + Wooden stud, 95 mm",
-        "Brick + Mortar, 125 mm",
+        "Timber frame with stone wool batts, 95 mm",
+        "Clay brick and mortar facing, 125 mm",
         "Stone wool batts, 50 mm",
-        "Plaster board, 9.5 mm",
-        "Gypsum board, 12.5 mm",
+        "Gypsum plasterboard, 9.5 mm",
+        "Gypsum plasterboard, 12.5 mm",
     ]
     assert [(row["component"], row["layer"]) for row in body["layers"]] == [(0, 0), (0, 1), (1, 0), (1, 1), (1, 2)]
     assert body["uValue"] < body["baseUValue"]
@@ -102,11 +102,14 @@ def test_moving_a_layer_swaps_it_with_its_neighbour_and_back():
     client = signed_in()
     there = [{"op": "move", "component": 0, "layer": 0, "by": 1}]
     moved = post(client, "/api/constructions/check", {**THICKER_INSULATION, "edits": there}).json()["layers"]
-    assert [row["name"] for row in moved[:2]] == ["Gypsum wind sheathing, 9.5 mm", "Brick + Mortar, 125 mm"]
+    assert [row["name"] for row in moved[:2]] == [
+        "Gypsum wind sheathing board, 9.5 mm",
+        "Clay brick and mortar facing, 125 mm",
+    ]
     back = [*there, {"op": "move", "component": 0, "layer": 1, "by": -1}]
     restored = post(client, "/api/constructions/check", {**THICKER_INSULATION, "edits": back}).json()
     names = [row["name"] for row in restored["layers"][:2]]
-    assert names == ["Brick + Mortar, 125 mm", "Gypsum wind sheathing, 9.5 mm"]
+    assert names == ["Clay brick and mortar facing, 125 mm", "Gypsum wind sheathing board, 9.5 mm"]
     assert restored["uValue"] == pytest.approx(restored["baseUValue"])
 
 
@@ -120,7 +123,7 @@ def test_saved_layer_changes_rebuild_the_same_construction():
         epsm_data.domain.BuildingElement.EXT_WALL
     ]
     outer = wall.components[0].layers
-    assert [slot.layer.name for slot in outer] == ["Brick + Mortar, 125 mm", "Stone wool batts, 100 mm"]
+    assert [slot.layer.name for slot in outer] == ["Clay brick and mortar facing, 125 mm", "Stone wool batts, 100 mm"]
     assert [slot.position for slot in outer] == [0, 1]
     assert wall.u_value == pytest.approx(saved.json()["uValue"])
 

@@ -57,7 +57,7 @@ describe('a renovation package study', () => {
     await userEvent.click(await screen.findByRole('checkbox', { name: /Deep renovation/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Pick your own measures' }));
     await userEvent.type(screen.getByLabelText('Package name'), 'Just walls');
-    await userEvent.click(screen.getByRole('checkbox', { name: 'Facade stone wool board, 200 mm' }));
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Lime-cement render, 20 mm + Facade stone wool board, 200 mm' }));
     await userEvent.click(screen.getByRole('button', { name: 'Add package' }));
     expect(studyRenovation(saved).packages).toEqual([{ kind: 'standard', package_id: 'deep' }, { kind: 'measures', name: 'Just walls', measures: ['insulate_wall.stone_wool_200'] }]);
     expect(screen.getByRole('status')).toHaveTextContent('with 2 packages');
