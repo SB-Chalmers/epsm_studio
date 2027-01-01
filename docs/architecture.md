@@ -7,7 +7,7 @@ the EPSM packages. It has three parts, each shipped as a container image
 | Part | Code | What it does |
 | --- | --- | --- |
 | Frontend | [frontend/](../frontend/README.md) | React app: projects, buildings, the study journey, runs and results |
-| Backend | [backend/](../backend/README.md) | Django API under `/api`: accounts and SAML sign-in, private projects and studies, runs, the constructions students make (with epsm_data) and checks of the footprints they draw (with epsm_core) |
+| Backend | [backend/](../backend/README.md) | Django API under `/api`: accounts and SAML sign-in, private projects and studies, runs, the constructions students make (with epsm_data), checks of the footprints they draw (with epsm_core) and the [open catalogue API](catalogue-api.md) |
 | Worker | [worker/](../worker/Dockerfile) | The backend code plus the pinned EPSM packages, carrying out study runs |
 
 A Caddy proxy serves the frontend and forwards `/api` to the backend. PostgreSQL
