@@ -26,13 +26,14 @@ describe('the Material Database from EPSM Data', () => {
     expect(new Set(items.map(item => item.id)).size).toBe(items.length);
   });
 
-  it('names building parts in words, and names role-only constructions by where they are used', () => {
+  it('names building parts in words, and gives every construction its own name', () => {
     const categories = new Set(items.filter(item => item.kind === 'construction').map(item => item.category));
     for (const category of categories) expect(Object.values(BUILDING_PARTS)).toContain(category);
-    expect(items.some(item => /^(Ext Wall|Top Floor|Int Wall Nonloadbearing)$/.test(item.name))).toBe(false);
-    const wall = items.find(item => item.name === 'Representative 2000 timber wall, standard')!;
+    const names = items.filter(item => item.kind === 'construction').map(item => item.name);
+    expect(new Set(names).size).toBe(names.length);
+    const wall = items.find(item => item.name === 'Timber frame wall, 195 + 70 mm mineral wool, 45 mm facade insulation behind timber panelling')!;
     expect(wall).toMatchObject({ category: 'External wall', properties: { thicknessMm: 357 } });
-    expect(wall.layers?.[0]).toMatchObject({ name: 'Softwood board, 22 mm', thickness: 0.022, materials: [{ fraction: 1 }] });
+    expect(wall.layers?.[0]).toMatchObject({ name: 'Softwood boards, 22 mm', thickness: 0.022, materials: [{ fraction: 1 }] });
   });
 
   it('shows every value with a plain label and unit', () => {

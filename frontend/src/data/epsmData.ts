@@ -172,10 +172,7 @@ function constructions(data: DataCatalogueExport): CatalogueItem[] {
     const description = where.length ? `Used in: ${where.slice(0, 3).join('; ')}${where.length > 3 ? ` and ${where.length - 3} more` : ''}.` : '';
     const layers = layersOf(element.components ?? [], data);
     const part = BUILDING_PARTS[element.role] ?? sentence(element.role.toLowerCase());
-    // Some elements only carry their role as a name ("Ext Wall"); name those by where they are used.
-    const generic = element.name.trim().toLowerCase().replace(/\s+/g, '_') === element.role.toLowerCase();
-    const name = !generic ? element.name : where.length ? `${part}, ${where[0].charAt(0).toLowerCase()}${where[0].slice(1)}${where.length > 1 ? ` and ${where.length - 1} more` : ''}` : `${part} ${id.slice(-6)}`;
-    return [{ id, name, kind: 'construction' as const, category: part, description, source: dataRelease(data), version: data.epsm_data_version, properties: { thicknessMm: Math.round(layers.reduce((sum, layer) => sum + layer.thickness, 0) * 1000) }, layers, sideConvention: element.side_convention, role: element.role, usedIn: bases }];
+    return [{ id, name: element.name, kind: 'construction' as const, category: part, description, source: dataRelease(data), version: data.epsm_data_version, properties: { thicknessMm: Math.round(layers.reduce((sum, layer) => sum + layer.thickness, 0) * 1000) }, layers, sideConvention: element.side_convention, role: element.role, usedIn: bases }];
   });
 }
 
@@ -260,6 +257,8 @@ const DATASETS: Record<string, { name: string; category: string }> = {
   'profiles/sveby_residential_v2': { name: 'Sveby operating profile, homes (version 2)', category: 'Operating profiles' },
   'profiles/sveby_office_v1': { name: 'Sveby operating profile, offices', category: 'Operating profiles' },
   'profiles/sveby_school_v1': { name: 'Sveby operating profile, schools', category: 'Operating profiles' },
+  'profiles/sveby_preschool_v1': { name: 'Sveby operating profile, preschools', category: 'Operating profiles' },
+  'profiles/school_day_v1': { name: 'A realistic day in schools and preschools', category: 'Operating profiles' },
   'profiles/generic_other': { name: 'Operating profile for other buildings', category: 'Operating profiles' },
   'profiles/dhw_epc_normal_use_v1': { name: 'Hot water for normal use (energy declarations)', category: 'Operating profiles' },
   'profiles/measured_use_v1': { name: 'Operation as measured in the building stock', category: 'Operating profiles' },

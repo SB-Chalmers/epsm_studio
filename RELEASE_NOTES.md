@@ -4,6 +4,15 @@
 
 Studio now saves work on a server and runs studies with the EPSM packages.
 
+- **The catalogue is open to other programs.** Anyone can read EPSM Data's
+  archetypes, constructions, materials, operating schedules, ventilation systems
+  and renovation packages from the server without signing in, for reading only.
+  `/api/constructions/` and `/api/materials/` answer as the old EPSM did, now
+  with the new catalogue. See [the open catalogue API](docs/catalogue-api.md)
+  (#229).
+- **Names that say what things are.** Walls, floors, roofs and materials in the
+  Material Database have their own descriptive names from EPSM Data
+  (epsm_data#231).
 - **Building shapes and roofs.** Drawing your own building starts from a
   rectangle, L, U, T or H shape or a courtyard block, sized in metres, and every
   building can have a flat, mono-pitch, gable or hip roof with its pitch and

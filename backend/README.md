@@ -25,6 +25,9 @@ What it does today:
   worker's pin, reads the outline and extrudes it with the storeys and storey
   height, the same steps Workflows takes for a drawn building. The answer is
   Core's figures or Core's message; Studio adds no geometry rules.
+- The open catalogue (`catalogue/`): EPSM Data for anyone, without signing in
+  and for reading only. It is its own API with no way to reach accounts or
+  saved work. See [the open catalogue API](../docs/catalogue-api.md).
 - `GET /api/health` answers when the process is up. `GET /api/ready` answers
   200 only when PostgreSQL is reachable and every migration is applied.
 
@@ -59,6 +62,7 @@ to the user.
 | `GET /api/buildings/source` | Whether this server is connected to the data lake |
 | `GET /api/buildings?west=&south=&east=&north=` | The real buildings that touch a box in degrees: outline, height, construction year and use. At most 4 km² and 1,500 buildings |
 | `POST /api/footprints/check` | Check a drawn outline in local metres (`exterior`, `holes`, `storeys`, `storeyHeightM`) and return EPSM Core's footprint area, perimeter, floor area, volume and height, or Core's message |
+| `GET /api/catalogue/...`, `GET /api/constructions/`, `GET /api/materials/` | The open catalogue, no sign-in. The last two, with the final slash, are the old EPSM's addresses. See [the open catalogue API](../docs/catalogue-api.md) |
 | `GET /api/dev/accounts`, `POST /api/dev/sign-in` | Example accounts, development and test only |
 
 A study document is checked for its shape (`epsm-study-spec/1`, a name, an

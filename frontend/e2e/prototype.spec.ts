@@ -180,14 +180,14 @@ test('catalogue search, construction layers and the mobile inspector support key
   await expect(desktopInspector.getByText('material:8c0e602f796d38cb', { exact: true })).toBeVisible();
   await desktopInspector.getByRole('button', { name: 'Close record' }).click();
   await page.getByRole('button', { name: 'Constructions', exact: true }).click();
-  await page.getByRole('textbox', { name: 'Search the Material Database', exact: true }).fill('timber wall');
-  const wall = page.getByRole('button', { name: 'Representative 2000 timber wall, standard', exact: true });
+  await page.getByRole('textbox', { name: 'Search the Material Database', exact: true }).fill('timber frame wall');
+  const wall = page.getByRole('button', { name: 'Timber frame wall, 195 + 70 mm mineral wool, 45 mm facade insulation behind timber panelling', exact: true });
   await wall.click();
   await expect(desktopInspector.getByRole('heading', { name: 'Construction layers' })).toBeVisible();
   await expect(desktopInspector.getByText('Used in: Single-family house, Swedish era 5, standard renovation.', { exact: true })).toBeVisible();
   await expect(desktopInspector.getByText('22 mm', { exact: true })).toBeVisible();
   await expect(desktopInspector.getByText('195 mm', { exact: true })).toBeVisible();
-  await expect(desktopInspector.getByText('357 mm', { exact: true })).toBeVisible();
+  await expect(desktopInspector.getByRole('definition').filter({ hasText: '357 mm' })).toBeVisible();
   await captureBoth(page, 'materials');
   await page.setViewportSize({ width: 390, height: 844 });
   const drawer = page.getByRole('dialog', { name: 'Selected record' });

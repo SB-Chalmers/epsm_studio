@@ -1,14 +1,14 @@
 {
-  "comment": "EPSM packages in the worker image: the dev heads of 15 Dec 2026, 23:10 UTC, tested together locally with EnergyPlus 24.2 and epsm_rc through the journey test. Update all of them together. They include epsm#219 (a period given as a number of years starts in 2027, so package studies without stages get replacement carbon, carbon total and global cost; studio#176) and the D13 rename WorkflowSpec.validate() -> check(cases=False) (studio#145). After a change, rerun scripts/export_output_catalogue.py, scripts/update_data_catalogue.py, scripts/export_operating_schedules.py and scripts/update_municipalities.py. 22 Dec: epsm_workflows moved alone to the merge of PR 135 (drawn buildings take geometry.roof, studio#213), checked locally against the other pins; epsm_core gets the geometry extra (py-straight-skeleton) for hip roofs.",
+  "comment": "EPSM packages in the worker image: the dev heads of 1 Jan 2027, and epsm_data at the descriptive names and public carbon values of epsm_data#233, tested together locally with epsm_rc and EnergyPlus 24.2. Update all of them together: with only epsm_data moved, renovation packages lost the cost of a roof insulation measure. After a change, rerun scripts/export_output_catalogue.py, scripts/update_data_catalogue.py, scripts/export_operating_schedules.py and scripts/update_municipalities.py. epsm_core gets the geometry extra (py-straight-skeleton) for hip roofs.",
   "packages": {
-    "epsm": "63e7cd3d7479eeef86256de8f362248e28ee1676",
-    "epsm_data": "c969b71002710f10ac8a2224ad7e2acd3989fc4c",
-    "epsm_core": "6c1573d255155b106b70d7e1684cb4ca3d08427c",
-    "epsm_rc": "2bbdfc72c42aa354830ea476d3af9f55b429ac8d",
-    "epsm_lca": "908bf628c0d244cb54050dad01f2ca2540802992",
-    "epsm_db": "2e361dba5f887f12542d578ba60f78c2cc60b294",
-    "epsm_workflows": "ee8505c4b5c9810593c67502b99e7cc2850513d3",
-    "smhi2epw": "73c8e62330e7d8e011c970e835e07a1d7c8b073f"
+    "epsm": "f6121622c8177d9bfaadbdeb25f2b5a738f35e62",
+    "epsm_data": "338cb056a2ca9a197365833bafebd30c1bf4a359",
+    "epsm_core": "b2da5e0a5c5ca5673d9bc0c8ff6946cec8dc86fe",
+    "epsm_rc": "23c861592da348c386ed91fd2fa6747240f190ba",
+    "epsm_lca": "1b0ae2f5ce31e2d1b6e159c94f06cdd79ec2bd42",
+    "epsm_db": "2844fd815aaa222b43081fd1a72793a9a9279c38",
+    "epsm_workflows": "e591f928ba31a32c8fd7820f5ffc9bd19ab883e6",
+    "smhi2epw": "e7554136579a28d1aa0a8921b8d3113bd9f4bfa3"
   },
   "extras": {
     "epsm_core": [

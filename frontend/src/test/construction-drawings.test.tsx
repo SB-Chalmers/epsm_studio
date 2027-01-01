@@ -48,6 +48,10 @@ describe('construction drawings', () => {
     expect(materialStyle('Mineral wool').kind).toBe('Insulation');
     expect(materialStyle('Expanded plastic, 100 mm').kind).toBe('Rigid foam insulation');
     expect(materialStyle('Clay brick').kind).toBe('Masonry');
+    expect(materialStyle('Reinforced concrete, 2300 kg/m³').kind).toBe('Concrete');
+    expect(materialStyle('Lime-cement plaster').kind).toBe('Board or plaster');
+    expect(materialStyle('Lime-cement masonry mortar').kind).toBe('Board or plaster');
+    expect(materialStyle('Cement-bonded wood-wool acoustic board').kind).toBe('Timber');
     expect(materialStyle('Polyethylene vapour barrier').kind).toBe('Membrane');
     expect(materialStyle('Something new').kind).toBe('Other material');
   });

@@ -24,7 +24,7 @@ requires = ["setuptools>=75"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
-include = ["studio*", "accounts*", "health*", "workspace*", "runs*", "constructions*", "programmes*", "footprints*", "lake*"]
+include = ["studio*", "accounts*", "health*", "workspace*", "runs*", "constructions*", "programmes*", "footprints*", "lake*", "catalogue*"]
 
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "studio.settings"
